@@ -31,7 +31,7 @@
   let scenes = [];
   if (plan && !reviewMode) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-ruby':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-z-cutoff':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -45,7 +45,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===10?'?v=20261202-context':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===10?'?v=20261202-z-cutoff':'');
   const notes = (plan && week >= 5 && !reviewMode ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -274,11 +274,32 @@
       if (!groups[i-1].matches(labels)) number++;
       if (number) mark(el,number);
     }
+    // The numbered conclusion and its companion graphic belong to the same last step.
+    // Leave standalone diagrams and unnumbered illustrations on their existing timing.
+    const result = scene.querySelector(':scope > .result');
+    const final = copy && /^④/.test(result?.textContent.trim() || '') ?
+      [result, ...scene.querySelectorAll(':scope > .work-chart')] : [];
+    if (final.length) {
+      number++;
+      final.forEach(el=>mark(el,number));
+    }
     return number;
   }
 
   function stateFor(slide, reveal) {
     return slide.progress[reveal];
+  }
+
+  function keepHintInView(scene, body) {
+    for (const hint of scene.querySelectorAll(':scope > details.w10-hint')) {
+      hint.addEventListener('toggle', () => {
+        if (!hint.open) return;
+        const viewport = body.getBoundingClientRect();
+        const bounds = hint.getBoundingClientRect();
+        const delta = Math.min(bounds.bottom - viewport.bottom + 12, bounds.top - viewport.top - 10);
+        if (delta > 0) body.scrollTop += delta;
+      });
+    }
   }
 
   function renderSource() {
@@ -293,6 +314,7 @@
       scene.dataset.page = page;
       bindScene(scene);
       if (slide.pages.length === 1 || scene.matches('.vstep')) prepareSteps(scene,slide.worked && !(week === 8 && page === 24));
+      keepHintInView(scene,body);
       syncMath(scene);
       body.scrollTop = 0;
     }

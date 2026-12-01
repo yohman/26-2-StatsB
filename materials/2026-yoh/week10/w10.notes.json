@@ -62,8 +62,8 @@
       "page": 9,
       "textbook": "134 脚注1・202（既知分散の95%区間へ適用）",
       "title": "既知のσを、そのまま使う",
-      "ja": "中心は200時間、誤差の幅は3.92時間です。グラフでは中心から上下限を読みます。",
-      "en": "Use 200 hours as the center; 1.96 × 2 is the 3.92-hour margin. Start with the center dot and then read the two ends. This interval estimates mean lifetime."
+      "ja": "公式を確認したら、8²÷16の平方根が2、1.96×2が3.92と計算します。200から3.92を引いて下限、足して上限を出してから、最後にグラフで確認します。",
+      "en": "Show the symbolic formula, then substitute the battery figures. The square root of 8²/16 is 2, so 1.96 × 2 gives a margin of 3.92 hours. Calculate both endpoints from 200 before revealing the graph and the 95% interval for the population mean lifetime."
     },
     {
       "page": 10,

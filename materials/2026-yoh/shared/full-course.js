@@ -96,14 +96,44 @@ window.completeLecture = (week, review) => {
     const furigana = window.CourseRuby;
     const commuteArt = "          ________________________\n      ___/_______________________/|\n     |    MINAMI-KASHIWA STA.   | |\n ____|==========================|_|\n |JR | []  []  []  []  []  []   | |\n |___|====+==========+===========|/\n     |    | EAST EXIT|    _______|\n ____|____|__________|___/__/__/___\n\n  [ 1 ]\n    |      ________________________\n    |    _/ TOBU BUS  /  REITAKU  |\n    |   /_[][]_[][]__[][]___/_____|\n    |   |       ||        |   o  ||\n    |   |=======||========|======||\n    |   |____@__||________@______|/\n ___|________@____________@________";
     const mean = String.raw`\bar X`;
-    const beats = ({source, title, context, pieces, book, follow}) => {
+    const zLookup = () => {
+      const {normalPdf,normalCdf} = window.FutureStats;
+      const cutoff = 1.96;
+      const baseline = 93;
+      const x = z => 240 + z * 61;
+      const y = z => baseline - 195 * normalPdf(z);
+      const points = (a,b) => Array.from({length:49},(_,i)=>{
+        const z = a+(b-a)*i/48;
+        return x(z).toFixed(2)+','+y(z).toFixed(2);
+      }).join(' ');
+      const area = (a,b,fill) => '<polygon points="'+x(a)+','+baseline+' '+points(a,b)+' '+x(b)+','+baseline+'" fill="'+fill+'"/>';
+      const tick = (z,label) => '<path d="M'+x(z)+' '+y(z)+'V'+(baseline+5)+'" stroke="currentColor"/>'+
+        '<text x="'+x(z)+'" y="118">'+label+'</text>';
+      return '<div class="w10-z-proof">'+
+        '<svg viewBox="0 0 480 124" role="img" aria-label="標準正規分布。−1.96と1.96の間は95%。外側は左右それぞれ2.5%。">'+
+        area(-3.7,-cutoff,'#e8b386')+area(-cutoff,cutoff,'#daeae2')+area(cutoff,3.7,'#e8b386')+
+        '<polyline points="'+points(-3.7,3.7)+'" fill="none" stroke="currentColor" stroke-width="2"/>'+
+        '<path d="M12 93H468" stroke="currentColor"/>'+
+        '<g text-anchor="middle" font-size="17">'+tick(-cutoff,'−1.96')+tick(cutoff,'1.96')+
+        '<text x="240" y="68" font-size="25" font-weight="700">95%</text>'+
+        '<g fill="#a65226"><path d="M63 76l27 12M417 76l-27 12" stroke="#a65226" fill="none"/>'+
+        '<text x="58" y="70">2.5%</text><text x="422" y="70">2.5%</text></g></g></svg>'+
+        '<div class="w10-z-lookup"><p class="w10-z-tail">(100% − 95%) ÷ 2 = <strong>2.5%</strong></p>'+
+        '<a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">'+furigana('標準正規分布表')+' <small>Right-tail Z table ↗</small></a>'+
+        '<table aria-label="標準正規分布表の抜粋"><thead><tr><th scope="col">z</th>'+
+        [0.05,0.06,0.07].map(col=>'<th scope="col">'+col.toFixed(2)+'</th>').join('')+
+        '</tr></thead><tbody><tr><th scope="row">1.9</th>'+
+        [1.95,cutoff,1.97].map(z=>'<td'+(z===cutoff?' class="w10-z-cell"':'')+'>'+(1-normalCdf(z)).toFixed(5)+'</td>').join('')+
+        '</tr></tbody></table><p>行 1.9 ＋ 列 0.06 ＝ <strong>1.96</strong></p></div></div>';
+    };
+    const beats = ({source, title, context, pieces, book, follow, explanation={}}) => {
       const group = sections.find(section => section.items.some(item => item.pages?.[0] === source));
       const i = group.items.findIndex(item => item.pages?.[0] === source);
       const render = focus => '<div class="w10-formula-beats"><p class="w10-formula-case">'+furigana(context)+'</p><h2>'+furigana(title)+'</h2>'+
         '<div class="w10-equation-line '+(focus<0?'whole':'focused')+'" role="group" aria-label="公式">' +
         pieces.map(([tex, label],row) => '<div class="w10-equation-part'+(row===focus?' in-focus':'')+'">'+
           '<div class="w10-math-term">\\('+tex+'\\)</div><div class="w10-pointer"'+(row!==focus?' hidden':'')+'><span class="w10-pointer-label">'+furigana(label)+'</span></div></div>').join('') +
-        '</div></div>';
+        '</div>'+(explanation[focus]?.() || '')+'</div>';
       group.items.splice(i,1,...[-1,...follow].map(focus => ({
         ...(focus<0?{sourcePage:source}:{}), title:focus<0?title:title+'：'+pieces[focus][1], book,
         html:render(focus),
@@ -112,11 +142,11 @@ window.completeLecture = (week, review) => {
     };
     beats({
       source:7, title:'母平均の95%信頼区間：Z', context:'ロボット電池：16個の平均は200時間。母標準偏差は8時間と既知。',
-      book:'134 脚注1・202', follow:[0,2],
+      book:'134 脚注1・202', follow:[0,2], explanation:{2:zLookup},
       pieces:[
         [mean,'区間の中心：標本平均','The center comes from the 16 sampled batteries: 200 hours. It is a point estimate of the population mean.'],
         [String.raw`\pm`,'',''],
-        [String.raw`1.96\sqrt{\frac{\sigma_x^2}{n}}`,'誤差の幅：既知のσを使う','The critical value is Z = 1.96 for the central 95%. Use the given population SD, 8 hours, divided by √16. No unbiased sample variance is needed.']
+        [String.raw`1.96\sqrt{\frac{\sigma_x^2}{n}}`,'誤差の幅：既知のσを使う','Point to the middle 95% of the standard normal curve. The other 5% splits equally: 2.5% on each side. In the right-tail Z table, find 0.02500 in the body and read back to row 1.9 and column 0.06. That gives +1.96 on the right and, by symmetry, −1.96 on the left. The 1.96 comes from the requested confidence level, not from the battery data. Multiply it by the standard error, 8/√16 hours.']
       ]
     });
     beats({
