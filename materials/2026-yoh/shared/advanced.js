@@ -73,12 +73,15 @@ window.buildAdvancedLessons = function ({
       p('自由度4、右側0.025 → 2.7764'),
       math(tex`20\pm2.7764\sqrt{2.5/5}\quad\Rightarrow\quad[18.04,\,21.96]\text{ 点}`)
     ],'Assume independent normal observations. Ask students to find the right-tail column on the table before revealing the value. Interpret this as an interval for the model mean.');
-  const tWidth=slide('同じ5試合、信頼係数を変える','Confidence level and width','133',
+  const tPracticeScores=[24,17,27,19,23];
+  const tPracticeSample=M.summary(tPracticeScores);
+  const tWidth=slide('同じ5回、信頼係数を変える','Confidence level and width','133',
     plot+options(['90%','95%','99%'])+step(1,result),
     'The observations, mean and degrees of freedom stay fixed. Ask where the extra coverage comes from and why the interval widens.',
     body=>{choices(body,i=>{
-      const level=[.90,.95,.99][i],margin=M.tq((1-level)/2,4)*scoreSummary.se;
-      interval(body,{low:20-margin,high:20+margin,center:20,min:15,max:25,unit:'点'});
+      const {mean,se,df}=tPracticeSample;
+      const level=[.90,.95,.99][i],margin=M.tq((1-level)/2,df)*se;
+      interval(body,{low:mean-margin,high:mean+margin,center:mean,min:mean-9,max:mean+9,unit:'点'});
       renderResult(body,`${Math.round(level*100)}%区間の幅 ${fmt(2*margin)} 点`);
     },1);});
   const varianceBounds=slide('χ²は、割る順番が逆になる','Variance interval bounds','135–136',
@@ -96,16 +99,17 @@ window.buildAdvancedLessons = function ({
     });
 
   function meanPractice(useT) {
-    const center=useT?18:100,s=useT?Math.sqrt(10):10,n=useT?5:25;
+    const practiceScores=tPracticeScores, sample=tPracticeSample;
+    const center=useT?sample.mean:100,s=useT?sample.sd:10,n=useT?sample.n:25;
     const q=useT?M.tq(.025,4):M.zq(.025),m=q*s/Math.sqrt(n);
     const label=useT?'別の5回の練習得点':'電池25台の平均充電時間';
     return [
-      practice(label,'133–134',big(useT?'14、16、18、20、22 点':'平均100分、母標準偏差10分。')+
+      practice(label,'133–134',big(useT?practiceScores.join('、')+' 点':'平均100分、母標準偏差10分。')+
         p('独立な正規標本。母平均の95%信頼区間を求め、単位を添える。')+
         (useT?tTable:zTable),useT?unknown:known,'Let students choose the distribution from the conditions, then compute both bounds.'),
       explain(label+'：答え','Worked confidence interval','133–134',plot,[
-        p(useT?'平均18点、偏差二乗和40。不偏分散40 ÷ 4 = 10点²。':'標準誤差は10 ÷ √25 = 2分。'),
-        math(useT?tex`18\pm2.7764\sqrt{10/5}`:tex`100\pm1.96\frac{10}{\sqrt{25}}`),
+        p(useT?`平均${sample.mean}点、偏差二乗和${sample.ss}。不偏分散${sample.ss} ÷ ${sample.df} = ${sample.s2}点²。`:'標準誤差は10 ÷ √25 = 2分。'),
+        math(useT?tex`${sample.mean}\pm${fmt(q,4)}\sqrt{${sample.s2}/${n}}`:tex`100\pm1.96\frac{10}{\sqrt{25}}`),
         answer(`${fmt(center-m)} 〜 ${fmt(center+m)} ${useT?'点':'分'}`)
       ],'Point to the center and both endpoints. Ask the student to name the population parameter estimated.',
       body=>{interval(body,{low:center-m,high:center+m,center,min:center-7,max:center+7,unit:useT?'点':'分'});})

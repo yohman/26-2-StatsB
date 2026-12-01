@@ -170,15 +170,24 @@ window.completeLecture = (week, review) => {
         [String.raw`]`,'','']
       ]
     });
+    const chiExcerpt = ({kind,bound,tail,columns,explanation}) =>
+      '<figure class="w10-chi-excerpt '+kind+'"><figcaption><b>'+furigana(bound)+'</b><small>'+explanation+'</small></figcaption>'+
+      '<table aria-label="'+bound+'に使うカイ二乗分布表の抜粋"><thead><tr><th scope="col">'+furigana('自由度')+'</th>'+
+      columns.map(a=>'<th scope="col"'+(a===tail?' class="w10-chi-col"':'')+'>'+a+'</th>').join('')+
+      '</tr></thead><tbody>'+[3,4,5].map(df=>'<tr'+(df===4?' class="w10-chi-row"':'')+'><th scope="row">'+df+'</th>'+
+        columns.map(a=>'<td'+(a===tail?' class="w10-chi-col"':'')+'>'+window.FutureStats.chiq(a,df).toFixed(4)+'</td>').join('')+'</tr>').join('')+
+      '</tbody></table></figure>';
     const variance = sections.find(section => section.items[0]?.pages[0] === 21);
     variance.items.splice(variance.items.findIndex(item => item.pages?.[0] === 24),0,{
-      title:'χ²分布表：売場Aの二つの境界', anchor:'variance-lookup',
-      html:'<h2>'+furigana('χ²分布表：売場Aの二つの境界')+'</h2><p class="secondary">'+furigana('5尾なので自由度4。中央95%の外に、左右2.5%ずつ。')+'</p>' +
-        '<table><thead><tr><th scope="col">'+furigana('表の上側確率')+'</th><th scope="col">χ²値</th><th scope="col">この値で割ると</th></tr></thead>' +
-        '<tbody><tr><td>0.025（右の境界）</td><td><strong>11.1433</strong></td><td>'+furigana('分散の下限')+'</td></tr>' +
-        '<tr><td>0.975（左の境界）</td><td><strong>0.4844</strong></td><td>'+furigana('分散の上限')+'</td></tr></tbody></table>' +
-        '<div class="lesson-controls"><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">'+furigana('χ²分布表を開く')+'</a></div>',
-      notes:'The table always reads area to the right. The left cutoff therefore has 0.975 to its right; the right cutoff has 0.025. Ask which denominator makes the smaller variance bound before showing the substitution.'
+      title:'χ²分布表：売場Aの二つの境界', anchor:'variance-lookup', theme:'w10-chi-lookup',
+      html:'<h2>'+furigana('χ²分布表')+'</h2><p class="english">Right-tail chi-square table</p>'+
+        '<p class="w10-chi-context">マグロ5尾で、'+furigana('自由度')+'は <b>5 − 1 = 4</b>。中央95%の外側は、左右2.5%ずつ。</p>'+
+        '<div class="w10-chi-excerpts">'+
+        chiExcerpt({kind:'w10-chi-lower',bound:'分散の下限',tail:.025,columns:[.05,.025,.01],explanation:'右の境界：右側に 0.025'})+
+        chiExcerpt({kind:'w10-chi-upper',bound:'分散の上限',tail:.975,columns:[.99,.975,.95],explanation:'左の境界：右側に 1 − 0.025 = 0.975'})+
+        '</div><p class="w10-chi-note">列は右側の面積。次に、二乗和 <b>20</b> を、各交点の値で割る。</p>'+
+        '<a class="w10-chi-link" href="../shared/chi-table.html?p" target="_blank" rel="noopener">'+furigana('χ²分布表の全体を見る')+' ↗</a>',
+      notes:'Use row 4 in both excerpts. The area to the right of the right cutoff is 0.025: row 4 and column 0.025 give 11.1433. The area to the right of the left cutoff is 1−0.025=0.975: row 4 and column 0.975 give 0.4844. Point out that these are denominators: dividing the same 20 by the larger cutoff makes the lower variance bound.'
     });
     sections.splice(-1,0,{
       title:'20分クイズ',

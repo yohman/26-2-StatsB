@@ -31,7 +31,7 @@
   let scenes = [];
   if (plan && !reviewMode) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-cumulative':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-table19':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -45,7 +45,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===10?'?v=20261202-cumulative':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===10?'?v=20261202-table19':'');
   const notes = (plan && week >= 5 && !reviewMode ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());

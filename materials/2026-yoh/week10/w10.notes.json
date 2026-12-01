@@ -131,9 +131,9 @@
     {
       "page": 19,
       "textbook": "133（一般式にα＝0.025を適用）",
-      "title": "練習得点の母平均：14.07〜21.93点",
-      "ja": "平均18、偏差二乗和40、不偏分散10。標本数と信頼水準が同じなのでt値は変わりません。",
-      "en": "The mean is 18, the sum of squared deviations is 40, and unbiased variance is 10. The t cutoff stays the same because n and the confidence level did not change."
+      "title": "練習得点の母平均の区間",
+      "ja": "平均22。平均との差は順に2、−5、5、−3、1。二乗和64を4で割ると不偏分散は16。t値は同じ2.7764で、95%信頼区間は約17.03〜26.97点。",
+      "en": "The five scores total 110, so the mean is 22. Their deviations are 2, −5, 5, −3, and 1; the squares add to 64. Dividing by 4 gives an unbiased variance of 16. With the same df and confidence level, use 2.7764 again. The interval is about 17.03–26.97 points."
     },
     {
       "page": 20,
