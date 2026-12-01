@@ -41,8 +41,8 @@
       "page": 6,
       "textbook": "126（標本不偏分散）",
       "title": "5回の得点から、標本不偏分散を求める",
-      "ja": "5回の得点から平均20を引き、二乗して足すと10。4で割った2.5をtの式の帽子つきの項に入れます。Zでは既知の値を使いました。",
-      "en": "The hat is the missing quantity in the previous t formula. Subtract the 20-point sample mean from each of the five scores; square, add to get 10, and divide by 4. This is 2.5 points squared. In the battery Z example σ was given, so we didn’t do this."
+      "ja": "まず5回の得点の合計を5で割って平均20を出す。次に不偏分散の公式を確認し、各得点から20を引いて二乗し、合計10を4で割る。2.5をtの式の帽子つきの項に入れる。",
+      "en": "First average the five scores. Next show the symbolic variance formula. Then subtract the mean of 20 from each score, square the differences, and divide their sum of 10 by 4. Put 2.5 points squared into the hatted term of the t interval."
     },
     {
       "page": 7,
@@ -103,9 +103,9 @@
     {
       "page": 15,
       "textbook": "",
-      "title": "5回の練習得点から、いつもの平均を推定する",
-      "ja": "練習5回の得点は18、19、20、21、22。母分散が与えられていないことに注目します。",
-      "en": "Five independent practice scores under a classroom normal model: 18, 19, 20, 21, 22. Ask how to estimate the mean when the population variance was never given."
+      "title": "5回の練習で、いつもの得点はどこまでわかる？",
+      "ja": "この5回だけから、いつもの得点の平均をどこまで絞れるかを問いかける。ここでは解かず、次のスライドでtの公式から順に確認する。",
+      "en": "Put the question on screen first: how tightly can these five practice scores pin down the usual mean? Pause before solving it. Use the next slides to choose t, identify each term, and then calculate the interval."
     },
     {
       "page": 16,
@@ -117,7 +117,7 @@
     {
       "page": 17,
       "textbook": "203",
-      "title": "5回の得点：tの境界は2.7764",
+      "title": "t分布表：自由度4と上側確率0.025",
       "ja": "自由度4の行、上側0.025の列を確認してから2.7764を代入します。",
       "en": "Five scores give df = 4. Central 95% leaves 0.025 in the right tail. Click the table and read the row and column before substituting 2.7764."
     },

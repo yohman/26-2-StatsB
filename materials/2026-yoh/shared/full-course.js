@@ -135,7 +135,7 @@ window.completeLecture = (week, review) => {
           '<div class="w10-math-term">\\('+tex+'\\)</div><div class="w10-pointer"'+(row!==focus?' hidden':'')+'><span class="w10-pointer-label">'+furigana(label)+'</span></div></div>').join('') +
         '</div>'+(explanation[focus]?.() || '')+'</div>';
       group.items.splice(i,1,...[-1,...follow].map(focus => ({
-        ...(focus<0?{sourcePage:source}:{}), title:focus<0?title:title+'：'+pieces[focus][1], book,
+        ...(focus<0?{sourcePage:source}:{}), title:focus<0?title:title+'：'+pieces[focus][1], book, theme:'w10-cumulative',
         html:render(focus),
         notes:focus<0?'Read the whole formula in the context of the example. Advance to isolate one part at a time.':pieces[focus][2]
       })));

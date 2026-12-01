@@ -47,9 +47,9 @@
       html: `<h2>${ruby(title)}</h2><p class="english">${english}</p>${html}`};
   }
   const link = (href,label) => `<a href="${href}" target="_blank" rel="noopener">${label} ↗</a>`;
-  function chart(body,svg,label) {
+  function chart(body,svg,label,viewBox='0 0 900 218') {
     body.querySelector('.lesson-graph').innerHTML =
-      `<svg viewBox="0 0 900 218" role="img" aria-label="${label}">${svg}</svg>`;
+      `<svg viewBox="${viewBox}" role="img" aria-label="${label}">${svg}</svg>`;
   }
   function bars(body,values,{highlight=()=>false,max=Math.max(...values),labels=values.map((_,i)=>i),label}={}) {
     const width=800/values.length;
@@ -97,16 +97,31 @@
     if (initial!==null) select(initial);
   }
 
+  const charger = {n:25, mean:100, sd:10, z:1.96};
   const intervalWidth=slide('標本を増やすと、幅は？','Sample size and margin of error','134 脚注1',
-    note('架空の電池：標本平均120分・母標準偏差10分（既知）・信頼係数95%')+
-    math(tex`120\pm1.96\frac{10}{\sqrt n}`)+plot+slider('標本数 n',16,100,16)+result,
-    'Change n from 16 to 64. Ask students to predict the width before moving the slider. Keep both the sample mean and population SD fixed.',
-    body=>{bindSlider(body,n=>{
-      const margin=19.6/Math.sqrt(n);
-      const x=v=>450+(v-120)*60;
-      chart(body,`<line x1="60" x2="840" y1="134" y2="134" stroke="#899d9d"/><line x1="${x(120-margin)}" x2="${x(120+margin)}" y1="98" y2="98" stroke="#db8248" stroke-width="9" stroke-linecap="round"/><circle cx="450" cy="98" r="9" fill="#16786f"/><text x="450" y="61" text-anchor="middle">120分</text><text x="${x(120-margin)}" y="168" text-anchor="middle">${(120-margin).toFixed(2)}</text><text x="${x(120+margin)}" y="168" text-anchor="middle">${(120+margin).toFixed(2)}</text>`,'母平均の区間の幅');
-      renderResult(body,`幅 ${(2*margin).toFixed(2)} 分`);
-    });});
+    note('チャレンジ1の充電器。'+ruby('標本平均')+` ${charger.mean}分、`+ruby('母標準偏差')+` ${charger.sd}分（`+ruby('既知')+'）。'+ruby('信頼区間')+'は95%。')+
+    '<div class="w10-interval-equations"><div class="w10-symbolic-interval">'+
+    tex`\(\bar X\pm1.96\sqrt{\frac{\sigma_x^2}{n}}\)`+
+    `</div><math class="w10-live-interval" display="block"><mrow><mn>${charger.mean}</mn><mo>±</mo><mn>${charger.z}</mn><msqrt><mfrac><msup><mn>${charger.sd}</mn><mn>2</mn></msup><mn data-sample-size>${charger.n}</mn></mfrac></msqrt><mo data-live-equals>=</mo><mn>${charger.mean}</mn><mo>±</mo><mn data-live-margin>3.92</mn></mrow></math></div>`+
+    plot+slider(ruby('標本')+'の大きさ n（台）',16,100,charger.n)+result,
+    'Start with the challenge: 25 chargers, a mean of 100 minutes and a known population SD of 10 minutes. The 95% interval is 96.08–103.92. Ask students to predict what happens when n quadruples to 100. Only the sample size changes; the margin and total width halve.',
+    body=>{
+      const sampleSize=body.querySelector('[data-sample-size]');
+      const liveMargin=body.querySelector('[data-live-margin]');
+      const equals=body.querySelector('[data-live-equals]');
+      const {mean,sd,z}=charger;
+      const x=v=>450+(v-mean)*60;
+      bindSlider(body,n=>{
+        const margin=z*sd/Math.sqrt(n);
+        const low=(mean-margin).toFixed(2), high=(mean+margin).toFixed(2);
+        sampleSize.textContent=n;
+        liveMargin.textContent=margin.toFixed(2);
+        equals.textContent=Math.abs(margin-Number(liveMargin.textContent))<1e-9?'=':'≈';
+        chart(body,`<line x1="60" x2="840" y1="134" y2="134" stroke="#899d9d"/><line x1="${x(mean-margin)}" x2="${x(mean+margin)}" y1="98" y2="98" stroke="#db8248" stroke-width="9" stroke-linecap="round"/><circle cx="450" cy="98" r="9" fill="#16786f"/><text x="450" y="61" text-anchor="middle">${mean}分</text><text x="${x(mean-margin)}" y="168" text-anchor="middle">${low}</text><text x="${x(mean+margin)}" y="168" text-anchor="middle">${high}</text>`,`95%信頼区間：${low}〜${high}分`,'0 35 900 150');
+        const width=(2*margin).toFixed(2);
+        renderResult(body,`幅 ${Math.abs(2*margin-Number(width))<1e-9?'':'約'}${width} 分`);
+      });
+    });
 
   const testing=slide('境界と、観測した値を比べる','Two-sided t test','141–145',
     plot+slider('標本平均 (mL)',185,215,190,.5)+
