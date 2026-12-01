@@ -25,15 +25,22 @@
     '中心極限定理':'ちゅう しん きょく げん てい り', '有意水準':'ゆう い すい じゅん',
     '一致性':'いっ ち せい', '不偏性':'ふ へん せい', '回帰直線':'かい き ちょく せん',
     '残差':'ざん さ', '変動係数':'へん どう けい すう', '棄却':'き きゃく',
-    '信頼区間':'しん らい く かん', '二項分布':'に こう ぶん ぷ', '確率':'かく りつ'
+    '信頼区間':'しん らい く かん', '二項分布':'に こう ぶん ぷ', '確率':'かく りつ',
+    '既知':'き ち', '未知':'み ち', '無作為':'む さく い',
+    '母標準偏差':'ぼ ひょう じゅん へん さ', '標準偏差':'ひょう じゅん へん さ',
+    '標準誤差':'ひょう じゅん ご さ', '誤差':'ご さ', '分布表':'ぶん ぷ ひょう',
+    '標本':'ひょう ほん', '平均':'へい きん', '分散':'ぶん さん', '区間':'く かん',
+    '推定':'すい てい', '下限':'か げん', '上限':'じょう げん', '二乗和':'に じょう わ'
   };
+  const rubyPattern = new RegExp(Object.keys(rubyTerms).sort((a,b)=>b.length-a.length).join('|'),'g');
+  // This helper takes plain text. Already annotated slide HTML is kept intact.
   function ruby(text) {
-    const pattern = new RegExp(Object.keys(rubyTerms).join('|'),'g');
-    return text.replace(pattern,term => [...term].map((character,i) => {
+    return text.replace(rubyPattern,term => [...term].map((character,i) => {
       const reading = rubyTerms[term].split(' ')[i];
       return reading && reading !== '_' ? `<ruby>${character}<rt>${reading}</rt></ruby>` : character;
     }).join(''));
   }
+  window.CourseRuby = ruby;
   function slide(title, english, book, html, notes, mount, theme) {
     return {title,book,notes,mount,theme,
       html: `<h2>${ruby(title)}</h2><p class="english">${english}</p>${html}`};

@@ -93,11 +93,7 @@ window.completeLecture = (week, review) => {
   });
   if (week === 10) {
     const game = 'https://statsb-live-stopwatch.ykawano421126.chatgpt.site/runner';
-    const furigana = s => s.replace(/既知|未知|無作為/g,w=>({
-      既知:'<ruby>既<rt>き</rt></ruby><ruby>知<rt>ち</rt></ruby>',
-      未知:'<ruby>未<rt>み</rt></ruby><ruby>知<rt>ち</rt></ruby>',
-      無作為:'<ruby>無<rt>む</rt></ruby><ruby>作<rt>さく</rt></ruby><ruby>為<rt>い</rt></ruby>'
-    })[w]);
+    const furigana = window.CourseRuby;
     const commuteArt = "          ________________________\n      ___/_______________________/|\n     |    MINAMI-KASHIWA STA.   | |\n ____|==========================|_|\n |JR | []  []  []  []  []  []   | |\n |___|====+==========+===========|/\n     |    | EAST EXIT|    _______|\n ____|____|__________|___/__/__/___\n\n  [ 1 ]\n    |      ________________________\n    |    _/ TOBU BUS  /  REITAKU  |\n    |   /_[][]_[][]__[][]___/_____|\n    |   |       ||        |   o  ||\n    |   |=======||========|======||\n    |   |____@__||________@______|/\n ___|________@____________@________";
     const mean = String.raw`\bar X`;
     const beats = ({source, title, context, pieces, book, follow}) => {
@@ -106,7 +102,7 @@ window.completeLecture = (week, review) => {
       const render = focus => '<div class="w10-formula-beats"><p class="w10-formula-case">'+furigana(context)+'</p><h2>'+furigana(title)+'</h2>'+
         '<div class="w10-equation-line '+(focus<0?'whole':'focused')+'" role="group" aria-label="公式">' +
         pieces.map(([tex, label],row) => '<div class="w10-equation-part'+(row===focus?' in-focus':'')+'">'+
-          '<div class="w10-math-term">\\('+tex+'\\)</div><div class="w10-pointer"'+(row!==focus?' hidden':'')+'>'+furigana(label)+'</div></div>').join('') +
+          '<div class="w10-math-term">\\('+tex+'\\)</div><div class="w10-pointer"'+(row!==focus?' hidden':'')+'><span class="w10-pointer-label">'+furigana(label)+'</span></div></div>').join('') +
         '</div></div>';
       group.items.splice(i,1,...[-1,...follow].map(focus => ({
         ...(focus<0?{sourcePage:source}:{}), title:focus<0?title:title+'：'+pieces[focus][1], book,
@@ -147,11 +143,11 @@ window.completeLecture = (week, review) => {
     const variance = sections.find(section => section.items[0]?.pages[0] === 21);
     variance.items.splice(variance.items.findIndex(item => item.pages?.[0] === 24),0,{
       title:'χ²分布表：売場Aの二つの境界', anchor:'variance-lookup',
-      html:'<h2>χ²分布表：売場Aの二つの境界</h2><p class="secondary">5尾なので自由度4。中央95%の外に、左右2.5%ずつ。</p>' +
-        '<table><thead><tr><th scope="col">表の上側確率</th><th scope="col">χ²値</th><th scope="col">この値で割ると</th></tr></thead>' +
-        '<tbody><tr><td>0.025（右の境界）</td><td><strong>11.1433</strong></td><td>分散の下限</td></tr>' +
-        '<tr><td>0.975（左の境界）</td><td><strong>0.4844</strong></td><td>分散の上限</td></tr></tbody></table>' +
-        '<div class="lesson-controls"><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表を開く</a></div>',
+      html:'<h2>'+furigana('χ²分布表：売場Aの二つの境界')+'</h2><p class="secondary">'+furigana('5尾なので自由度4。中央95%の外に、左右2.5%ずつ。')+'</p>' +
+        '<table><thead><tr><th scope="col">'+furigana('表の上側確率')+'</th><th scope="col">χ²値</th><th scope="col">この値で割ると</th></tr></thead>' +
+        '<tbody><tr><td>0.025（右の境界）</td><td><strong>11.1433</strong></td><td>'+furigana('分散の下限')+'</td></tr>' +
+        '<tr><td>0.975（左の境界）</td><td><strong>0.4844</strong></td><td>'+furigana('分散の上限')+'</td></tr></tbody></table>' +
+        '<div class="lesson-controls"><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">'+furigana('χ²分布表を開く')+'</a></div>',
       notes:'The table always reads area to the right. The left cutoff therefore has 0.975 to its right; the right cutoff has 0.025. Ask which denominator makes the smaller variance bound before showing the substitution.'
     });
     sections.splice(-1,0,{
@@ -159,7 +155,7 @@ window.completeLecture = (week, review) => {
       items:[{
         title:'期末試験形式クイズ', anchor:'exam-style-quiz',
         html:'<h2>期末試験形式クイズ</h2><p class="lesson-story">3問・20分</p>' +
-          '<p class="secondary">問1・2：これまでの復習　　問3：今日の区間推定</p>' +
+          '<p class="secondary">'+furigana('問1・2：これまでの復習　　問3：今日の区間推定')+'</p>' +
           '<div class="lesson-controls"><a href="../week10/quiz.html?p" target="_blank" rel="noopener">クイズを開く</a></div>',
         notes:'Give students 20 minutes, open book: binomial probability, individual versus sample-mean Z, then the variance interval. Keep the worked solutions closed while students calculate. After the quiz, distinguish this practice from the four AL tasks submitted through UNIPA.'
       }]
@@ -169,7 +165,7 @@ window.completeLecture = (week, review) => {
       items:[{
         title:'REITAKU RUN', anchor:'reitaku-run', theme:'w10-run-cover',
         html:'<div class="w10-run-grid"><div class="w10-run-intro"><h2>REITAKU<br>RUN</h2><p class="lesson-story">5人の得点から、<br>クラスの平均はどこまで分かる？</p>' +
-          '<p class="secondary"><ruby>信<rt>しん</rt></ruby><ruby>頼<rt>らい</rt></ruby><ruby>区<rt>く</rt></ruby><ruby>間<rt>かん</rt></ruby> <span class="english">Confidence interval</span></p>' +
+          '<p class="secondary">'+furigana('信頼区間')+' <span class="english">Confidence interval</span></p>' +
           '<p class="secondary">合言葉で参加。下の名前で本番は1人1回。</p>' +
           '<div class="lesson-controls"><a href="'+game+'?view=teacher" target="_blank" rel="noopener">クラスを開始</a><a href="'+game+'" target="_blank" rel="noopener">参加・練習</a></div></div>' +
           '<pre class="w10-ascii w10-run-art" aria-hidden="true">'+commuteArt+'</pre></div>',
