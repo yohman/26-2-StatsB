@@ -20,55 +20,67 @@
     <header>
       <p class="eyebrow">WEEK 10 · 20分</p>
       <h1>期末試験形式クイズ</h1>
-      <p class="intro">3問。途中の計算を示すこと。確率は百分率、区間は単位つきで答え、最終結果は小数点以下2桁に丸める。</p>
-      <div class="table-links">
-        <a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表</a>
-        <a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表</a>
+      <p class="intro">同じ手順を、あとでALではExcelで行う。ここでは途中の計算と表で読んだ値を示し、区間の両端は単位つきで小数第2位まで答えよ。</p>
+      <div class="table-links" aria-label="分布表">
+        <a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表 ↗</a>
+        <a href="../week06/t-table.html?p" target="_blank" rel="noopener">t分布表 ↗</a>
+        <a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表 ↗</a>
       </div>
     </header>
     <section class="question" id="q1">
-      <h2><span>問1</span>バスケのシュート<span class="english">復習：<ruby>二<rt>に</rt></ruby><ruby>項<rt>こう</rt></ruby><ruby>分<rt>ぶん</rt></ruby><ruby>布<rt>ぷ</rt></ruby> / Binomial distribution</span></h2>
-      <p>同じ位置からシュートを打つ。1本ごとの成功確率は一定で、結果は互いに独立とする。\(X\) は成功した本数。</p>
-      <div class="givens"><p>シュート<strong>5<small>本</small></strong></p><p>1本の成功確率<strong>20<small>%</small></strong></p></div>
+      <h2><span>問1</span>カフェの給水機<span class="english"><ruby>母<rt>ぼ</rt></ruby><ruby>平<rt>へい</rt></ruby><ruby>均<rt>きん</rt></ruby>の95%信頼区間 / Population mean</span></h2>
+      <p>カフェの給水機で1回に出る水の量を調べる。水の量は正規分布に従い、各回の測定は独立とする。母分散は、これまでの測定から分かっている。</p>
+      <div class="givens">
+        <p><ruby>標<rt>ひょう</rt></ruby><ruby>本<rt>ほん</rt></ruby>数<strong>16<small>回</small></strong></p>
+        <p>標本平均<strong>502<small>mL</small></strong></p>
+        <p>母分散（既知）<strong>36<small>mL²</small></strong></p>
+      </div>
       <ol class="tasks">
-        <li><strong>ちょうど2本</strong>成功する確率を求めよ。</li>
-        <li><strong>1本以上</strong>成功する確率を求めよ。</li>
+        <li>使う分布を理由とともに答え、標準誤差と表から読む値を求めよ。</li>
+        <li><strong>母平均の95%信頼区間</strong>の下限と上限を求めよ。</li>
       </ol>
       <details class="formula">
         <summary>参考公式 / Formulas</summary>
-        <div class="math">\[\Pr(X=x)={}_n C_x\,\pi^x(1-\pi)^{n-x},\qquad \Pr(X\ge 1)=1-\Pr(X=0)\]</div>
+        <div class="math">\[\bar X\pm z_{0.025}\sqrt{\frac{\sigma_x^2}{n}}\]</div>
       </details>
-      <p class="book">教科書 p.112・118</p>
+      <p class="book">教科書 p.134 脚注1 ／ 標準正規分布表 p.202</p>
     </section>
     <section class="question" id="q2">
-      <h2><span>問2</span>ロボットの充電時間<span class="english">復習：<ruby>正<rt>せい</rt></ruby><ruby>規<rt>き</rt></ruby><ruby>分<rt>ぶん</rt></ruby><ruby>布<rt>ぷ</rt></ruby>・<ruby>標<rt>ひょう</rt></ruby><ruby>準<rt>じゅん</rt></ruby><ruby>化<rt>か</rt></ruby> / Normal distribution and standardization</span></h2>
-      <p>充電時間は正規分布に従い、各台の結果は独立とする。1台の充電時間を \(X\)、<ruby>無<rt>む</rt></ruby><ruby>作<rt>さく</rt></ruby><ruby>為<rt>い</rt></ruby>に選んだ16台の平均を \(\bar X\) とする。</p>
-      <div class="givens"><p>母平均<strong>72<small>分</small></strong></p><p>母標準偏差<strong>8<small>分</small></strong></p><p>比較する時間<strong>76<small>分</small></strong></p></div>
+      <h2><span>問2</span>配送ロボットの受け渡し<span class="english"><ruby>母<rt>ぼ</rt></ruby><ruby>分<rt>ぶん</rt></ruby><ruby>散<rt>さん</rt></ruby>の95%信頼区間 / Population variance</span></h2>
+      <p>配送ロボットが到着してから荷物を渡し終えるまでの時間を調べる。時間は正規分布に従うと仮定し、独立な標本を取った。</p>
+      <div class="givens">
+        <p>標本数<strong>13<small>回</small></strong></p>
+        <p>標本不偏分散<strong>9<small>秒²</small></strong></p>
+      </div>
       <ol class="tasks">
-        <li><strong>1台が76分以上かかる確率</strong>を求めよ。Z値も書くこと。</li>
-        <li><strong>16台の平均が76分以上になる確率</strong>を求めよ。標準誤差とZ値も書くこと。</li>
+        <li><strong>自由度と偏差二乗和</strong>を求めよ。</li>
+        <li>表で読む<strong>二つの上側確率とχ²値</strong>を書け。</li>
+        <li><strong>母分散の95%信頼区間</strong>を求めよ。下限の計算に使ったχ²値も示せ。</li>
       </ol>
       <details class="formula">
         <summary>参考公式 / Formulas</summary>
-        <div class="math">\[Z=\frac{X-\mu_x}{\sigma_x}\quad\text{（1台）}\qquad Z=\frac{\bar X-\mu_x}{\sqrt{\sigma_x^2/n}}\quad\text{（標本平均）}\]</div>
-      </details>
-      <p class="book">教科書 p.123〜125 ／ 標準正規分布表 p.202</p>
-    </section>
-    <section class="question" id="q3">
-      <h2><span>問3</span>センサーの応答時間<span class="english">今日：<ruby>母<rt>ぼ</rt></ruby><ruby>分<rt>ぶん</rt></ruby><ruby>散<rt>さん</rt></ruby>の<ruby>信<rt>しん</rt></ruby><ruby>頼<rt>らい</rt></ruby><ruby>区<rt>く</rt></ruby><ruby>間<rt>かん</rt></ruby> / Confidence interval for population variance</span></h2>
-      <p>センサーの応答時間のばらつきを調べる。応答時間は正規分布に従うと仮定し、独立な<ruby>無<rt>む</rt></ruby><ruby>作<rt>さく</rt></ruby><ruby>為<rt>い</rt></ruby>標本を取った。</p>
-      <div class="givens"><p>標本数<strong>9<small>回</small></strong></p><p>標本平均からの偏差二乗和<strong>24<small>ms²</small></strong></p><p>信頼水準<strong>95<small>%</small></strong></p></div>
-      <ol class="tasks">
-        <li><strong>自由度と二つの上側確率</strong>を書き、χ²分布表で対応する値を求めよ。</li>
-        <li><strong>母分散の95%信頼区間</strong>を求めよ。どちらのχ²値で割ると下限になるかも示すこと。</li>
-      </ol>
-      <details class="formula">
-        <summary>参考公式 / Formulas</summary>
-        <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)},\ \frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}\right]\]</div>
+        <div class="math">\[\left[\frac{(n-1)\widehat{\sigma_x^2}}{\chi^2_{0.025}(n-1)},\ \frac{(n-1)\widehat{\sigma_x^2}}{\chi^2_{0.975}(n-1)}\right]\]</div>
       </details>
       <p class="book">教科書 p.135〜136 ／ χ²分布表</p>
     </section>
-    <footer><a class="button" href="quiz-answers.html?p">答え合わせ</a></footer>
+    <section class="question" id="q3">
+      <h2><span>問3</span>3Dプリンターの造形時間<span class="english">母平均と母分散の信頼区間 / Both intervals from one sample</span></h2>
+      <p>同じ部品を1個ずつ作るのにかかった時間を、独立に6回測定した。造形時間は正規分布に従うと仮定し、母分散は未知とする。</p>
+      <p class="data-line">49、54、47、53、48、49<small>分</small></p>
+      <ol class="tasks">
+        <li>表に各回の測定値、<strong>偏差と偏差二乗</strong>を並べ、標本平均・偏差二乗和・自由度・標本不偏分散を求めよ。</li>
+        <li><strong>母平均の99%信頼区間</strong>を求めよ。標準誤差と使った表の値も示せ。</li>
+        <li><strong>母分散の95%信頼区間</strong>を求めよ。使った二つの表の値も示せ。</li>
+      </ol>
+      <details class="formula">
+        <summary>参考公式 / Formulas</summary>
+        <div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div>
+        <div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div>
+        <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)},\ \frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}\right]\]</div>
+      </details>
+      <p class="book">教科書 p.133〜136 ／ t分布表 p.203・χ²分布表</p>
+    </section>
+    <footer><a class="button" href="quiz-answers.html?p&amp;v=al-intervals">答え合わせ</a></footer>
   </main>
 </body>
 </html>

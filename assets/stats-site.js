@@ -603,7 +603,7 @@ function assignmentTabs(week) {
       const descriptions = {
         8:['Normal distribution, point estimates and the t table.','正規分布、点推定、t分布表。'],
         9:['Mean and variance confidence intervals.','母平均・母分散の信頼区間。'],
-        10:['Binomial probability, two Z calculations, and a variance interval.','二項分布と標準化の復習、母分散の信頼区間。'],
+        10:['Confidence intervals for the population mean and variance. Work them by hand before repeating the process in Excel for AL.','母平均・母分散の信頼区間。ここでは手計算、ALでは同じ手順をExcelで。'],
         13:['Binomial probability, normal probability, and regression.','二項分布・正規分布・回帰。']
       };
       const [en,ja] = descriptions[week.week];
