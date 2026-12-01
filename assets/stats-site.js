@@ -164,6 +164,7 @@ function lectureDecks(materials, week) {
 function slideThumbnail(deck, week) {
   if (deck.preview?.startsWith('materials/2026-yoh/shared/course-slides.html?')) {
     if (week.week === 8) return 'assets/slide-previews/yoh-w08.png?v=week8-story';
+    if (week.week === 10) return 'assets/slide-previews/yoh-w10-ascii.svg';
     if (week.week === 14) return week.image || '';
     return slideThumbnail({...deck, preview:`materials/2026-yoh/week${String(week.week).padStart(2,'0')}/w${week.week}.pdf`},week);
   }
@@ -523,6 +524,12 @@ window.addEventListener('message',event=>{
   for(const frame of document.querySelectorAll('.future-explore-frame'))if(frame.contentWindow===event.source){const height=Number(event.data.height);if(Number.isFinite(height))frame.style.height=`${Math.max(650,Math.min(3400,height))}px`;break;}
 });
 
+function runnerLaunch(item) {
+  return '<a class="runner-launch" href="'+escapeHtml(item.href)+'" target="_blank" rel="noopener">'+
+    '<pre aria-hidden="true">    _o        ^      .-.\n   /|_       /!\\    [o_o]\n___/ \\_______===____o===o</pre>'+
+    '<span><strong>REITAKU RUN</strong><small>'+bilingual('Play or join a class','ゲームを開く・クラスに参加')+'</small></span></a>';
+}
+
 function lectureSection(week) {
   const decks = lectureDecks(week.materials, week);
   const plan = weekFlow[week.week];
@@ -533,13 +540,14 @@ function lectureSection(week) {
   const visible = week.week === 1 ? primary.filter(deck => !orientation.includes(deck)) : !primary.length ? decks : primary;
   const more = week.week === 1 ? [...other, ...orientation] : !primary.length ? [] : other;
   const slideList = visible.map(deck => slideCard(deck, week)).join('');
+  const runner = week.week === 10 && week.materials.find(item => item.type === 'live-runner');
   const newsGroups = [['binomial','Binomial exercises','二項分布の演習',newsExamples.filter(deck=>!deck.preview.includes('/news-poisson-'))],['poisson','Poisson exercises','ポアソン分布の演習',newsExamples.filter(deck=>deck.preview.includes('/news-poisson-'))]];
   const choices = newsExamples.length ? `<section class="news-example-choices"><p class="more-slides-heading">${bilingual('Optional scenarios · If time remains', '任意のシナリオ · 時間が余ったら')}</p><p class="optional-news-note">${bilingual('The AI-friend story is included in the main lecture. Choose one extra scenario only if time allows.','AIの友だちの話は本編に含まれています。残り時間があれば、追加シナリオを1つ選びましょう。')}</p><div class="news-exercise-tabs" role="tablist" aria-label="Optional news exercise distribution">${newsGroups.map(([id,en,ja],i)=>`<button type="button" role="tab" id="week-${week.week}-news-${id}-tab" aria-controls="week-${week.week}-news-${id}" aria-selected="${!i}" tabindex="${i?-1:0}">${bilingual(en,ja)}</button>`).join('')}</div>${newsGroups.map(([id,,,items],i)=>`<div id="week-${week.week}-news-${id}" role="tabpanel" aria-labelledby="week-${week.week}-news-${id}-tab"${i?' hidden':''}><div class="news-example-grid">${items.map(deck=>slideCard(deck,week)).join('')}</div></div>`).join('')}</section>` : '';
   const extra = more.length ? `<div class="more-slides"><p class="more-slides-heading">${bilingual('Supplementary slides', '補助スライド')}</p><div class="more-slides-list">${more.map(deck => slideCard(deck, week)).join('')}</div></div>` : '';
   const description = plan ? bilingual(escapeHtml(plan.overview[0]), escapeHtml(plan.overview[1])) : bilingual(escapeHtml(week.title_en), escapeHtml(week.title_ja));
-  const textbook = week.textbook.length ? `<div class="lecture-textbook"><p class="lecture-textbook-label">${bilingual('TEXTBOOK', '教科書')}</p><ul>${week.textbook.map(item => `<li>${bilingual(textbookReferenceMarkup(item.en), textbookReferenceMarkup(item.ja))}</li>`).join('')}</ul></div>` : '';
+  const textbook = week.week !== 10 && week.textbook.length ? `<div class="lecture-textbook"><p class="lecture-textbook-label">${bilingual('TEXTBOOK', '教科書')}</p><ul>${week.textbook.map(item => `<li>${bilingual(textbookReferenceMarkup(item.en), textbookReferenceMarkup(item.ja))}</li>`).join('')}</ul></div>` : '';
   const heading = week.week === 14 ? bilingual('Final examination', '期末試験') : bilingual('This week’s lecture', '今週の講義');
-  const content = `<div class="lecture-layout${decks.length ? '' : ' lecture-layout--no-slides'}"><div class="lecture-copy"><p class="lecture-summary">${description}</p>${textbook}</div>${decks.length ? `<div class="lecture-slides">${slideList}${newsExamples.length?'':extra}</div>` : ''}${choices}${newsExamples.length?`<div class="news-example-supplement">${extra}</div>`:''}</div>`;
+  const content = `<div class="lecture-layout${decks.length ? '' : ' lecture-layout--no-slides'}"><div class="lecture-copy"><p class="lecture-summary">${description}</p>${runner ? runnerLaunch(runner) : ''}${textbook}</div>${decks.length ? `<div class="lecture-slides">${slideList}${newsExamples.length?'':extra}</div>` : ''}${choices}${newsExamples.length?`<div class="news-example-supplement">${extra}</div>`:''}</div>`;
   const lectureBody = futureExplorations[week.week] ? futureLectureMarkup(week, content) : week.week === 4 ? week4LectureMarkup(content) : week.week === 5 ? `<div class="lecture-tablist" role="tablist" aria-label="Week 5 lecture">
       <button type="button" role="tab" id="week-5-lecture-slides-tab" aria-controls="week-5-lecture-slides" aria-selected="true" tabindex="0">${bilingual('Lecture','講義')}</button>
       <button type="button" role="tab" id="week-5-lecture-explore-tab" aria-controls="week-5-lecture-explore" aria-selected="false" tabindex="-1">${bilingual('Explore','やってみる')}</button>
@@ -582,7 +590,7 @@ function assignmentTabs(week) {
   const examWeeks = [8,9,10,13];
   const tabs = items.map((item, index) => `<button type="button" role="tab" id="week-${week.week}-tab-${index}" aria-controls="week-${week.week}-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}">${item.type === 'live-runner' ? 'REITAKU RUN' : item.type === 'quiz' ? (examWeeks.includes(week.week) ? bilingual('Exam-style quiz', '期末試験形式クイズ') : bilingual('Practice quiz', '追加練習クイズ')) : bilingual(`Activity ${index + 1}`, `アクティビティ${index + 1}`)}</button>`).join('');
   const panels = items.map((item, index) => {
-    if (item.type === 'live-runner') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><h4>REITAKU RUN</h4><p class="activity-description">${bilingual('Practice the campus runner, then follow your teacher’s class link for one scored run. We’ll draw five scores to practice confidence intervals.','キャンパスランナーで練習し、先生が共有するリンクから本番に1回挑戦。5人分の得点を無作為に選び、信頼区間を求めます。')}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}" target="_blank" rel="noopener">${bilingual('Practice','練習')}</a> <a class="slide-preview-button" href="${escapeHtml(item.href)}?view=teacher" target="_blank" rel="noopener">${bilingual('Teacher dashboard','先生用ダッシュボード')}</a></div></div>`;
+    if (item.type === 'live-runner') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><h4>REITAKU RUN</h4><p class="activity-description">${bilingual('Open the game and enter your teacher’s class word for one scored run. We’ll draw five scores to practice confidence intervals.','ゲームを開いて、先生の合言葉で本番に1回挑戦。5人分の得点を無作為に選び、信頼区間を求めます。')}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}" target="_blank" rel="noopener">${bilingual('Play or join','参加・練習')}</a> <a class="slide-preview-button" href="${escapeHtml(item.href)}?view=teacher" target="_blank" rel="noopener">${bilingual('Teacher dashboard','先生用ダッシュボード')}</a></div></div>`;
     if (item.type === 'quiz' && examWeeks.includes(week.week)) {
       const descriptions = {
         8:['Normal distribution, point estimates and the t table.','正規分布、点推定、t分布表。'],

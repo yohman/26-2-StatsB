@@ -28,7 +28,7 @@
   let scenes = [];
   if (plan && !reviewMode) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-context':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-ascii':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');

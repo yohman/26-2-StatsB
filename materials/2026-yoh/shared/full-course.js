@@ -93,6 +93,7 @@ window.completeLecture = (week, review) => {
   });
   if (week === 10) {
     const game = 'https://statsb-live-stopwatch.ykawano421126.chatgpt.site/runner';
+    const commuteArt = "          ________________________\n      ___/_______________________/|\n     |    MINAMI-KASHIWA STA.   | |\n ____|==========================|_|\n |JR | []  []  []  []  []  []   | |\n |___|====+==========+===========|/\n     |    | EAST EXIT|    _______|\n ____|____|__________|___/__/__/___\n\n  [ 1 ]\n    |      ________________________\n    |    _/ TOBU BUS  /  REITAKU  |\n    |   /_[][]_[][]__[][]___/_____|\n    |   |       ||        |   o  ||\n    |   |=======||========|======||\n    |   |____@__||________@______|/\n ___|________@____________@________";
     const mean = String.raw`\bar X`;
     const beats = ({source, title, context, pieces, book, follow}) => {
       const group = sections.find(section => section.items.some(item => item.pages?.[0] === source));
@@ -161,12 +162,13 @@ window.completeLecture = (week, review) => {
     sections.unshift({
       title:'授業のはじめ：REITAKU RUN',
       items:[{
-        title:'REITAKU RUN', anchor:'reitaku-run',
-        html:'<h2>REITAKU RUN</h2><p class="lesson-story">5人の得点から、クラスの平均はどこまで分かる？</p>' +
+        title:'REITAKU RUN', anchor:'reitaku-run', theme:'w10-run-cover',
+        html:'<div class="w10-run-grid"><div class="w10-run-intro"><h2>REITAKU<br>RUN</h2><p class="lesson-story">5人の得点から、<br>クラスの平均はどこまで分かる？</p>' +
           '<p class="secondary"><ruby>信<rt>しん</rt></ruby><ruby>頼<rt>らい</rt></ruby><ruby>区<rt>く</rt></ruby><ruby>間<rt>かん</rt></ruby> <span class="english">Confidence interval</span></p>' +
-          '<p class="secondary">下の名前を入力して、本番は1人1回。</p>' +
-          '<div class="lesson-controls"><a href="'+game+'?view=teacher" target="_blank" rel="noopener">クラスを開始</a><a href="'+game+'" target="_blank" rel="noopener">練習</a></div>',
-        notes:'Open the dashboard and share the student link. Ask students to enter only their first name. After one official run each, draw five and let students work with those scores. Reveal the 95% t interval, then compare it with the mean of all submissions. Now ask: if two classes had the same mean score, would their scores have to be equally close together? Carry that question into the fish photo.'
+          '<p class="secondary">合言葉で参加。下の名前で本番は1人1回。</p>' +
+          '<div class="lesson-controls"><a href="'+game+'?view=teacher" target="_blank" rel="noopener">クラスを開始</a><a href="'+game+'" target="_blank" rel="noopener">参加・練習</a></div></div>' +
+          '<pre class="w10-ascii w10-run-art" aria-hidden="true">'+commuteArt+'</pre></div>',
+        notes:'Open the dashboard, create a class, and project the short join word. Have students open Reitaku Run, enter the word, and use only their first name. After one official run each, draw five and let students work with those scores. Reveal the 95% t interval, then compare it with the mean of all submissions. Now ask: if two classes had the same mean score, would their scores have to be equally close together? Carry that question into the fish photo.'
       }]
     });
   }

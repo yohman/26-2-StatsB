@@ -1,5 +1,36 @@
 .topbar #agenda { font-size: 24px }
 #stage .slide-body { gap:1.15cqw }
+.w10-ascii,.w10-fish-mark {
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  white-space:pre;letter-spacing:0;tab-size:4;
+}
+#stage.w10-run-cover { background:#132e2b;color:#f5f4e5; }
+#stage.w10-run-cover .slide-body { padding:4cqw 6cqw; }
+.w10-run-grid {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:3cqw;align-items:center;width:100%;text-align:left;
+}
+#stage .w10-run-intro h2 { font-size:8cqw;line-height:.94;margin:0 0 1.5cqw;letter-spacing:-.065em;color:#eff4dc; }
+.w10-run-intro .lesson-story { font-size:2.45cqw;line-height:1.45;margin:0 0 1.15cqw; }
+.w10-run-intro .secondary { color:#b5cec2;opacity:1;margin:.38cqw 0;font-size:1.42cqw; }
+.w10-run-intro .english { color:inherit; }
+.w10-run-intro .lesson-controls { justify-content:flex-start;margin-top:1.4cqw; }
+.w10-run-intro .lesson-controls a { color:#122e28;background:#d6edab;padding:.3em .65em;text-decoration:none; }
+.w10-run-intro .lesson-controls a + a { color:#f5f4e5;background:#2d5248; }
+.w10-run-art { font-size:1.77cqw;line-height:1.17;color:#a8d5bd;margin:0;justify-self:center; }
+#stage .source-scene .w10-case-art { align-self:center;text-align:left;line-height:1.04;margin:.45em auto .6em;color:#287a73; }
+.w10-robot { font-size:clamp(11px,1.64cqw,24px); }
+.w10-tuna { font-size:clamp(11px,1.92cqw,27px); }
+.w10-fish-mark { color:#3f827a;white-space:nowrap; }
+@media(max-width:650px) {
+  .w10-run-grid { grid-template-columns:1fr;gap:5cqw; }
+  #stage .w10-run-intro h2 { font-size:12cqw; }
+  .w10-run-intro .lesson-story { font-size:4.4cqw; }
+  #stage .w10-run-intro .secondary { font-size:3.3cqw; }
+  .w10-run-intro .lesson-controls { margin-top:3cqw; }
+  .w10-run-art { font-size:3.25cqw;justify-self:start; }
+  .w10-robot,.w10-tuna { font-size:clamp(11px,2.8cqw,16px); }
+}
 #stage .w10-formula-beats { width:100%; color:#1c3844; text-align:center; }
 #stage .w10-formula-beats h2 { margin:0 0 2.2cqw; font-size:clamp(1.4rem,3.2cqw,3.5rem); }
 .w10-formula-case { color:#617781; font-size:clamp(.8rem,1.6cqw,1.3rem); margin:0 0 .85cqw; }

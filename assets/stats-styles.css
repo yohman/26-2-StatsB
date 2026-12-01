@@ -95,6 +95,12 @@
 .agenda-page .lecture-textbook ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .agenda-page .lecture-textbook li{color:var(--course-muted);font:500 13px/1.5 Manrope,'Zen Kaku Gothic New',sans-serif}
 .agenda-page .lecture-slides{display:grid;gap:10px;min-width:0}
+.agenda-page .runner-launch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.85rem 1.2rem;width:max-content;max-width:100%;margin:.75rem 0 1.15rem;padding:.85rem 1.15rem;color:#f3f2df;background:#132e2b;text-decoration:none}
+.agenda-page .runner-launch pre{margin:0;color:#a8d5bd;font:600 clamp(.625rem,1.04vw,.83rem)/1.18 "SFMono-Regular",Consolas,monospace;white-space:pre}
+.agenda-page .runner-launch strong{display:block;font:800 1.12rem/1.1 "Manrope",sans-serif;letter-spacing:.01em}
+.agenda-page .runner-launch small{color:#c6ddba;font-size:.83rem}
+.agenda-page .runner-launch:hover{background:#245245}
+.agenda-page .runner-launch:focus-visible{outline:3px solid #ba6c2f;outline-offset:3px}
 .agenda-page .lecture-tablist{display:flex;gap:5px;margin:0 0 20px;border-bottom:2px solid var(--course-crimson)}
 .agenda-page .lecture-tablist button{position:relative;min-width:138px;margin-bottom:-2px;border:1px solid #cbbfb1;border-bottom:2px solid var(--course-crimson);border-radius:5px 5px 0 0;padding:12px 20px;background:#e9dfd2;color:var(--course-muted);font:700 13px Manrope,'Zen Kaku Gothic New',sans-serif;cursor:pointer}
 .agenda-page .lecture-tablist button:hover{background:#f4ede2;color:var(--course-ink)}
