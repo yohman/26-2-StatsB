@@ -32,14 +32,44 @@
     .answer-case p{font-size:.73em;color:var(--muted);margin:.25em 0 0}
     .answer-case b{color:#203b43}
     .answer-table-link{font-size:.73em;margin:.7em 0 0}
+    .z-answer{--accent:var(--cool);--tint:#9ccfc5;margin:1.8em 0 0}
+    .z-answer.sample{--accent:var(--warm);--tint:#e8b089;border-top:1px solid #d3dfda;padding-top:1.2em}
+    .z-answer h3{font-size:clamp(1.1rem,2.75vw,1.65rem);margin:0 0 .45em}
+    .z-answer h3 span,.z-answer .answer-scores dd{color:var(--accent)}
+    .z-answer .answer-scores dt{color:#203b43}
+    .z-answer .z-plot{color:var(--accent)}
+    .work-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.85em 1.4em;margin:1.2em 0 0;padding:0;list-style:none;counter-reset:work-step}
+    .work-steps li{min-width:0;padding-top:.55em;border-top:2px solid var(--accent);counter-increment:work-step}
+    .work-steps h4{margin:0;color:var(--accent);font-size:.8em}
+    .work-steps h4::before{content:counter(work-step) "　"}
+    .work-steps p,.answer-explain{font-size:.78em;line-height:1.6;color:var(--muted);margin:.38em 0 0}
+    .work-steps .math{font-size:clamp(.92rem,1.9vw,1.25rem)}
+    .work-steps mjx-container[display]{margin:.55em 0!important}
+    .chi-work{margin:1.3em 0 0}
+    .chi-work h3{font-size:clamp(1.02rem,2.3vw,1.4rem);margin:0}
+    .chi-lookup-visual{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.65em 1.15em;align-items:center;margin:.55em 0 0}
+    .chi-lookup-visual figure{margin:0;min-width:0}
+    .chi-lookup-visual svg{background:transparent}
+    .chi-excerpt table{table-layout:fixed;font-size:clamp(.62rem,1.85vw,1.06rem);text-align:center}
+    .chi-excerpt :is(th,td){padding:.37em .1em;font-size:inherit;text-align:center}
+    .chi-excerpt .chi-guide{background:#e9eeeb}
+    .chi-excerpt .chi-row{background:#edf1ed}
+    .chi-excerpt .cool-col{background:#e2eee8;color:var(--cool)}
+    .chi-excerpt .warm-col{background:#f6e8db;color:var(--warm)}
+    .chi-excerpt .cool-hit{background:var(--cool);color:white;font-weight:750}
+    .chi-excerpt .warm-hit{background:var(--warm);color:white;font-weight:750}
+    .chi-formula-sequence .math{font-size:clamp(.86rem,2.5vw,1.45rem);padding:.18em .1em}
     @media(max-width:650px){
       .answer-hero{grid-template-columns:1fr;gap:.6em}
       .answer-scores{grid-template-columns:repeat(2,minmax(0,1fr));grid-row:1}
       .answer-scores .full-score{grid-column:1/-1}
+      .z-answer .answer-scores{grid-template-columns:1fr}
       .answer-cases{grid-template-columns:1fr;gap:.65em}
+      .chi-lookup-visual{grid-template-columns:1fr}
     }
   </style>
   <script src="../../../assets/preview-access.js"></script>
+  <script defer src="../../../assets/future-stats-math.js"></script>
   <script>window.MathJax = {tex: {displayMath: [['\\[', '\\]']]}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
 </head>
@@ -101,36 +131,56 @@
       </section>
       <section class="worked" id="a2">
         <h2><span>問2</span>ロボットの充電時間</h2>
-        <p class="answer-context">母平均72分、母標準偏差8分。比べるのは、どちらも平均より4分長い76分。</p>
-        <div class="answer-hero">
-        <figure>
-          <svg viewBox="0 0 600 190" role="img" aria-label="標準正規分布で0.50より右は青緑とオレンジ、2.00より右はオレンジのみ。">
-            <path d="M338 146V42C386 62 416 104 450 131V146Z" fill="#b7d9d9"/>
-            <path d="M450 146V131C487 144 519 146 560 146Z" fill="#d37b39"/>
-            <path d="M40 146C135 146 150 134 194 92C240 42 265 30 300 30C313 30 328 36 338 42C386 62 416 104 450 131C487 144 519 146 560 146" fill="none" stroke="#284b54" stroke-width="2"/>
-            <path d="M40 146H565M300 30V146M338 42V146M450 131V146" fill="none" stroke="#698287" stroke-dasharray="3 3"/>
-            <g text-anchor="middle" fill="#203b43" font-size="15"><text x="300" y="171">0</text><text x="338" y="171">0.50</text><text x="450" y="171">2.00</text><text x="560" y="171">z</text></g>
-          </svg>
-          <figcaption>どちらも平均より4分長い。16台の平均はばらつきが小さいので、同じ4分でもZ値が大きくなり、右側の面積は小さくなる。</figcaption>
-        </figure>
-          <dl class="answer-scores">
-            <div><dt>1台で76分以上（青緑＋オレンジ）</dt><dd class="cool">30.85<small>%</small></dd></div>
-            <div><dt>16台の平均で76分以上（オレンジ）</dt><dd class="warm">2.28<small>%</small></dd></div>
-          </dl>
-        </div>
-        <div class="answer-calc">
-          <div class="answer-cases">
-            <div class="answer-case cool"><h4>1台の充電時間 X</h4>
-              <div class="math">\[Z=\frac{X-\mu_x}{\sigma_x}=\frac{76-72}{8}=0.50\]</div>
-              <p>Z = 0.50 の右側は <b>0.3085</b>。</p>
-            </div>
-            <div class="answer-case warm"><h4>16台の平均 <span aria-label="エックスバー">X̄</span></h4>
-              <div class="math">\[\begin{aligned}\sqrt{\sigma_x^2/n}&=\sqrt{8^2/16}=2\text{ 分}\\ Z&=\frac{\bar X-\mu_x}{\sqrt{\sigma_x^2/n}}=\frac{76-72}{2}=2.00\end{aligned}\]</div>
-              <p>Z = 2.00 の右側は <b>0.0228</b>。</p>
-            </div>
+        <p class="answer-context">母平均72分、母標準偏差8分。各台の充電時間は独立で、正規分布に従う。</p>
+        <section class="z-answer" id="a2-1" aria-labelledby="a2-1-title">
+          <h3 id="a2-1-title"><span>(1)</span> 1台が76分以上かかる確率</h3>
+          <div class="answer-hero">
+            <figure>
+              <svg class="z-plot" data-z-cutoff="0.50" viewBox="0 0 540 146" role="img" aria-label="標準正規分布。Z = 0.50 より右の青緑の部分は約30.85%。"></svg>
+              <figcaption>1台の充電時間では、平均との差4分は標準偏差8分の半分。</figcaption>
+            </figure>
+            <dl class="answer-scores">
+              <div><dt>1台の充電時間が76分以上</dt><dd>30.85<small>%</small></dd></div>
+            </dl>
           </div>
+          <ol class="work-steps">
+            <li><h4>1台の時間を標準化</h4>
+              <p>1台の値 \(X\) なので、分母は母標準偏差。</p>
+              <div class="math">\[\begin{aligned} Z&=\frac{X-\mu_x}{\sigma_x}\\[2pt]&=\frac{76-72}{8}=\frac{4}{8}=0.50 \end{aligned}\]</div>
+            </li>
+            <li><h4>表から右側確率を読む</h4>
+              <p>「以上」なので右側。表の <b>0.5行 × 0.00列</b> は <b>0.30854</b>。</p>
+              <div class="math">\[\begin{aligned} \Pr(X\ge76)&=\Pr(Z\ge0.50)\\ &\approx0.30854\approx30.85\% \end{aligned}\]</div>
+            </li>
+          </ol>
+        </section>
+        <section class="z-answer sample" id="a2-2" aria-labelledby="a2-2-title">
+          <h3 id="a2-2-title"><span>(2)</span> 16台の平均が76分以上になる確率</h3>
+          <div class="answer-hero">
+            <figure>
+              <svg class="z-plot" data-z-cutoff="2.00" viewBox="0 0 540 146" role="img" aria-label="標準正規分布。Z = 2.00 より右のオレンジの部分は約2.28%。"></svg>
+              <figcaption>16台の平均では、同じ4分の差が標準誤差2分の2倍。右側の面積は(1)より小さい。</figcaption>
+            </figure>
+            <dl class="answer-scores">
+              <div><dt>16台の平均が76分以上</dt><dd>2.28<small>%</small></dd></div>
+            </dl>
+          </div>
+          <ol class="work-steps">
+            <li><h4>標準誤差を求める</h4>
+              <p>16台の平均のばらつきを表す。</p>
+              <div class="math">\[\begin{aligned} \operatorname{SE}(\bar X)&=\sqrt{\frac{\sigma_x^2}{n}}\\[2pt]&=\sqrt{\frac{8^2}{16}}=\sqrt{\frac{64}{16}}=2\ \text{分} \end{aligned}\]</div>
+            </li>
+            <li><h4>16台の平均を標準化</h4>
+              <p>分母は1台の標準偏差8分ではなく、平均の標準誤差2分。</p>
+              <div class="math">\[\begin{aligned} Z&=\frac{\bar X-\mu_x}{\sqrt{\sigma_x^2/n}}\\[2pt]&=\frac{76-72}{\sqrt{8^2/16}}=\frac{4}{2}=2.00 \end{aligned}\]</div>
+            </li>
+            <li><h4>表から右側確率を読む</h4>
+              <p>表の <b>2.0行 × 0.00列</b> は <b>0.02275</b>。</p>
+              <div class="math">\[\begin{aligned} \Pr(\bar X\ge76)&=\Pr(Z\ge2.00)\\ &\approx0.02275\approx2.28\% \end{aligned}\]</div>
+            </li>
+          </ol>
           <p class="answer-table-link"><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表 ↗</a></p>
-        </div>
+        </section>
       </section>
       <section class="worked" id="a3">
         <h2><span>問3</span>センサーの応答時間</h2>
@@ -154,26 +204,79 @@
             <div class="full-score"><dt>母分散の95%信頼区間</dt><dd class="interval-number"><span class="warm">1.37</span>–<span class="cool">11.01</span><small>ms²</small></dd></div>
           </dl>
         </div>
-        <div class="answer-calc">
-          <details class="formula"><summary>母分散の信頼区間の公式</summary>
-            <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
-          </details>
+        <div class="chi-work">
+          <h3>① 自由度8の行から、二つの値を読む</h3>
+          <p class="answer-explain">中央が95%なので、両端は2.5%ずつ。表の列は、どちらの境界でも<strong>その値より右の面積</strong>を示す。</p>
+          <div class="chi-lookup-visual">
+          <figure class="chi-excerpt">
+            <table aria-label="右側確率で読むカイ二乗分布表の抜粋。自由度8の行を強調。">
+              <thead>
+                <tr><th class="chi-guide" rowspan="2" scope="col">自由度</th><th class="chi-guide" colspan="5" scope="colgroup">上側確率（右側面積）</th></tr>
+                <tr><th class="cool-col" scope="col">0.975</th><th scope="col">0.95</th><th aria-label="途中の列は省略">⋯</th><th scope="col">0.05</th><th class="warm-col" scope="col">0.025</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">7</th><td class="cool-col">1.6899</td><td>2.1673</td><td>⋯</td><td>14.0671</td><td class="warm-col">16.0128</td></tr>
+                <tr class="chi-row"><th scope="row">8</th><td class="cool-hit">2.1797</td><td>2.7326</td><td>⋯</td><td>15.5073</td><td class="warm-hit">17.5345</td></tr>
+                <tr><th scope="row">9</th><td class="cool-col">2.7004</td><td>3.3251</td><td>⋯</td><td>16.9190</td><td class="warm-col">19.0228</td></tr>
+              </tbody>
+            </table>
+            <figcaption>左の境界より右には <strong class="cool">1 − 0.025 = 0.975</strong>、右の境界より右には <strong class="warm">0.025</strong>。<a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
+          </figure>
+          <figure>
+            <svg class="chi-tail-plot" viewBox="0 0 500 149" role="img" aria-label="自由度8のカイ二乗分布。左の境界2.1797と右の境界17.5345の間に95%。それぞれの外側に2.5%。"></svg>
+            <figcaption>この曲線の目盛りはχ²値。上の区間グラフの目盛りは母分散（ms²）。</figcaption>
+          </figure>
+          </div>
+        </div>
+        <div class="chi-work chi-formula-sequence">
+          <h3>② 表の値を分母に入れる</h3>
+          <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
+          <div class="math">\[\left[\frac{24}{{\color{#a34a22}17.5345}},\ \frac{24}{{\color{#20645d}2.1797}}\right]\approx\left[{\color{#a34a22}1.37},\ {\color{#20645d}11.01}\right]\ \mathrm{ms}^2\]</div>
           <div class="answer-cases">
-            <div class="answer-case warm"><h4>下限：大きい値で割る</h4>
-              <p>自由度8、右側面積0.025の交点は <b>17.5345</b>。</p>
-              <div class="math">\[\frac{24}{\color{#a34a22}{17.5345}}\approx 1.37\ \mathrm{ms}^2\]</div>
+            <div class="answer-case warm"><h4>下限：17.5345で割る</h4>
+              <p>同じ24を<strong>大きい値</strong>で割ると、小さい答えになる。</p>
             </div>
-            <div class="answer-case cool"><h4>上限：小さい値で割る</h4>
-              <p>自由度8、右側面積0.975の交点は <b>2.1797</b>。</p>
-              <div class="math">\[\frac{24}{\color{#20645d}{2.1797}}\approx 11.01\ \mathrm{ms}^2\]</div>
+            <div class="answer-case cool"><h4>上限：2.1797で割る</h4>
+              <p>同じ24を<strong>小さい値</strong>で割ると、大きい答えになる。</p>
             </div>
           </div>
-          <p class="answer-table-link"><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表 ↗</a></p>
         </div>
       </section>
     </main>
   </template>
   <script>
+    function density({ pdf, min, max, x0, x1, baseline, scale }) {
+      const x = v => x0 + (v - min) * (x1 - x0) / (max - min);
+      const y = v => baseline - scale * pdf(v);
+      const points = (from, to) => Array.from({length:121}, (_,i) => {
+        const v = from + (to-from)*i/120;
+        return x(v).toFixed(2) + ',' + y(v).toFixed(2);
+      }).join(' ');
+      const area = (from, to, fill) => `<polygon points="${x(from)},${baseline} ${points(from,to)} ${x(to)},${baseline}" fill="${fill}"/>`;
+      const axis = `<path d="M${x0} ${baseline}H${x1+7}" stroke="#72878b"/>`;
+      const outline = `<polyline points="${points(min,max)}" fill="none" stroke="#284b54" stroke-width="2"/>`;
+      const mark = (v, label, fill) => `<path d="M${x(v)} ${y(v)}V${baseline+4}" stroke="${fill}" stroke-width="1.8"/>
+        <text x="${x(v)}" y="${baseline+23}" fill="${fill}" text-anchor="middle" font-size="18" font-weight="700">${label}</text>`;
+      return {area, axis, outline, mark};
+    }
+    function drawAnswerCharts(main) {
+      const {normalPdf, chiPdf, chiq} = window.FutureStats;
+      for (const svg of main.querySelectorAll('.z-plot')) {
+        const z = Number(svg.dataset.zCutoff);
+        const {area,axis,outline,mark} = density({pdf:normalPdf,min:-3.7,max:3.7,x0:25,x1:510,baseline:113,scale:245});
+        svg.innerHTML = area(z,3.7,'var(--tint)')+axis+outline+mark(0,'0','#51686d')+mark(z,z.toFixed(2),'currentColor')+
+          '<text x="524" y="136" font-size="17" fill="#51686d">z</text>';
+      }
+      const svg = main.querySelector('.chi-tail-plot');
+      const left = chiq(.975,8), right = chiq(.025,8);
+      const {area,axis,outline,mark} = density({pdf:v=>chiPdf(v,8),min:0,max:30,x0:25,x1:481,baseline:114,scale:820});
+      svg.innerHTML = area(0,left,'#9ccfc5')+area(left,right,'#e4eae7')+area(right,30,'#e8b089')+axis+outline+
+        mark(left,left.toFixed(4),'var(--cool)')+mark(right,right.toFixed(4),'var(--warm)')+
+        '<text x="146" y="94" fill="#284b54" font-size="24" font-weight="700">95%</text>'+
+        '<g fill="var(--cool)"><text x="29" y="59" font-size="17" font-weight="700">2.5%</text><path d="M49 66L53 103" stroke="var(--cool)" fill="none"/></g>'+
+        '<g fill="var(--warm)"><text x="347" y="87" font-size="17" font-weight="700">2.5%</text><path d="M346 93L320 111" stroke="var(--warm)" fill="none"/></g>'+
+        '<text x="470" y="137" fill="#51686d" font-size="17">χ²</text>';
+    }
     document.querySelector('#unlock-form').addEventListener('submit', event => {
       event.preventDefault();
       if (document.querySelector('#unlock-word').value.trim().toLowerCase() !== 'stats') {
@@ -184,6 +287,7 @@
       const answers = template.content.cloneNode(true);
       document.querySelector('#gate').replaceWith(answers);
       const main = document.querySelector('#answers-main');
+      drawAnswerCharts(main);
       main.focus();
       window.MathJax?.typesetPromise?.([main]);
     });
