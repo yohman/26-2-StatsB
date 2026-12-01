@@ -42,9 +42,27 @@
     }).join(''));
   }
   window.CourseRuby = ruby;
-  function slide(title, english, book, html, notes, mount, theme) {
-    return {title,book,notes,mount,theme,
-      html: `<h2>${ruby(title)}</h2><p class="english">${english}</p>${html}`};
+  const art = {
+    fish: choice => [
+      choice===1?'':'A       ><> ><> ><> ><> ><>',
+      choice===0?'':'B  ><>       ><>  ><>  ><>       ><>'
+    ].join('\n'),
+    robot: ['  .------.',' [| o  o |]','  |  --  |',"  '------'"].join('\n'),
+    hoop: ['   .-----+','   | [ ] |',"   '==o=='",'     \\_/'].join('\n'),
+    tuna: ['      __',"  ___/  \\__   /|",' <_ o     _>-< |',"   '-----'    \\|"].join('\n'),
+    chargers: n => ['.--------------------.',...Array.from({length:5},(_,i)=>{
+      const filled=Math.max(0,Math.min(20,n-i*20));
+      return '|'+ '+'.repeat(filled)+'.'.repeat(20-filled)+'|';
+    }),"'--------------------'"].join('\n'),
+    scores: values => [' .----------------.', ' | '+values.join(' ')+' |', " '----------------'", '       \\___/'].join('\n'),
+    clock: ['      _|_','     /   \\','    |  /  |','     \\___/'].join('\n'),
+    set(body,text) { const image=body.querySelector('[data-study-art]'); if(image)image.textContent=text; }
+  };
+  function slide(title, english, book, html, notes, mount, theme, picture) {
+    const heading=`<h2>${ruby(title)}</h2><p class="english">${english}</p>`;
+    const header=picture? '<header class="w10-study-head"><div>'+heading+'</div><pre data-study-art aria-hidden="true">'+
+      picture.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></header>':heading;
+    return {title,book,notes,mount,theme,html:header+html};
   }
   const link = (href,label) => `<a href="${href}" target="_blank" rel="noopener">${label} ↗</a>`;
   function chart(body,svg,label,viewBox='0 0 900 218') {
@@ -112,6 +130,7 @@
       const {mean,sd,z}=charger;
       const x=v=>450+(v-mean)*60;
       bindSlider(body,n=>{
+        art.set(body,art.chargers(n));
         const margin=z*sd/Math.sqrt(n);
         const low=(mean-margin).toFixed(2), high=(mean+margin).toFixed(2);
         sampleSize.textContent=n;
@@ -121,7 +140,7 @@
         const width=(2*margin).toFixed(2);
         renderResult(body,`幅 ${Math.abs(2*margin-Number(width))<1e-9?'':'約'}${width} 分`);
       });
-    });
+    },undefined,art.chargers(charger.n));
 
   const testing=slide('境界と、観測した値を比べる','Two-sided t test','141–145',
     plot+slider('標本平均 (mL)',185,215,190,.5)+
@@ -320,7 +339,7 @@
   window.CourseLessons = {
     ...window.buildAdvancedLessons({
       M,tex,step,math,plot,result,note,action,controls,slider,options,section,deck,slide,link,
-      chart,bars,curve,bindSlider,choices,renderResult,intervalWidth,testing,regression,
+      chart,bars,curve,bindSlider,choices,renderResult,intervalWidth,testing,regression,art,
       relativeSpread,varianceFormula,individualZ,binomial,regressionModel
     }),
     ...window.buildFoundationLessons({

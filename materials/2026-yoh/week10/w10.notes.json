@@ -167,8 +167,8 @@
       "page": 24,
       "textbook": "136（母分散の95%信頼区間）",
       "title": "売場Aの母分散：1.79〜41.29 kg²",
-      "ja": "グラフの単位はkg²。5kg²を中心に左右の距離が違うことを確認します。",
-      "en": "Bring back the numbers from the same five fish. Read the scale in kg², and show why the interval extends much farther to the right of 5 kg² than to its left."
+      "ja": "表と同じ色の分母を指す。二つとも同じ正の数20を割るので、大きい11.1433で割ると下限1.79、小さい0.4844で割ると上限41.29。最後にグラフを見せ、単位がkg²であることを確認する。",
+      "en": "Match the denominators to their colors in the previous table. Both divide the same positive 20, so 20 divided by the larger 11.1433 gives the lower bound, 1.79. Dividing by the smaller 0.4844 gives the upper bound, 41.29. Reveal the graph last and read the units in kg²."
     },
     {
       "page": 25,

@@ -1,6 +1,6 @@
 window.buildAdvancedLessons = function ({
   M,tex,step,math,plot,result,note,action,controls,slider,options,section,deck,slide,link,
-  chart,bars,curve,bindSlider,choices,renderResult,intervalWidth,testing,regression,
+  chart,bars,curve,bindSlider,choices,renderResult,intervalWidth,testing,regression,art,
   relativeSpread,varianceFormula,individualZ,binomial,regressionModel
 }) {
   const p = text => `<p>${text}</p>`;
@@ -45,26 +45,29 @@ window.buildAdvancedLessons = function ({
     note('架空のマグロの記録。平均はどちらも50 kg。')+options(['売場A','売場B','両方'])+plot+step(1,result),
     'Predict based on the points. Reveal the spread after comparing the centers. Use this to decide whether the question asks for a mean or a variance.',
     body=>{choices(body,i=>{
-      const groups=[[40,45,50,55,60],[47,48,50,52,53]];
-      const x=v=>80+(v-38)*33;
+      const groups=[[47,49,50,51,53],[38,46,50,54,62]];
+      art.set(body,art.fish(i));
+      const x=v=>80+(v-38)*29;
       const rows=groups.map((g,j)=>i===j||i===2?
         tick(57,55+j*63,j?'B':'A')+g.map(v=>dot(x(v),50+j*63,j?'#d57a3e':'#16786f')).join(''):'').join('');
-      chart(body,axis+line(x(50),24,x(50),168,'#789297',1)+rows+[40,45,50,55,60].map(v=>tick(x(v),200,v)).join(''),'二つの売場の重さと同じ中心');
-      renderResult(body,'標本不偏分散　A：62.5 kg²　／　B：6.5 kg²');
-    },2);},'cream');
+      chart(body,axis+line(x(50),24,x(50),168,'#789297',1)+rows+[38,45,50,55,62].map(v=>tick(x(v),200,v)).join(''),'二つの売場の重さと同じ中心');
+      const variance=groups.map(g=>M.summary(g).s2);
+      renderResult(body,`標本不偏分散　A：${variance[0]} kg²　／　B：${variance[1]} kg²`);
+    },2);},'cream',art.fish(2));
 
   const method=slide('先に、何の区間かを決める','Choose Z, t, or chi-square','133–136',
     options(['電池の平均','得点の平均','重さのばらつき'])+
     '<p class="lesson-story" data-scenario></p>'+step(1,result),
     'Select a scenario, then ask what parameter is sought and whether population variance is known. Reveal the classification. Start with the batteries and contrast all three.',
     body=>{choices(body,i=>{
+      art.set(body,[art.robot,art.hoop,art.tuna][i]);
       body.querySelector('[data-scenario]').textContent=[
         '電池の母平均を推定。母標準偏差は既知。',
-        '5試合の得点から母平均を推定。母分散は未知。',
-        'トマトの重さがどれほど散らばるか。母分散を推定。'
+        '5回の練習得点から母平均を推定。母分散は未知。',
+        'マグロの重さがどれほど散らばるか。母分散を推定。'
       ][i];
       renderResult(body,['Z：母平均を推定（母分散は既知）','t：母平均を推定（母分散は未知）','χ²：正規母集団の母分散'][i]);
-    },0);});
+    },0);},undefined,art.robot);
 
   const scores=[18,19,20,21,22],scoreSummary=M.summary(scores);
   const tWorked=explain('5回の得点から、母平均の区間','Student’s t interval','133・203',
@@ -83,7 +86,7 @@ window.buildAdvancedLessons = function ({
       const level=[.90,.95,.99][i],margin=M.tq((1-level)/2,df)*se;
       interval(body,{low:mean-margin,high:mean+margin,center:mean,min:mean-9,max:mean+9,unit:'点'});
       renderResult(body,`${Math.round(level*100)}%区間の幅 ${fmt(2*margin)} 点`);
-    },1);});
+    },1);},undefined,art.scores(tPracticeScores));
   const varianceBounds=slide('χ²は、割る順番が逆になる','Variance interval bounds','135–136',
     note('独立な正規標本。n = 6、偏差二乗和 = 30 分²。')+plot+
     options(['右側0.025 → 下限','右側0.975 → 上限'])+result+
@@ -96,7 +99,7 @@ window.buildAdvancedLessons = function ({
           shade:x=>i?x<=q:x>=q,marks:[[q,fmt(q,4)]],label:'自由度5のχ²分布と選んだ境界'});
         renderResult(body,`30 ÷ ${fmt(q,4)} ≈ ${fmt(30/q)} 分²`);
       },0);
-    });
+    },undefined,art.clock);
 
   function meanPractice(useT) {
     const practiceScores=tPracticeScores, sample=tPracticeSample;

@@ -3,10 +3,12 @@
 <g font-family="Arial,Hiragino Sans,sans-serif" fill="#263f47" text-anchor="middle">
   <text x="550" y="44" font-size="30" font-weight="700">売場A：マグロの重さの分散</text>
   <path d="M105 220H985" stroke="#9bb0af" stroke-width="2"/>
-  <path d="M140 141H912M140 123V159M912 123V159" stroke="#b06636" stroke-width="5"/>
-  <circle cx="203" cy="141" r="10" fill="#b06636"/>
-  <path d="M203 130V112" stroke="#b06636" stroke-width="2"/>
+  <path d="M140 141H912" stroke="#53676b" stroke-width="5"/>
+  <path d="M140 123V159" stroke="#a34a22" stroke-width="7"/>
+  <path d="M912 123V159" stroke="#20645d" stroke-width="7"/>
+  <circle cx="203" cy="141" r="10" fill="#53676b"/>
+  <path d="M203 130V112" stroke="#53676b" stroke-width="2"/>
   <text x="203" y="101" font-size="27">不偏分散 5</text>
-  <text x="140" y="196" font-size="28">下限 1.79</text><text x="912" y="196" font-size="28">上限 41.29</text>
+  <text x="140" y="196" font-size="28" font-weight="700" fill="#a34a22">下限 1.79</text><text x="912" y="196" font-size="28" font-weight="700" fill="#20645d">上限 41.29</text>
   <text x="105" y="256" font-size="22">0</text><text x="985" y="256" font-size="22">45 kg²</text>
 </g></svg>
