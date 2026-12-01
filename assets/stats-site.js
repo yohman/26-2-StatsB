@@ -583,12 +583,20 @@ function lectureSection(week) {
   </section>`;
 }
 
+const week10ActivityOrder = { 'live-runner': 0, quiz: 1, al: 2 };
+
 function assignmentTabs(week) {
-  const items = week.materials.filter(item => !isLectureMaterial(item) && isActivityMaterial(item)).sort((a,b)=>Number(a.type === 'quiz')-Number(b.type === 'quiz'));
+  const items = week.materials.filter(item => !isLectureMaterial(item) && isActivityMaterial(item));
+  if (week.week === 10) {
+    const position = item => week10ActivityOrder[item.type] ?? week10ActivityOrder.al;
+    items.sort((a,b) => position(a) - position(b));
+  } else {
+    items.sort((a,b) => Number(a.type === 'quiz') - Number(b.type === 'quiz'));
+  }
   const resources = week.materials.filter(item => item.type === 'resource');
   if (!items.length) return `<div class="activity-empty"><p>${week.week === 14 ? bilingual('Final examination', '期末試験') : bilingual('No separate activity file is listed for this week.', '今週は別の授業内課題ファイルはありません。')}</p></div>`;
   const examWeeks = [8,9,10,13];
-  const tabs = items.map((item, index) => `<button type="button" role="tab" id="week-${week.week}-tab-${index}" aria-controls="week-${week.week}-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}">${item.type === 'live-runner' ? 'REITAKU RUN' : item.type === 'quiz' ? (examWeeks.includes(week.week) ? bilingual('Exam-style quiz', '期末試験形式クイズ') : bilingual('Practice quiz', '追加練習クイズ')) : bilingual(`Activity ${index + 1}`, `アクティビティ${index + 1}`)}</button>`).join('');
+  const tabs = items.map((item, index) => `<button type="button" role="tab" id="week-${week.week}-tab-${index}" aria-controls="week-${week.week}-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}">${item.type === 'live-runner' ? 'REITAKU RUN' : item.type === 'quiz' ? (examWeeks.includes(week.week) ? bilingual('Exam-style quiz', '期末試験形式クイズ') : bilingual('Practice quiz', '追加練習クイズ')) : week.week === 10 ? bilingual('AL', 'AL（課題）') : bilingual(`Activity ${index + 1}`, `アクティビティ${index + 1}`)}</button>`).join('');
   const panels = items.map((item, index) => {
     if (item.type === 'live-runner') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><h4>REITAKU RUN</h4><p class="activity-description">${bilingual('Open the game and enter your teacher’s class word for one scored run. We’ll draw five scores to practice confidence intervals.','ゲームを開いて、先生の合言葉で本番に1回挑戦。5人分の得点を無作為に選び、信頼区間を求めます。')}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}" target="_blank" rel="noopener">${bilingual('Play or join','参加・練習')}</a> <a class="slide-preview-button" href="${escapeHtml(item.href)}?view=teacher" target="_blank" rel="noopener">${bilingual('Teacher dashboard','先生用ダッシュボード')}</a></div></div>`;
     if (item.type === 'quiz' && examWeeks.includes(week.week)) {
@@ -604,7 +612,7 @@ function assignmentTabs(week) {
     if (item.type === 'quiz') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><p class="activity-type">${bilingual('OPTIONAL PRACTICE', '時間があれば挑戦')}</p><h4>${bilingual('Three extra challenges', '追加チャレンジ3問')}</h4><p class="activity-description">${bilingual('Combinations, binomial and Poisson. Allow about five minutes per question. Each worked answer is protected by a confirmation before you advance.', '組合せ・二項分布・ポアソン分布。各問5分が目安です。答え合わせに進む前に、確認画面が表示されます。')}</p><div class="slide-grid">${slideCard({label:item.label,preview:item.href,type:item.type},week)}</div></div>`;
     const focus = weekFlow[week.week]?.steps[Math.min(index + 1, 2)];
     const support = index === 0 && resources.length ? `<p class="activity-resource-heading">${bilingual('Reference for Activity 1', 'アクティビティ1の参考資料')}</p>${resources.map(resource => activityResource(resource, week)).join('')}` : '';
-    return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><p class="activity-type">${bilingual('IN-CLASS ACTIVITY', '授業内課題')}</p><h4>${escapeHtml(item.label)}</h4>${focus ? `<p class="activity-description">${bilingual(escapeHtml(focus[0]), escapeHtml(focus[1]))}</p>` : ''}<div class="activity-actions">${activityResource(item, week)}${support}</div></div>`;
+    return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><p class="activity-type">${(week.week === 10 ? bilingual('ASSIGNMENT', '課題') : bilingual('IN-CLASS ACTIVITY', '授業内課題'))}</p><h4>${escapeHtml(item.label)}</h4>${focus ? `<p class="activity-description">${bilingual(escapeHtml(focus[0]), escapeHtml(focus[1]))}</p>` : ''}<div class="activity-actions">${activityResource(item, week)}${support}</div></div>`;
   }).join('');
   return `<div class="activity-tabs"><div class="activity-tablist" role="tablist" aria-label="${escapeHtml(`Week ${week.week} in-class activities`)}">${tabs}</div>${panels}</div>`;
 }
@@ -730,8 +738,9 @@ function renderAgenda(weeks) {
   // Deck links select a specific exercise without bypassing published release dates.
   const activity = new URLSearchParams(location.search).get('activity');
   const exerciseRoutes = {
-    'w10-reitaku-run': ['week-10-tab-0'],
-    'w10-quiz': ['week-10-tab-2'],
+    'w10-reitaku-run': [`week-10-tab-${week10ActivityOrder['live-runner']}`],
+    'w10-quiz': [`week-10-tab-${week10ActivityOrder.quiz}`],
+    'w10-al': [`week-10-tab-${week10ActivityOrder.al}`],
     lottery: ['week-2-lecture-explore-tab','week-2-examples-tab'],
     dice: ['week-2-lecture-explore-tab','week-2-examples-tab'],
     delivery: ['week-6-lecture-explore-tab','week-6-sampling-tab'],
