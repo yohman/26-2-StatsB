@@ -25,10 +25,9 @@
 .organizer-tile-tools [data-grab]{touch-action:none;cursor:grab}
 #slide-organizer .organizer-remove{margin-left:auto;color:#8a382b}
 body.slide-thumbnail-document{display:block;overflow:hidden;width:100vw;height:100vh;margin:0}
-.slide-thumbnail-document :is(.topbar,.navigation,#notes,.scene-switcher){display:none!important}
+.slide-thumbnail-document :is(.topbar,.navigation,#notes){display:none!important}
 body.slide-thumbnail-document #stage-wrap{width:100vw;height:100vh;margin:0;padding:0}
 body.slide-thumbnail-document #stage{width:100vw;height:100vh;max-width:none;min-height:0;max-height:none;aspect-ratio:auto;margin:0;border-radius:0}
-body.slide-thumbnail-document #stage.source-slide .source-host{bottom:0}
 @media(max-width:520px){
   #organizer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .topbar #organizer-open{padding-inline:.35rem}
@@ -249,19 +248,28 @@ body.presenting .navigation:hover,body.presenting .topbar:hover,body.presenting 
 .source-scene .source-reveal.shown { visibility:visible; opacity:1; transform:none }
 .source-scene details { width:auto;align-self:center;font-size:.74em;max-width:100%;margin:.5em 0 }
 .source-scene summary { padding:.35em .65em; width:max-content; max-width:100%; background:#b69b6c25;border-radius:.2rem }
+#stage.source-slide.has-scene-explorations {
+  display:grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr);
+}
 #stage .scene-switcher {
-  display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap;
-  position:absolute;bottom:0;left:0;right:0;z-index:4;padding:.35rem;
-  background:#172d37e8;color:white;
-  max-height:23%;overflow:auto;
+  grid-row:1; grid-column:1; display:flex; align-items:center; gap:.25rem .7rem; flex-wrap:wrap;
+  min-inline-size:0; padding:.28rem clamp(.5rem,2cqw,1.5rem);
+  background:#e4eeea; color:#224945;
 }
+.scene-launch { display:flex; align-items:center; gap:.25rem .55rem; flex-wrap:wrap; min-inline-size:0 }
+.scene-launch-label { font-size:.78rem; font-weight:650; white-space:nowrap }
 #stage .scene-switcher button {
-  font-size:clamp(.74rem,1.35cqw,1.03rem);line-height:1.25;background:#304c55;color:white;
-  padding:.26em .7em;min-height:1.55rem;overflow-wrap:anywhere;
+  font-size:clamp(.8rem,1.45cqw,1.04rem); line-height:1.25; font-weight:620;
+  max-inline-size:100%; min-block-size:2.15rem; padding:.26em .68em; overflow-wrap:anywhere;
+  border-radius:.18rem; background:#1e625b; color:#fff; text-align:left;
 }
-#stage .scene-switcher button[aria-pressed=true] { background:#f5e7cf;color:#243d44 }
-#stage.source-slide:has(.scene-switcher) :is(.source-host,.scene-exercise) { bottom:2.25rem }
+#stage .scene-switcher button:hover { background:#174c46 }
+#stage .scene-switcher .scene-back { background:#d1e4de; color:#153e3a }
+#stage .scene-switcher .scene-back:hover { background:#bddbd3 }
+#stage .scene-switcher .scene-reveal { margin-inline-start:auto }
 #stage .scene-exercise { background:#fbfaf6; }
+body.presenting #stage-wrap:has(>.has-scene-explorations) { padding-block:42px 53px }
+body.presenting #stage.has-scene-explorations { width:min(100%,calc((100dvh - 95px)*16/9)); max-height:100% }
 #figure-dialog { width:min(1100px,94vw);text-align:center }
 #figure-dialog header { justify-content:flex-end }
 #figure-image { display:block;margin:auto;max-width:100%;max-height:67dvh;object-fit:contain }
@@ -272,7 +280,6 @@ body.presenting .navigation:hover,body.presenting .topbar:hover,body.presenting 
   #stage .source-scene :is(.book,.source,.formula-ref,.book-reference) { font-size:max(10px,1.5cqw) }
   #stage .source-scene .source-equation { font-size:1em }
   #stage .source-scene > :is(.split,.worksheet-answer,.worked-layout,.worked-grid,.work-grid) { grid-template-columns:1fr }
-  #stage.source-slide:has(.scene-switcher) :is(.source-host,.scene-exercise) { bottom:3.5rem }
 }
 
 /* Preserve diagrams and two-column worked layouts without fixed print coordinates. */
@@ -354,7 +361,6 @@ body.presenting .navigation:hover,body.presenting .topbar:hover,body.presenting 
 #stage .source-scene.with-backdrop .scene-backdrop.cover { object-fit:contain;background:#181d1d }
 #stage .source-scene.with-backdrop.video-opening .scene-backdrop,
 #stage .source-scene.with-backdrop.video .scene-backdrop { object-fit:cover }
-#stage .scene-switcher button:last-child:not([aria-pressed]) { background:#bf763e;color:#121d1f }
 @media(max-width:650px) {
   #stage .source-scene:is(.worksheet-answer,.worked:has(> .work-copy):has(> .work-chart)) { grid-template-columns:minmax(0,1fr) }
   #stage .source-scene .deviation-grid { gap:2.7cqw }
@@ -386,7 +392,15 @@ body.presenting .navigation:hover,body.presenting .topbar:hover,body.presenting 
   margin:0;
   max-height:none;
 }
-#stage.source-slide:has(.scene-switcher) > :is(.source-host,.scene-exercise) { bottom:2.25rem }
+#stage.source-slide.has-scene-explorations > :is(.source-host,.scene-exercise) {
+  grid-row:2; grid-column:1; position:relative; inset:auto;
+  height:auto; min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain;
+}
+#stage.source-slide.has-scene-explorations > .scene-exercise:not(.lab-body) {
+  padding-block:clamp(.65rem,1.35cqw,1.3rem);
+}
+#stage .scene-exercise.lab-body { display:block; padding:0 }
+#stage .scene-exercise.lab-body .lesson-lab { display:block }
 #stage .source-scene:is(.photo,.race-media,.video,.video-opening) { padding:0 }
 #stage .source-scene:is(.photo,.race-media,.video,.video-opening) > .source {
   position:absolute;
@@ -398,6 +412,3 @@ body.presenting .navigation:hover,body.presenting .topbar:hover,body.presenting 
   z-index:1;
 }
 #stage .source-scene .photo-text { z-index:1 }
-@media(max-width:650px){
-  #stage.source-slide:has(.scene-switcher) > :is(.source-host,.scene-exercise) { bottom:3.5rem }
-}

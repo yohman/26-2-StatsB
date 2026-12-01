@@ -359,34 +359,53 @@
     }
     renderSource();
 
-    if (!slide.exercises.length) return;
+    if (thumbnail || !slide.exercises.length) return;
     const switcher = document.createElement('div');
     switcher.className = 'scene-switcher';
+    switcher.setAttribute('role','group');
+    switcher.setAttribute('aria-label','スライドの探索 / Slide explorations');
+    const launch = document.createElement('div');
+    launch.className = 'scene-launch';
+    const label = document.createElement('span');
+    label.className = 'scene-launch-label';
+    label.textContent = '探索 / Explore';
+    launch.append(label);
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'scene-back';
+    back.textContent = '← スライドに戻る';
+    back.hidden = true;
     const exerciseBody = document.createElement('div');
     exerciseBody.className = 'slide-body scene-exercise';
+    exerciseBody.id = 'scene-exercise-pane';
     exerciseBody.hidden = true;
     exerciseBody.tabIndex = 0;
-    stage.append(exerciseBody,switcher);
+    exerciseBody.setAttribute('role','region');
+    stage.classList.add('has-scene-explorations');
+    stage.prepend(switcher);
+    stage.append(exerciseBody);
+    switcher.append(launch,back);
 
     let active = -1;
-    const choices = ['スライド', ...slide.exercises.map(exercise => exercise.title)];
-    const buttons = choices.map((label,i) => {
+    const buttons = slide.exercises.map(exercise => {
       const button = document.createElement('button');
-      button.textContent = label;
+      button.textContent = exercise.title + ' ›';
       button.type = 'button';
-      button.title = label;
-      button.setAttribute('aria-pressed',String(i === 0));
-      switcher.append(button);
+      button.setAttribute('aria-label','探索を開く：'+exercise.title);
+      button.setAttribute('aria-controls',exerciseBody.id);
+      launch.append(button);
       return button;
     });
     const select = number => {
       if (number === active) return;
+      const departing = active;
       disposeExercise();
       disposeExercise = () => {};
       active = number;
       exerciseStep = 0;
       reveal.hidden = true;
-      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i === active+1)));
+      launch.hidden = number >= 0;
+      back.hidden = number < 0;
       body.hidden = number !== -1;
       exerciseBody.hidden = number === -1;
       stage.classList.toggle('showing-exercise',number !== -1);
@@ -395,10 +414,12 @@
       exerciseBody.replaceChildren();
       if (number < 0) {
         renderSource();
+        buttons[departing]?.focus({preventScroll:true});
         return;
       }
       revision++;
       const exercise = slide.exercises[number];
+      exerciseBody.setAttribute('aria-label','探索：'+exercise.title);
       exerciseBody.classList.toggle('lab-body',Boolean(exercise.lab));
       exerciseBody.innerHTML = exercise.html;
       disposeExercise = exercise.mount?.(exerciseBody) || (()=>{});
@@ -406,12 +427,15 @@
       $('#notes').textContent = exercise.notes || '';
       syncMath(exerciseBody);
       updateExercise();
+      exerciseBody.focus({preventScroll:true});
     };
-    buttons.forEach((button,i)=>button.onclick = () => select(i-1));
+    buttons.forEach((button,i)=>button.onclick = () => select(i));
+    back.onclick = activeScene.returnToSlide = () => select(-1);
 
     let exerciseStep = 0;
     const reveal = document.createElement('button');
     reveal.type = 'button';
+    reveal.className = 'scene-reveal';
     reveal.textContent = '続きを表示 ＋';
     reveal.hidden = true;
     switcher.append(reveal);
@@ -496,7 +520,7 @@
 
   function next() {
     if (stage.classList.contains('showing-exercise')) {
-      stage.querySelector('.scene-switcher button').click();
+      activeScene?.returnToSlide?.();
       return;
     }
     if (step < stepCount) {
@@ -507,7 +531,7 @@
   }
   function previous() {
     if (stage.classList.contains('showing-exercise')) {
-      stage.querySelector('.scene-switcher button').click();
+      activeScene?.returnToSlide?.();
       return;
     }
     if (step > 0) {
@@ -730,7 +754,14 @@
   $('#notes-toggle').onclick = toggleNotes;
   $('#fullscreen').onclick = fullscreen;
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') document.body.classList.remove('presenting');
+    if (event.key === 'Escape') {
+      if (stage.classList.contains('showing-exercise') && !toc.open && !guard.open && !figureDialog.open && !organizer.open) {
+        event.preventDefault();
+        activeScene?.returnToSlide?.();
+        return;
+      }
+      document.body.classList.remove('presenting');
+    }
     if (toc.open || guard.open || figureDialog.open || organizer.open || event.target.closest('input,select,textarea') ||
        (event.key === ' ' && event.target.closest('button,a,summary'))) return;
     const slideBody = event.target.closest('.slide-body');
