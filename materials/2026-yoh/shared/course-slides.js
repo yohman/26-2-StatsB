@@ -28,7 +28,7 @@
   let scenes = [];
   if (plan && !reviewMode) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=native-1`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-context':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -42,13 +42,14 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json';
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===10?'?v=20261202-context':'');
   const notes = (plan && week >= 5 && !reviewMode ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
   for (const section of lesson.sections) {
     for (const entry of section.items) {
       if (!entry.pages) {
+        if (entry.sourcePage) originalPages.set(entry.sourcePage, slides.length);
         slides.push({...entry, section: section.title});
         continue;
       }

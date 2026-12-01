@@ -1,5 +1,20 @@
 .topbar #agenda { font-size: 24px }
 #stage .slide-body { gap:1.15cqw }
+#stage .w10-formula-beats { width:100%; color:#1c3844; text-align:center; }
+#stage .w10-formula-beats h2 { margin:0 0 2.2cqw; font-size:clamp(1.4rem,3.2cqw,3.5rem); }
+.w10-formula-case { color:#617781; font-size:clamp(.8rem,1.6cqw,1.3rem); margin:0 0 .85cqw; }
+.w10-equation-line { display:flex; gap:1.15cqw; justify-content:center; font-size:clamp(.88rem,5.1cqw,5.2rem); }
+.w10-equation-part { flex:0 1 auto; min-width:0; display:grid; grid-template-rows:minmax(2.25em, auto) 1.45em; justify-items:center; align-items:center; position:relative; }
+.w10-math-term { white-space:nowrap; }
+.w10-equation-line.focused .w10-math-term { opacity:.34; }
+.w10-equation-line.focused .in-focus .w10-math-term { color:#a65226; opacity:1; font-weight:700; }
+.w10-pointer { grid-row:2; align-self:start; display:grid; justify-items:center; gap:.25em; color:#a65226; font-size:clamp(.72rem,1.6cqw,1.3rem); font-weight:680; line-height:1.25; white-space:nowrap; position:absolute; top:0; width:max-content; max-width:33cqw; text-wrap:balance; }
+.w10-pointer::before { content:""; height:1.05em; width:1px; background:currentColor; }
+@media(max-width:620px) {
+  .w10-equation-line { font-size:4.75cqw; }
+  .w10-equation-part { grid-template-rows:minmax(2.55em, auto) 2.65em; }
+  .w10-pointer { white-space:normal; max-width:35cqw; }
+}
 .lesson-math { font-size:4.4cqw; max-width:100%; line-height:1.15 }
 .lesson-math mjx-container[display=true] { margin:.3em 0!important }
 .lesson-result { font-size:3cqw; font-weight:bold; color:#176b62; line-height:1.3 }

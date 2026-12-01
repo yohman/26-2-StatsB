@@ -42,7 +42,14 @@ window.fullLecturePlans = {
     demos:[[3,2],[18,6],[37,12],[39,13],[46,15]]
   },
   10: {
-    total:31, sections:[[1,'売場のマグロ・区間の選択'],[7,'母分散が既知：Z'],[13,'母分散が未知：t'],[21,'母分散：χ²'],[28,'結果の説明とAL']],
+    total:31, sections:[
+      [1,'マグロの重さ：平均とばらつき',[1,2,3,4]],
+      [8,'電池の平均寿命：Z',[8,7,9,10,11]],
+      [13,'練習の平均得点：t',[13,15,14,6,17,16,18,19,20]],
+      [21,'マグロの重さの分散：χ²',[21,22,23,24,25,26,27]],
+      [5,'Z・t・χ²の使い分け',[5,12,28,31]],
+      [29,'ALとUNIPA',[29,30]]
+    ],
     challenges:[10,18,25], demos:[[2,1],[5,2],[11,5],[19,11],[26,16]]
   },
   11: {
@@ -70,29 +77,96 @@ window.completeLecture = (week, review) => {
     insertions.set(page, items);
   }
   const sequences = new Map((plan.reveals || []).map(sequence => [parseInt(sequence, 10), sequence]));
-  const sections = plan.sections.map(([first, title], i) => {
+  const sections = plan.sections.map(([first, title, order], i) => {
     const end = (plan.sections[i+1]?.[0] || plan.total + 1) - 1;
     const items = [];
-    for (let page = first; page <= end; page++) {
+    const grouped = new Set();
+    for (const page of order || Array.from({length:end-first+1},(_,j)=>first+j)) {
+      if (grouped.has(page)) continue;
       const pages = (sequences.get(page) || String(page)).split('>').map(Number);
       const exercises = pages.flatMap(original => insertions.get(original) || []);
       const worked = Boolean(plan.challenges?.includes(page - 1));
       items.push({pages,exercises,worked});
-      page = pages.at(-1);
+      pages.forEach(original => grouped.add(original));
     }
     return {title, items};
   });
   if (week === 10) {
     const game = 'https://statsb-live-stopwatch.ykawano421126.chatgpt.site/runner';
+    const mean = String.raw`\bar X`;
+    const beats = ({source, title, context, pieces, book, follow}) => {
+      const group = sections.find(section => section.items.some(item => item.pages?.[0] === source));
+      const i = group.items.findIndex(item => item.pages?.[0] === source);
+      const render = focus => '<div class="w10-formula-beats"><p class="w10-formula-case">'+context+'</p><h2>'+title+'</h2>'+
+        '<div class="w10-equation-line '+(focus<0?'whole':'focused')+'" role="group" aria-label="公式">' +
+        pieces.map(([tex, label],row) => '<div class="w10-equation-part'+(row===focus?' in-focus':'')+'">'+
+          '<div class="w10-math-term">\\('+tex+'\\)</div><div class="w10-pointer"'+(row!==focus?' hidden':'')+'>'+label+'</div></div>').join('') +
+        '</div></div>';
+      group.items.splice(i,1,...[-1,...follow].map(focus => ({
+        ...(focus<0?{sourcePage:source}:{}), title:focus<0?title:title+'：'+pieces[focus][1], book,
+        html:render(focus),
+        notes:focus<0?'Read the whole formula in the context of the example. Advance to isolate one part at a time.':pieces[focus][2]
+      })));
+    };
+    beats({
+      source:7, title:'母平均の95%信頼区間：Z', context:'ロボット電池：16個の平均は200時間。母標準偏差は8時間と既知。',
+      book:'134 脚注1・202', follow:[0,2],
+      pieces:[
+        [mean,'区間の中心：標本平均','The center comes from the 16 sampled batteries: 200 hours. It is a point estimate of the population mean.'],
+        [String.raw`\pm`,'',''],
+        [String.raw`1.96\sqrt{\frac{\sigma_x^2}{n}}`,'誤差の幅：既知のσを使う','The critical value is Z = 1.96 for the central 95%. Use the given population SD, 8 hours, divided by √16. No unbiased sample variance is needed.']
+      ]
+    });
+    beats({
+      source:14, title:'母平均の95%信頼区間：t', context:'シュート練習：18、19、20、21、22点。母分散は未知。',
+      book:'133〜134', follow:[2,3],
+      pieces:[
+        [mean,'',''],
+        [String.raw`\pm`,'',''],
+        [String.raw`t_{0.025}(n-1)`,'t分布表から読む値','Instead of 1.96, use the t cutoff for four degrees of freedom and a right tail of 0.025.'],
+        [String.raw`\sqrt{\frac{\widehat{\sigma_x^2}}{n}}`,'標準誤差：帽子は標本からの推定','The unknown population variance is replaced by the unbiased estimate from these five scores. Point to the hat; now calculate this part.']
+      ]
+    });
+    beats({
+      source:23, title:'母分散の95%信頼区間：χ²', context:'マグロ売場A：5尾。平均との差の二乗和は20 kg²。',
+      book:'135〜136', follow:[1,3],
+      pieces:[
+        [String.raw`[`,'',''],
+        [String.raw`\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)}`,'下限：大きいχ²値で割る','The five fish give a squared-deviation sum of 20. The right chi-square cutoff is larger, so dividing by it gives the smaller variance bound.'],
+        [String.raw`,`,'',''],
+        [String.raw`\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}`,'上限：小さいχ²値で割る','Use the same numerator. The left chi-square cutoff is smaller, so dividing by it gives the larger variance bound. The two bounds are not symmetric.'],
+        [String.raw`]`,'','']
+      ]
+    });
+    const variance = sections.find(section => section.items[0]?.pages[0] === 21);
+    variance.items.splice(variance.items.findIndex(item => item.pages?.[0] === 24),0,{
+      title:'χ²分布表：売場Aの二つの境界', anchor:'variance-lookup',
+      html:'<h2>χ²分布表：売場Aの二つの境界</h2><p class="secondary">5尾なので自由度4。中央95%の外に、左右2.5%ずつ。</p>' +
+        '<table><thead><tr><th scope="col">表の上側確率</th><th scope="col">χ²値</th><th scope="col">この値で割ると</th></tr></thead>' +
+        '<tbody><tr><td>0.025（右の境界）</td><td><strong>11.1433</strong></td><td>分散の下限</td></tr>' +
+        '<tr><td>0.975（左の境界）</td><td><strong>0.4844</strong></td><td>分散の上限</td></tr></tbody></table>' +
+        '<div class="lesson-controls"><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表を開く</a></div>',
+      notes:'The table always reads area to the right. The left cutoff therefore has 0.975 to its right; the right cutoff has 0.025. Ask which denominator makes the smaller variance bound before showing the substitution.'
+    });
+    sections.splice(-1,0,{
+      title:'20分クイズ',
+      items:[{
+        title:'期末試験形式クイズ', anchor:'exam-style-quiz',
+        html:'<h2>期末試験形式クイズ</h2><p class="lesson-story">3問・20分</p>' +
+          '<p class="secondary">問1・2：これまでの復習　　問3：今日の区間推定</p>' +
+          '<div class="lesson-controls"><a href="../week10/quiz.html?p" target="_blank" rel="noopener">クイズを開く</a></div>',
+        notes:'Give students 20 minutes, open book: binomial probability, individual versus sample-mean Z, then the variance interval. Keep the worked solutions closed while students calculate. After the quiz, distinguish this practice from the four AL tasks submitted through UNIPA.'
+      }]
+    });
     sections.unshift({
       title:'授業のはじめ：REITAKU RUN',
       items:[{
         title:'REITAKU RUN', anchor:'reitaku-run',
         html:'<h2>REITAKU RUN</h2><p class="lesson-story">5人の得点から、クラスの平均はどこまで分かる？</p>' +
           '<p class="secondary"><ruby>信<rt>しん</rt></ruby><ruby>頼<rt>らい</rt></ruby><ruby>区<rt>く</rt></ruby><ruby>間<rt>かん</rt></ruby> <span class="english">Confidence interval</span></p>' +
-          '<p class="secondary">本番は1人1回。先生が共有するリンクから参加。</p>' +
+          '<p class="secondary">下の名前を入力して、本番は1人1回。</p>' +
           '<div class="lesson-controls"><a href="'+game+'?view=teacher" target="_blank" rel="noopener">クラスを開始</a><a href="'+game+'" target="_blank" rel="noopener">練習</a></div>',
-        notes:'Open the teacher board and share its student link. Give everyone one official run with a nickname. After the last submission, close entries and draw five. Pause on the five scores for students to work. Step through the 95% t interval, then compare with the actual mean of all submitted scores. Return to the next slide: the interval estimated the center. The tuna example now asks what that center fails to tell us about spread.'
+        notes:'Open the dashboard and share the student link. Ask students to enter only their first name. After one official run each, draw five and let students work with those scores. Reveal the 95% t interval, then compare it with the mean of all submissions. Now ask: if two classes had the same mean score, would their scores have to be equally close together? Carry that question into the fish photo.'
       }]
     });
   }

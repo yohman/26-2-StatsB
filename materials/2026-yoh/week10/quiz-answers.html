@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Week 10 · クイズの解説</title>
+  <link rel="stylesheet" href="../week08/quiz.css">
+  <script src="../../../assets/preview-access.js"></script>
+  <script>window.MathJax = {tex: {displayMath: [['\\[', '\\]']]}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+</head>
+<body>
+  <nav class="page-nav"><a href="quiz.html?p">問題に戻る</a></nav>
+  <main class="gate" id="gate">
+    <h1>クイズの解説</h1>
+    <form id="unlock-form">
+      <label for="unlock-word">授業で伝えた合言葉</label>
+      <div class="unlock-row">
+        <input id="unlock-word" type="password" required autocomplete="off">
+        <button type="submit">解説を見る</button>
+      </div>
+      <p id="unlock-error" role="status"></p>
+    </form>
+  </main>
+  <template id="answer-content">
+    <main id="answers-main" tabindex="-1">
+      <h1>クイズの解説</h1>
+      <section class="worked" id="a1">
+        <h2><span>問1</span>バスケのシュート</h2>
+        <p>独立に5本。1本の成功確率は20%。</p>
+        <div class="math">\[\Pr(X=x)={}_n C_x\,\pi^x(1-\pi)^{n-x},\qquad \Pr(X\ge 1)=1-\Pr(X=0)\]</div>
+        <div class="math">\[\Pr(X=2)={}_5C_2(0.2)^2(0.8)^3=0.2048\]</div>
+        <div class="math">\[\Pr(X\ge1)=1-{}_5C_0(0.2)^0(0.8)^5=1-0.32768=0.67232\]</div>
+        <p class="result">ちょうど2本：20.48% ／ 1本以上：67.23%</p>
+        <figure>
+          <svg viewBox="0 0 540 190" role="img" aria-label="成功本数の二項分布。0本は灰色、2本はオレンジ、その他は青緑。">
+            <path d="M41 148H502" stroke="#567078"/>
+            <rect x="55" y="69.36" width="42" height="78.64" fill="#aab8ba"/>
+            <rect x="129" y="49.70" width="42" height="98.30" fill="#3a8790"/>
+            <rect x="203" y="98.85" width="42" height="49.15" fill="#d37b39"/>
+            <rect x="277" y="135.71" width="42" height="12.29" fill="#3a8790"/>
+            <rect x="351" y="146.46" width="42" height="1.54" fill="#3a8790"/>
+            <rect x="425" y="147.92" width="42" height=".08" fill="#3a8790"/>
+            <g text-anchor="middle" fill="#203b43" font-size="15">
+              <text x="76" y="170">0</text><text x="150" y="170">1</text><text x="224" y="170">2</text>
+              <text x="298" y="170">3</text><text x="372" y="170">4</text><text x="446" y="170">5</text>
+              <text x="224" y="90" fill="#934818">20.48%</text>
+            </g>
+            <text x="508" y="170" text-anchor="end" font-size="13" fill="#203b43">本</text>
+          </svg>
+          <figcaption>オレンジの棒が「ちょうど2本」。灰色の「0本」だけを除いた棒の合計が「1本以上」。</figcaption>
+        </figure>
+      </section>
+      <section class="worked" id="a2">
+        <h2><span>問2</span>ロボットの充電時間</h2>
+        <p>母平均72分、母標準偏差8分。比較するのは76分。</p>
+        <div class="math">\[Z=\frac{X-\mu_x}{\sigma_x},\qquad Z=\frac{\bar X-\mu_x}{\sqrt{\sigma_x^2/n}}\]</div>
+        <div class="math">\[\text{1台：}\quad Z=\frac{76-72}{8}=0.50\]</div>
+        <div class="math">\[\text{16台の平均：}\quad \sqrt{\frac{8^2}{16}}=2\ \text{分},\qquad Z=\frac{76-72}{2}=2.00\]</div>
+        <p>標準正規分布表で右側確率を読む。0.50の行は0.3085、2.00の行は0.0228。</p>
+        <p class="result">1台で76分以上：30.85% ／ 16台の平均で76分以上：2.28%</p>
+        <figure>
+          <svg viewBox="0 0 600 190" role="img" aria-label="標準正規分布で0.50より右は青緑とオレンジ、2.00より右はオレンジのみ。">
+            <path d="M338 146V42C386 62 416 104 450 131V146Z" fill="#b7d9d9"/>
+            <path d="M450 146V131C487 144 519 146 560 146Z" fill="#d37b39"/>
+            <path d="M40 146C135 146 150 134 194 92C240 42 265 30 300 30C313 30 328 36 338 42C386 62 416 104 450 131C487 144 519 146 560 146" fill="none" stroke="#284b54" stroke-width="2"/>
+            <path d="M40 146H565M300 30V146M338 42V146M450 131V146" fill="none" stroke="#698287" stroke-dasharray="3 3"/>
+            <g text-anchor="middle" fill="#203b43" font-size="15"><text x="300" y="171">0</text><text x="338" y="171">0.50</text><text x="450" y="171">2.00</text><text x="560" y="171">z</text></g>
+          </svg>
+          <figcaption>どちらも平均より4分長い。16台の平均はばらつきが小さいので、同じ4分でもZ値が大きくなり、右側の面積は小さくなる。</figcaption>
+        </figure>
+      </section>
+      <section class="worked" id="a3">
+        <h2><span>問3</span>センサーの応答時間</h2>
+        <p>9回、偏差二乗和24 ms²。自由度は9 − 1 = 8。95%区間の両端に2.5%ずつ残す。</p>
+        <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)},\ \frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}\right]\]</div>
+        <div class="lookup"><span>上側 0.025<b>17.5345</b></span><span>上側 0.975<b>2.1797</b></span></div>
+        <div class="math">\[\left[\frac{24}{17.5345},\ \frac{24}{2.1797}\right]\simeq [1.37,\ 11.01]\]</div>
+        <p class="result">母分散の95%信頼区間：1.37〜11.01 ms²</p>
+        <figure>
+          <svg viewBox="0 0 600 150" role="img" aria-label="母分散の区間。下限1.37、標本不偏分散3.00、上限11.01、単位ミリ秒の二乗。">
+            <path d="M49 110H551" stroke="#90a3a8"/>
+            <path d="M106 63H508M106 51V75M508 51V75" stroke="#bc622b" stroke-width="4"/>
+            <circle cx="175" cy="63" r="6" fill="#bc622b"/>
+            <g text-anchor="middle" fill="#203b43" font-size="15">
+              <text x="106" y="96">下限 1.37</text><text x="175" y="40">不偏分散 3.00</text>
+              <text x="508" y="96">上限 11.01</text><text x="545" y="132">ms²</text>
+            </g>
+          </svg>
+          <figcaption>分子が同じなので、大きいχ²値で割ると下限になる。区間の幅は不偏分散を中心に左右同じではない。</figcaption>
+        </figure>
+      </section>
+    </main>
+  </template>
+  <script>
+    document.querySelector('#unlock-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (document.querySelector('#unlock-word').value.trim().toLowerCase() !== 'stats') {
+        document.querySelector('#unlock-error').textContent = '合言葉を確認してください。';
+        return;
+      }
+      const template = document.querySelector('#answer-content');
+      const answers = template.content.cloneNode(true);
+      document.querySelector('#gate').replaceWith(answers);
+      const main = document.querySelector('#answers-main');
+      main.focus();
+      window.MathJax?.typesetPromise?.([main]);
+    });
+  </script>
+</body>
+</html>

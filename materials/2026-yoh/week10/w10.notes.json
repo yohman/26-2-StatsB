@@ -6,218 +6,218 @@
       "page": 1,
       "textbook": "",
       "title": "",
-      "ja": "を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain opening. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "ランナーの得点に戻り、平均が同じ二つのクラスでも得点のばらつきが違う場合を想像してもらいます。",
+      "en": "Return to the runner: two classes could average the same score even if one class is tightly clustered and the other is spread out. Ask students to look for that difference in the fish."
     },
     {
       "page": 2,
       "textbook": "",
-      "title": "同じ平均50kgの、二つの売場",
-      "ja": "同じ平均50kgの、二つの売場を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain shop question. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "同じ平均50 kg、違うばらつき",
+      "ja": "点は1尾ずつ。どちらも平均50kgですが、Aは50kg付近に集まり、Bは38kgから62kgに広がります。後でAの母分散を推定します。",
+      "en": "Each dot is one fish. Both samples average 50 kg, but A's weights sit close to 50 while B's extend from 38 to 62 kg. We have not inferred either shop’s population variance yet. We’ll return to A and do exactly that."
     },
     {
       "page": 3,
       "textbook": "",
-      "title": "今日は、式を「選んで」使う",
-      "ja": "今日は、式を「選んで」使うを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain today. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "平均を知りたい？ ばらつきを知りたい？",
+      "ja": "電池の寿命なら中心、マグロの重さのそろい方ならばらつき。まず求める量を区別します。",
+      "en": "Separate the two questions before choosing a formula. For a battery, ask about typical lifespan: the population mean. For fish sold by weight, ask how variable the weights are: the population variance."
     },
     {
       "page": 4,
       "textbook": "133〜136",
-      "title": "区く間かん推すい定ていInterval estimation",
-      "ja": "区間推定です。何を知りたいかを一度言葉で確認してから、具体例を見せましょう。最初は名前だけを示し、次のスライドで内容を足します。",
-      "en": "Use this slide to explain choose title. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "区間推定Interval estimation",
+      "ja": "点だけでなく上下限を示すのが区間推定。今日は三つの事例で式の選び方を確認します。",
+      "en": "Last week we moved from an estimate to lower and upper bounds. Today we’ll use three situations to decide how those bounds are calculated."
     },
     {
       "page": 5,
       "textbook": "133〜136・134 脚注1",
-      "title": "求める量を先に選ぶ",
-      "ja": "求める量を先に選ぶを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain method matrix. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "何を求めるかで、分布が決まる",
+      "ja": "三つの例を振り返ります。母分散が「与えられる情報」か「推定する量」かを区別します。",
+      "en": "Recap the examples after all three methods. Keep the target separate from the inputs: variance may be a given input for a mean interval, but it is the target of a χ² interval."
     },
     {
       "page": 6,
       "textbook": "126（標本不偏分散）",
-      "title": "標本不偏分散を、先に準備",
-      "ja": "標本不偏分散を、先に準備を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain variance review. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "5回の得点から、標本不偏分散を求める",
+      "ja": "5回の得点から平均20を引き、二乗して足すと10。4で割った2.5をtの式の帽子つきの項に入れます。Zでは既知の値を使いました。",
+      "en": "The hat is the missing quantity in the previous t formula. Subtract the 20-point sample mean from each of the five scores; square, add to get 10, and divide by 4. This is 2.5 points squared. In the battery Z example σ was given, so we didn’t do this."
     },
     {
       "page": 7,
       "textbook": "134 脚注1・202（既知分散の95%区間へ適用）",
       "title": "母分散が既知の、母平均の区間",
-      "ja": "母分散が既知の、母平均の区間を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain known mean formula. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "与えられた8時間を16の平方根で割り、標準誤差2時間を求めます。",
+      "en": "Use the stated population SD of 8 hours directly. Divide it by the square root of 16 to get the standard error of 2 hours. No estimate of variance is needed."
     },
     {
       "page": 8,
       "textbook": "134 脚注1・202",
       "title": "ロボット電池の平均寿命を知りたい",
-      "ja": "ロボット電池の平均寿命を知りたいを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain known given. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "何を推定したいのか先に聞きます。8時間は母標準偏差、200時間は標本平均です。",
+      "en": "Start with the question: how long does a robot battery last on average? The population standard deviation is given as 8 hours. The 200 hours is a sample mean, not an established population mean."
     },
     {
       "page": 9,
       "textbook": "134 脚注1・202（既知分散の95%区間へ適用）",
       "title": "既知のσを、そのまま使う",
-      "ja": "既知のσを、そのまま使うを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain known example. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "中心は200時間、誤差の幅は3.92時間です。グラフでは中心から上下限を読みます。",
+      "en": "Use 200 hours as the center; 1.96 × 2 is the 3.92-hour margin. Start with the center dot and then read the two ends. This interval estimates mean lifetime."
     },
     {
       "page": 10,
       "textbook": "134 脚注1・202（既知分散の95%区間へ適用）",
       "title": "チャレンジ1　充電時間の、母平均",
-      "ja": "まず各自で取り組む時間を取ります。与えられた数値に丸をつけ、何を求めるかを一行で書いてから、参考の公式に代入してもらいます。答え合わせでは計算だけでなく、グラフのどの部分を読んだかも尋ねましょう。",
-      "en": "Allow the stated independent working time. Students identify the givens, write the target quantity and substitute into the symbolic formula. Ask them to interpret the accompanying graphic during the worked-answer reveal."
+      "ja": "何を推定し、何が既知かを確認してから計算します。この問題はZを使います。",
+      "en": "Ask students to circle what is given and name what they are estimating. This one still gives the population SD, so it is the Z case."
     },
     {
       "page": 11,
       "textbook": "134 脚注1・202（既知分散の95%区間へ適用）",
-      "title": "標本が大きくなると、平均は安定する",
-      "ja": "標本が大きくなると、平均は安定するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain known answer. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "充電時間の母平均：96.08〜103.92分",
+      "ja": "台数は増えていますが、母標準偏差も増えています。二つの例の標準誤差は同じ2です。",
+      "en": "The new sample has more units but a larger SD, too. Both examples have a 2-unit standard error; this interval is 96.08–103.92 minutes. At fixed population SD, increasing n narrows the interval."
     },
     {
       "page": 12,
       "textbook": "133〜136",
       "title": "やってみよう！Choose Z, t or chi-square",
-      "ja": "条件カードから、使う分布を選ぶ。最初に予想を聞いてから探索を開きます。与えられた値、公式、代入、図を順に見せ、値を変えたときに何が動くかを学生に説明してもらいましょう。",
-      "en": "Use this slide to explain choice explore. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "三つの例を見た後に使います。条件カードでは、まず推定したい量を確認します。",
+      "en": "Use this as a quick round after students have seen the three worked cases. Ask for the target before turning over a condition card."
     },
     {
       "page": 13,
       "textbook": "133〜134",
-      "title": "母平均の区間推定Population mean: variance unknown",
-      "ja": "母平均の区間推定です。何を知りたいかを一度言葉で確認してから、具体例を見せましょう。最初は名前だけを示し、次のスライドで内容を足します。",
-      "en": "Use this slide to explain unknown title. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "母分散が分からないとき：t",
+      "ja": "推定対象は電池の例と同じく母平均です。ここでは母分散が分からないため、標本で補います。",
+      "en": "Keep the target from the battery example: a population mean. Change only what we know about population variance; now it has to be estimated."
     },
     {
       "page": 14,
       "textbook": "133（一般式にα＝0.025を適用）",
       "title": "母分散が未知なら、不偏分散とt",
-      "ja": "母分散が未知なら、不偏分散とtを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain unknown formula. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "式全体を見せて、帽子つきの項が何を表すか確認します。",
+      "en": "Keep the complete formula visible and point to the hat. The next variance slide computes that exact term from the five stated scores."
     },
     {
       "page": 15,
       "textbook": "",
-      "title": "5回の練習得点で、平均を推定する",
-      "ja": "5回の練習得点で、平均を推定するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain unknown given. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "5回の練習得点から、いつもの平均を推定する",
+      "ja": "練習5回の得点は18、19、20、21、22。母分散が与えられていないことに注目します。",
+      "en": "Five independent practice scores under a classroom normal model: 18, 19, 20, 21, 22. Ask how to estimate the mean when the population variance was never given."
     },
     {
       "page": 16,
       "textbook": "133（一般式にα＝0.025を適用）",
-      "title": "平均20点。不偏分散2.5点²",
-      "ja": "平均20点。不偏分散2.5点²を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain unknown example. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "5回の練習得点：tで上下限を計算",
+      "ja": "不偏分散2.5とt値2.7764がそろったら代入し、グラフの上下限を読みます。",
+      "en": "Now both inputs are ready: unbiased variance 2.5 and t = 2.7764. Plug them into the same formula and read the lower and upper bounds on the interval."
     },
     {
       "page": 17,
       "textbook": "203",
-      "title": "表を開いて、境界を指さす",
-      "ja": "表を開いて、境界を指さすを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain lookup pause. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "5回の得点：tの境界は2.7764",
+      "ja": "自由度4の行、上側0.025の列を確認してから2.7764を代入します。",
+      "en": "Five scores give df = 4. Central 95% leaves 0.025 in the right tail. Click the table and read the row and column before substituting 2.7764."
     },
     {
       "page": 18,
       "textbook": "133（一般式にα＝0.025を適用）",
       "title": "チャレンジ2　別の5回で、同じ手順",
-      "ja": "まず各自で取り組む時間を取ります。与えられた数値に丸をつけ、何を求めるかを一行で書いてから、参考の公式に代入してもらいます。答え合わせでは計算だけでなく、グラフのどの部分を読んだかも尋ねましょう。",
-      "en": "Allow the stated independent working time. Students identify the givens, write the target quantity and substitute into the symbolic formula. Ask them to interpret the accompanying graphic during the worked-answer reveal."
+      "ja": "別の5回の得点を使って、同じ手順で計算する時間を取ります。",
+      "en": "Give eight minutes or ask students to set up the variance table first if time is short. The new scores go through the same t steps."
     },
     {
       "page": 19,
       "textbook": "133（一般式にα＝0.025を適用）",
-      "title": "平均との差を、先に整理する",
-      "ja": "平均との差を、先に整理するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain unknown answer. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "練習得点の母平均：14.07〜21.93点",
+      "ja": "平均18、偏差二乗和40、不偏分散10。標本数と信頼水準が同じなのでt値は変わりません。",
+      "en": "The mean is 18, the sum of squared deviations is 40, and unbiased variance is 10. The t cutoff stays the same because n and the confidence level did not change."
     },
     {
       "page": 20,
       "textbook": "133〜135・203",
       "title": "やってみよう！Work through a mean interval",
-      "ja": "自分の数字で、条件から区間まで。最初に予想を聞いてから探索を開きます。与えられた値、公式、代入、図を順に見せ、値を変えたときに何が動くかを学生に説明してもらいましょう。",
-      "en": "Use this slide to explain mean explore. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "標本数か信頼水準を一つずつ変え、区間の幅がどう変わるか予想します。",
+      "en": "Have students predict what happens to the interval width before changing sample size or confidence. Change one input at a time."
     },
     {
       "page": 21,
       "textbook": "135〜136",
       "title": "母分散の区間推定Population variance",
-      "ja": "母分散の区間推定です。何を知りたいかを一度言葉で確認してから、具体例を見せましょう。最初は名前だけを示し、次のスライドで内容を足します。",
-      "en": "Use this slide to explain variance title. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "中心からばらつきへ、質問を切り替えます。最初のマグロの図を思い出してもらいます。",
+      "en": "We have finished asking about the center. Return to the fish plot and point out that how well the weights match is a different question."
     },
     {
       "page": 22,
       "textbook": "",
-      "title": "揃っているかを、知りたい",
-      "ja": "揃っているかを、知りたいを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain variance recall. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "売場A：マグロの重さはどれくらいばらつく？",
+      "ja": "売場Aの5尾に戻ります。偏差二乗和20kg²は標本の値です。ここでは母分散の範囲を推定します。",
+      "en": "Use the same five fish from shop A. The supplied squared-deviation sum of 20 kg² describes this sample. We want an interval for the population variance behind it."
     },
     {
       "page": 23,
       "textbook": "136（母分散の95%信頼区間）",
       "title": "母分散の95％信頼区間",
-      "ja": "母分散の95％信頼区間を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain variance formula. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "二つの式の分子は同じ。分母が大きい方が下限になります。",
+      "en": "Both endpoints use the same squared-deviation sum. What changes is which chi-square cutoff appears below it. A larger denominator gives a smaller bound."
     },
     {
       "page": 24,
       "textbook": "136（母分散の95%信頼区間）",
-      "title": "まず、二つの表の値を区別する",
-      "ja": "まず、二つの表の値を区別するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain variance example. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "売場Aの母分散：1.79〜41.29 kg²",
+      "ja": "グラフの単位はkg²。5kg²を中心に左右の距離が違うことを確認します。",
+      "en": "Bring back the numbers from the same five fish. Read the scale in kg², and show why the interval extends much farther to the right of 5 kg² than to its left."
     },
     {
       "page": 25,
       "textbook": "136（母分散の95%信頼区間）",
       "title": "チャレンジ3　反応時間の、母分散",
-      "ja": "まず各自で取り組む時間を取ります。与えられた数値に丸をつけ、何を求めるかを一行で書いてから、参考の公式に代入してもらいます。答え合わせでは計算だけでなく、グラフのどの部分を読んだかも尋ねましょう。",
-      "en": "Allow the stated independent working time. Students identify the givens, write the target quantity and substitute into the symbolic formula. Ask them to interpret the accompanying graphic during the worked-answer reveal."
+      "ja": "センサーの新しい事例です。上側確率を二つ書き、表を使って上下限を求めます。",
+      "en": "This time students have six response times and the squared-deviation sum, so they don’t need to estimate a mean first. Ask for both right-tail probabilities and the bounds."
     },
     {
       "page": 26,
       "textbook": "136（母分散の95%信頼区間）",
-      "title": "大きい境界で割ると、下限",
-      "ja": "大きい境界で割ると、下限を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain variance answer. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "センサーの母分散：3.90〜60.15 ms²",
+      "ja": "自由度5の行を読みます。大きい境界で50を割ると下限。分散なので単位はms²です。",
+      "en": "Use row 5. Point to the larger cutoff before dividing 50 by it. The answer is in ms², because the target is variance."
     },
     {
       "page": 27,
       "textbook": "135〜136",
       "title": "やってみよう！Divide by the correct chi-square boundary",
-      "ja": "上下の境界を、色で確認する。最初に予想を聞いてから探索を開きます。与えられた値、公式、代入、図を順に見せ、値を変えたときに何が動くかを学生に説明してもらいましょう。",
-      "en": "Use this slide to explain variance explore. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "表の値と式の分母、求めた上下限の対応を色で確かめます。",
+      "en": "Use the color links to connect each table cutoff with the denominator it supplies and the endpoint that results."
     },
     {
       "page": 28,
       "textbook": "",
-      "title": "同じデータから、何を報告する？",
-      "ja": "同じデータから、何を報告する？を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain student plan. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "同じ5尾でも、知りたいことが違う",
+      "ja": "同じ5尾でも、平均が知りたいならt、ばらつきが知りたいならχ²です。",
+      "en": "Use one dataset for two possible questions. To estimate the mean fish weight with unknown σ², use t; to estimate the variance of those weights under the normal model, use χ²."
     },
     {
       "page": 29,
       "textbook": "",
       "title": "ここから、ALの4つの課題へ",
-      "ja": "ここから、ALの4つの課題へを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain al start. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "授業内クイズとは別のAL課題です。学生用の空欄ワークシートを案内します。",
+      "en": "These are the four graded AL problems, separate from the in-class quiz. Show where to download the blank student worksheet without giving away the individual answers."
     },
     {
       "page": 30,
       "textbook": "",
-      "title": "残り時間は、ALに使う",
-      "ja": "残り時間は、ALに使うを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain al time. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "AL提出：UNIPA",
+      "ja": "指定セルの値を12月8日（火）23:59 JSTまでにUNIPAへ入力します。",
+      "en": "Students enter requested worksheet values into UNIPA by Tue Dec 8, 23:59 JST. Leave this screen up during independent work."
     },
     {
       "page": 31,
       "textbook": "",
       "title": "今日の確認",
-      "ja": "今日の確認を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain exit. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "20分クイズの前に、推定対象、表の読み方、答えの単位を確認します。",
+      "en": "Before the timed quiz, ask students to identify the target, the right-tail column where relevant, and the unit they expect."
     }
   ]
 }

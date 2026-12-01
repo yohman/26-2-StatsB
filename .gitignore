@@ -343,6 +343,10 @@
 !/materials/2026-yoh/week09/news-openers.css
 !/materials/2026-yoh/week09/news-openers.js
 
+# Week 10 in-class practice (separate from AL).
+!/materials/2026-yoh/week10/quiz.html
+!/materials/2026-yoh/week10/quiz-answers.html
+
 # Published HTML course presentation runtime.
 !/materials/2026-yoh/shared/course-lessons.js
 !/materials/2026-yoh/shared/course-slides.css
