@@ -43,33 +43,62 @@
     return sync;
   };
   // Deliberate horizontal swipes only: leave taps, scrolling and pinch zoom alone.
-  window.bindSlideSwipe = (surface, previous, next) => {
+  window.bindSlideSwipe = (surface, previous, next, {canSwipe = () => true, trackpad = false} = {}) => {
     let start = null, ignoreClickUntil = 0;
+    const allowed = target => surface.dataset?.slideDrawing !== 'true' &&
+      surface.dataset?.slideZoomed !== 'true' && canSwipe(target);
     surface.addEventListener('touchstart', event => {
-      start = event.touches.length === 1 && surface.dataset?.slideDrawing !== 'true' && surface.dataset?.slideZoomed !== 'true' ? {
+      ignoreClickUntil = 0;
+      start = event.touches.length === 1 && allowed(event.target) ? {
+        id: event.touches[0].identifier, target: event.target,
         x: event.touches[0].clientX, y: event.touches[0].clientY, time: Date.now()
       } : null;
     }, { passive: true });
     surface.addEventListener('touchmove', event => {
       if (event.touches.length !== 1) start = null;
+      if (!start) return;
+      const touch = event.touches[0];
+      const dx = Math.abs(touch.clientX - start.x), dy = Math.abs(touch.clientY - start.y);
+      if (touch.identifier !== start.id || (dy >= 18 && dy > dx)) start = null;
     }, { passive: true });
     surface.addEventListener('touchcancel', () => { start = null; }, { passive: true });
     surface.addEventListener('touchend', event => {
       const origin = start;
       start = null;
-      if (!origin || surface.dataset?.slideZoomed === 'true' || event.touches.length || event.changedTouches.length !== 1) return;
-      const dx = event.changedTouches[0].clientX - origin.x;
-      const dy = event.changedTouches[0].clientY - origin.y;
+      if (!origin || !allowed(origin.target) || event.touches.length || event.changedTouches.length !== 1) return;
+      const touch = event.changedTouches[0];
+      if (touch.identifier !== origin.id) return;
+      const dx = touch.clientX - origin.x;
+      const dy = touch.clientY - origin.y;
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - origin.time > 1000) return;
       ignoreClickUntil = Date.now() + 400;
       (dx < 0 ? next : previous)();
     }, { passive: true });
     surface.addEventListener('click', event => {
       if (Date.now() < ignoreClickUntil) {
+        ignoreClickUntil = 0;
         event.preventDefault();
         event.stopImmediatePropagation();
       }
     }, true);
+    if (trackpad) {
+      // Treat inertial wheel events from one flick as a single navigation action.
+      let last = -Infinity, travel = 0, navigated = false;
+      surface.addEventListener('wheel', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || !allowed(event.target) ||
+            Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.5) return;
+        if (event.timeStamp - last > 240) { travel = 0; navigated = false; }
+        last = event.timeStamp;
+        if (event.cancelable) event.preventDefault();
+        if (navigated) return;
+        const delta = event.deltaX * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? surface.clientWidth : 1);
+        travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
+        if (Math.abs(travel) >= 64) {
+          navigated = true;
+          (travel > 0 ? next : previous)();
+        }
+      }, { passive: false });
+    }
   };
 
   const documents = new Map();

@@ -513,6 +513,18 @@
   $('#last').onclick = () => go(slides.length - 1);
   $('#next').onclick = footer.onclick = next;
   $('#prev').onclick = previous;
+  window.bindSlideSwipe?.(stage, previous, next, {
+    trackpad: true,
+    canSwipe(target) {
+      if (toc.open || guard.open || figureDialog.open || stage.classList.contains('showing-exercise') ||
+          !(target instanceof Element) || !stage.contains(target) || window.getSelection()?.type === 'Range') return false;
+      if (target.closest('a,button,input,select,textarea,label,summary,video,audio,iframe,[contenteditable],[role="slider"],[role="button"],[data-no-swipe]')) return false;
+      for (let el = target; el && el !== stage; el = el.parentElement) {
+        if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return false;
+      }
+      return true;
+    }
+  });
   $('#page').onchange = event => go(Number(event.target.value) - 1);
   $('#page').onkeydown = event => {
     if (event.key !== 'Enter') return;
