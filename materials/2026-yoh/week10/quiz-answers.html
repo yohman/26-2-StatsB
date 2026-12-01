@@ -20,9 +20,14 @@
     .answer-scores .interval-number{font-size:clamp(1.9rem,4.2vw,3.45rem);white-space:nowrap}
     .answer-scores .interval-number small{display:block;margin:.3em 0 0}
     .warm{color:var(--warm)}.cool{color:var(--cool)}
-    .answer-calc{margin:1.5em 0 0}
-    .answer-calc h3{font-size:.84em;margin:0 0 .35em;color:var(--muted)}
-    .answer-calc .formula{margin:.45em 0;padding:.45em .85em;border-radius:0}
+    .solution-stage{margin:1.12em 0 0}
+    #answers-main .stage-label{font-size:.79em;line-height:1.4;font-weight:700;color:var(--muted);margin:0 0 .5em}
+    .solution-stage > p{margin:0;color:var(--muted);font-size:.85em}
+    .solution-formula .math{background:#edf1ed;font-size:clamp(.92rem,2.4vw,1.5rem);padding:.35em .5em}
+    .solution-formula mjx-container[display]{margin:.5em 0!important}
+    .formula-pair{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2rem;background:#edf1ed}
+    .formula-pair .math{max-width:100%;background:transparent}
+    .solution-stage[data-stage="answer"]{padding-top:.7em;border-top:1px solid #d3dfda}
     .answer-calc .math{font-size:clamp(.84rem,1.94vw,1.3rem);padding:.2em 0}
     .answer-calc mjx-container[display]{margin:.45em 0!important}
     .answer-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em 2em;margin-top:.85em}
@@ -37,7 +42,7 @@
     .z-answer h3 span,.z-answer .answer-scores dd{color:var(--accent)}
     .z-answer .answer-scores dt{color:#203b43}
     .z-answer .z-plot{color:var(--accent)}
-    .work-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.85em 1.4em;margin:1.2em 0 0;padding:0;list-style:none;counter-reset:work-step}
+    .work-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.85em 1.4em;margin:0;padding:0;list-style:none;counter-reset:work-step}
     .work-steps li{min-width:0;padding-top:.55em;border-top:2px solid var(--accent);counter-increment:work-step}
     .work-steps h4{margin:0;color:var(--accent);font-size:.8em}
     .work-steps h4::before{content:counter(work-step) "　"}
@@ -52,8 +57,9 @@
     .z-excerpt :is(.z-selected-row th, th.z-selected-col){color:var(--accent);font-weight:750}
     .z-excerpt .z-hit{background:var(--accent);color:white;font-weight:750}
     .z-excerpt figcaption{font-size:.66em;margin-top:.42em}
-    .chi-work{margin:1.3em 0 0}
-    .chi-work h3{font-size:clamp(1.02rem,2.3vw,1.4rem);margin:0}
+    .chi-work + .chi-work{margin-top:1em}
+    .chi-work h4{color:#203b43;font-size:clamp(.9rem,1.85vw,1.12rem);margin:0}
+    .chi-work h4.chi-substep{margin-top:.85em}
     .chi-lookup-visual{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.65em 1.15em;align-items:center;margin:.55em 0 0}
     .chi-lookup-visual figure{margin:0;min-width:0}
     .chi-lookup-visual svg{background:transparent}
@@ -99,176 +105,237 @@
       <nav class="answer-index" aria-label="解説の目次"><a href="#a1">問1　シュート</a><a href="#a2">問2　充電時間</a><a href="#a3">問3　応答時間</a></nav>
       <section class="worked" id="a1">
         <h2><span>問1</span>バスケのシュート</h2>
-        <p class="answer-context">独立に5本。1本の成功確率は20%。</p>
-        <div class="answer-hero">
-        <figure>
-          <svg viewBox="0 0 540 190" role="img" aria-label="成功本数の二項分布。0本は灰色、2本はオレンジ、その他は青緑。">
-            <path d="M41 148H502" stroke="#567078"/>
-            <rect x="55" y="69.36" width="42" height="78.64" fill="#aab8ba"/>
-            <rect x="129" y="49.70" width="42" height="98.30" fill="#3a8790"/>
-            <rect x="203" y="98.85" width="42" height="49.15" fill="#d37b39"/>
-            <rect x="277" y="135.71" width="42" height="12.29" fill="#3a8790"/>
-            <rect x="351" y="146.46" width="42" height="1.54" fill="#3a8790"/>
-            <rect x="425" y="147.92" width="42" height=".08" fill="#3a8790"/>
-            <g text-anchor="middle" fill="#203b43" font-size="15">
-              <text x="76" y="170">0</text><text x="150" y="170">1</text><text x="224" y="170">2</text>
-              <text x="298" y="170">3</text><text x="372" y="170">4</text><text x="446" y="170">5</text>
-              <text x="224" y="90" fill="#934818">20.48%</text>
-            </g>
-            <text x="508" y="170" text-anchor="end" font-size="13" fill="#203b43">本</text>
-          </svg>
-          <figcaption>オレンジの棒が「ちょうど2本」。灰色の「0本」だけを除いた棒の合計が「1本以上」。</figcaption>
-        </figure>
-          <dl class="answer-scores">
-            <div><dt>ちょうど2本</dt><dd class="warm">20.48<small>%</small></dd></div>
-            <div><dt>1本以上</dt><dd class="cool">67.23<small>%</small></dd></div>
-          </dl>
+        <div class="solution-stage" data-stage="given">
+          <h3 class="stage-label">① 与えられた条件</h3>
+          <p>独立に5本。成功本数を \(X\) とする。\(n=5\)、1本の成功確率 \(\pi=0.20\)。</p>
         </div>
-        <div class="answer-calc">
-          <details class="formula"><summary>二項分布の公式</summary><div class="math">\[\Pr(X=x)={}_n C_x\,\pi^x(1-\pi)^{n-x}\]</div></details>
+        <div class="solution-stage solution-formula" data-stage="formula">
+          <h3 class="stage-label">② 公式</h3>
+          <div class="formula-pair">
+            <div class="math">\[\Pr(X=x)={}_n C_x\,\pi^x(1-\pi)^{n-x}\]</div>
+            <div class="math">\[\Pr(X\ge1)=1-\Pr(X=0)\]</div>
+          </div>
+        </div>
+        <div class="solution-stage answer-calc" data-stage="calculation">
+          <h3 class="stage-label">③ 代入と計算</h3>
           <div class="answer-cases">
-            <div class="answer-case warm"><h4>2本の棒だけを見る</h4>
-              <div class="math">\[\Pr(X=2)={}_5C_2(0.2)^2(0.8)^3=0.2048\]</div>
+            <div class="answer-case warm"><h4>ちょうど2本</h4>
+              <div class="math">\[\begin{aligned}\Pr(X=2)&={}_5C_2(0.2)^2(0.8)^3\\&=10\times0.04\times0.512=0.2048\end{aligned}\]</div>
             </div>
-            <div class="answer-case cool"><h4>全体から0本の棒を引く</h4>
-              <div class="math">\[\begin{aligned}\Pr(X\ge1)&=1-\Pr(X=0)\\&=1-{}_5C_0(0.2)^0(0.8)^5\\&=1-0.32768=0.67232\end{aligned}\]</div>
+            <div class="answer-case cool"><h4>1本以上：全体から0本の確率を引く</h4>
+              <div class="math">\[\begin{aligned}\Pr(X\ge1)&=1-\Pr(X=0)\\&=1-{}_5C_0(0.2)^0(0.8)^5\\&=1-1\times1\times0.32768\\&=0.67232\end{aligned}\]</div>
             </div>
+          </div>
+        </div>
+        <div class="solution-stage" data-stage="answer">
+          <h3 class="stage-label">④ 答え</h3>
+          <div class="answer-hero">
+            <figure>
+              <svg viewBox="0 0 540 190" role="img" aria-label="成功本数の二項分布。0本は灰色、2本はオレンジ、その他は青緑。">
+                <path d="M41 148H502" stroke="#567078"/>
+                <rect x="55" y="69.36" width="42" height="78.64" fill="#aab8ba"/>
+                <rect x="129" y="49.70" width="42" height="98.30" fill="#3a8790"/>
+                <rect x="203" y="98.85" width="42" height="49.15" fill="#d37b39"/>
+                <rect x="277" y="135.71" width="42" height="12.29" fill="#3a8790"/>
+                <rect x="351" y="146.46" width="42" height="1.54" fill="#3a8790"/>
+                <rect x="425" y="147.92" width="42" height=".08" fill="#3a8790"/>
+                <g text-anchor="middle" fill="#203b43" font-size="15">
+                  <text x="76" y="170">0</text><text x="150" y="170">1</text><text x="224" y="170">2</text>
+                  <text x="298" y="170">3</text><text x="372" y="170">4</text><text x="446" y="170">5</text>
+                  <text x="224" y="90" fill="#934818">20.48%</text>
+                </g>
+                <text x="508" y="170" text-anchor="end" font-size="13" fill="#203b43">本</text>
+              </svg>
+              <figcaption>オレンジの棒が「ちょうど2本」。灰色の「0本」だけを除いた棒の合計が「1本以上」。</figcaption>
+            </figure>
+            <dl class="answer-scores">
+              <div><dt>ちょうど2本</dt><dd class="warm">20.48<small>%</small></dd></div>
+              <div><dt>1本以上</dt><dd class="cool">67.23<small>%</small></dd></div>
+            </dl>
           </div>
         </div>
       </section>
       <section class="worked" id="a2">
         <h2><span>問2</span>ロボットの充電時間</h2>
-        <p class="answer-context">母平均72分、母標準偏差8分。各台の充電時間は独立で、正規分布に従う。</p>
+        <p class="answer-context">各台の充電時間は独立で、正規分布に従う。</p>
         <section class="z-answer" id="a2-1" aria-labelledby="a2-1-title">
           <h3 id="a2-1-title"><span>(1)</span> 1台が76分以上かかる確率</h3>
-          <div class="answer-hero">
-            <figure>
-              <svg class="z-plot" data-z-cutoff="0.50" viewBox="0 0 540 146" role="img" aria-label="標準正規分布。Z = 0.50 より右の青緑の部分は約30.85%。"></svg>
-              <figcaption>1台の充電時間では、平均との差4分は標準偏差8分の半分。</figcaption>
-            </figure>
-            <dl class="answer-scores">
-              <div><dt>1台の充電時間が76分以上</dt><dd>30.85<small>%</small></dd></div>
-            </dl>
+          <div class="solution-stage" data-stage="given">
+            <h4 class="stage-label">① 与えられた条件</h4>
+            <p>1台の充電時間を \(X\) とする。母平均72分、母標準偏差8分。調べるのは \(X\ge76\)。</p>
           </div>
-          <ol class="work-steps">
-            <li><h4>1台の時間を標準化</h4>
-              <p>1台の値 \(X\) なので、分母は母標準偏差。</p>
-              <div class="math">\[\begin{aligned} Z&=\frac{X-\mu_x}{\sigma_x}\\[2pt]&=\frac{76-72}{8}=\frac{4}{8}=0.50 \end{aligned}\]</div>
-            </li>
-            <li><h4>表から右側確率を読む</h4>
-              <p>「以上」なので右側。表の <b>0.5行 × 0.00列</b> は <b>0.30854</b>。</p>
-              <figure class="z-excerpt">
-                <table aria-label="標準正規分布表の抜粋。0.5行と0.00列の交点は0.30854。">
-                  <caption>上側確率表（抜粋）</caption>
-                  <thead><tr><th scope="col">z</th><th scope="col" class="z-selected-col">0.00</th><th scope="col">0.01</th><th scope="col">0.02</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">0.4</th><td class="z-selected-col">0.34458</td><td>0.34090</td><td>0.33724</td></tr>
-                    <tr class="z-selected-row"><th scope="row">0.5</th><td class="z-selected-col z-hit">0.30854</td><td>0.30503</td><td>0.30153</td></tr>
-                    <tr><th scope="row">0.6</th><td class="z-selected-col">0.27425</td><td>0.27093</td><td>0.26763</td></tr>
-                  </tbody>
-                </table>
-                <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
+          <div class="solution-stage solution-formula" data-stage="formula">
+            <h4 class="stage-label">② 公式</h4>
+            <div class="math">\[Z=\frac{X-\mu_x}{\sigma_x}\]</div>
+          </div>
+          <div class="solution-stage" data-stage="calculation">
+            <h4 class="stage-label">③ 代入と計算</h4>
+            <ol class="work-steps">
+              <li><h4>1台の時間を標準化</h4>
+                <p>1台の値 \(X\) なので、分母は母標準偏差。</p>
+                <div class="math">\[Z=\frac{76-72}{8}=\frac{4}{8}=0.50\]</div>
+              </li>
+              <li><h4>表から右側確率を読む</h4>
+                <p>「以上」なので右側。表の <b>0.5行 × 0.00列</b> は <b>0.30854</b>。</p>
+                <figure class="z-excerpt">
+                  <table aria-label="標準正規分布表の抜粋。0.5行と0.00列の交点は0.30854。">
+                    <caption>上側確率表（抜粋）</caption>
+                    <thead><tr><th scope="col">z</th><th scope="col" class="z-selected-col">0.00</th><th scope="col">0.01</th><th scope="col">0.02</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">0.4</th><td class="z-selected-col">0.34458</td><td>0.34090</td><td>0.33724</td></tr>
+                      <tr class="z-selected-row"><th scope="row">0.5</th><td class="z-selected-col z-hit">0.30854</td><td>0.30503</td><td>0.30153</td></tr>
+                      <tr><th scope="row">0.6</th><td class="z-selected-col">0.27425</td><td>0.27093</td><td>0.26763</td></tr>
+                    </tbody>
+                  </table>
+                  <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
+                </figure>
+                <div class="math">\[\begin{aligned} \Pr(X\ge76)&=\Pr(Z\ge0.50)\\ &\approx0.30854\approx30.85\% \end{aligned}\]</div>
+              </li>
+            </ol>
+          </div>
+          <div class="solution-stage" data-stage="answer">
+            <h4 class="stage-label">④ 答え</h4>
+            <div class="answer-hero">
+              <figure>
+                <svg class="z-plot" data-z-cutoff="0.50" viewBox="0 0 540 146" role="img" aria-label="標準正規分布。Z = 0.50 より右の青緑の部分は約30.85%。"></svg>
+                <figcaption>1台の充電時間では、平均との差4分は標準偏差8分の半分。</figcaption>
               </figure>
-              <div class="math">\[\begin{aligned} \Pr(X\ge76)&=\Pr(Z\ge0.50)\\ &\approx0.30854\approx30.85\% \end{aligned}\]</div>
-            </li>
-          </ol>
+              <dl class="answer-scores">
+                <div><dt>1台の充電時間が76分以上</dt><dd>30.85<small>%</small></dd></div>
+              </dl>
+            </div>
+          </div>
         </section>
         <section class="z-answer sample" id="a2-2" aria-labelledby="a2-2-title">
           <h3 id="a2-2-title"><span>(2)</span> 16台の平均が76分以上になる確率</h3>
-          <div class="answer-hero">
-            <figure>
-              <svg class="z-plot" data-z-cutoff="2.00" viewBox="0 0 540 146" role="img" aria-label="標準正規分布。Z = 2.00 より右のオレンジの部分は約2.28%。"></svg>
-              <figcaption>16台の平均では、同じ4分の差が標準誤差2分の2倍。右側の面積は(1)より小さい。</figcaption>
-            </figure>
-            <dl class="answer-scores">
-              <div><dt>16台の平均が76分以上</dt><dd>2.28<small>%</small></dd></div>
-            </dl>
+          <div class="solution-stage" data-stage="given">
+            <h4 class="stage-label">① 与えられた条件</h4>
+            <p>独立な16台の平均を \(\bar X\) とする。母平均72分、母標準偏差8分、\(n=16\)。調べるのは \(\bar X\ge76\)。</p>
           </div>
-          <ol class="work-steps">
-            <li><h4>標準誤差を求める</h4>
-              <p>16台の平均のばらつきを表す。</p>
-              <div class="math">\[\begin{aligned} \operatorname{SE}(\bar X)&=\sqrt{\frac{\sigma_x^2}{n}}\\[2pt]&=\sqrt{\frac{8^2}{16}}=\sqrt{\frac{64}{16}}=2\ \text{分} \end{aligned}\]</div>
-            </li>
-            <li><h4>16台の平均を標準化</h4>
-              <p>分母は1台の標準偏差8分ではなく、平均の標準誤差2分。</p>
-              <div class="math">\[\begin{aligned} Z&=\frac{\bar X-\mu_x}{\sqrt{\sigma_x^2/n}}\\[2pt]&=\frac{76-72}{\sqrt{8^2/16}}=\frac{4}{2}=2.00 \end{aligned}\]</div>
-            </li>
-            <li><h4>表から右側確率を読む</h4>
-              <p>表の <b>2.0行 × 0.00列</b> は <b>0.02275</b>。</p>
-              <figure class="z-excerpt">
-                <table aria-label="標準正規分布表の抜粋。2.0行と0.00列の交点は0.02275。">
-                  <caption>上側確率表（抜粋）</caption>
-                  <thead><tr><th scope="col">z</th><th scope="col" class="z-selected-col">0.00</th><th scope="col">0.01</th><th scope="col">0.02</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">1.9</th><td class="z-selected-col">0.02872</td><td>0.02807</td><td>0.02743</td></tr>
-                    <tr class="z-selected-row"><th scope="row">2.0</th><td class="z-selected-col z-hit">0.02275</td><td>0.02222</td><td>0.02169</td></tr>
-                    <tr><th scope="row">2.1</th><td class="z-selected-col">0.01786</td><td>0.01743</td><td>0.01700</td></tr>
-                  </tbody>
-                </table>
-                <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
+          <div class="solution-stage solution-formula" data-stage="formula">
+            <h4 class="stage-label">② 公式</h4>
+            <div class="formula-pair">
+              <div class="math">\[\operatorname{SE}(\bar X)=\sqrt{\frac{\sigma_x^2}{n}}\]</div>
+              <div class="math">\[Z=\frac{\bar X-\mu_x}{\sqrt{\sigma_x^2/n}}\]</div>
+            </div>
+          </div>
+          <div class="solution-stage" data-stage="calculation">
+            <h4 class="stage-label">③ 代入と計算</h4>
+            <ol class="work-steps">
+              <li><h4>標準誤差を求める</h4>
+                <p>16台の平均のばらつきを表す。</p>
+                <div class="math">\[\operatorname{SE}(\bar X)=\sqrt{\frac{8^2}{16}}=\sqrt{\frac{64}{16}}=2\ \text{分}\]</div>
+              </li>
+              <li><h4>16台の平均を標準化</h4>
+                <p>分母は1台の標準偏差8分ではなく、平均の標準誤差2分。</p>
+                <div class="math">\[Z=\frac{76-72}{\sqrt{8^2/16}}=\frac{4}{2}=2.00\]</div>
+              </li>
+              <li><h4>表から右側確率を読む</h4>
+                <p>表の <b>2.0行 × 0.00列</b> は <b>0.02275</b>。</p>
+                <figure class="z-excerpt">
+                  <table aria-label="標準正規分布表の抜粋。2.0行と0.00列の交点は0.02275。">
+                    <caption>上側確率表（抜粋）</caption>
+                    <thead><tr><th scope="col">z</th><th scope="col" class="z-selected-col">0.00</th><th scope="col">0.01</th><th scope="col">0.02</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">1.9</th><td class="z-selected-col">0.02872</td><td>0.02807</td><td>0.02743</td></tr>
+                      <tr class="z-selected-row"><th scope="row">2.0</th><td class="z-selected-col z-hit">0.02275</td><td>0.02222</td><td>0.02169</td></tr>
+                      <tr><th scope="row">2.1</th><td class="z-selected-col">0.01786</td><td>0.01743</td><td>0.01700</td></tr>
+                    </tbody>
+                  </table>
+                  <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
+                </figure>
+                <div class="math">\[\begin{aligned} \Pr(\bar X\ge76)&=\Pr(Z\ge2.00)\\ &\approx0.02275\approx2.28\% \end{aligned}\]</div>
+              </li>
+            </ol>
+          </div>
+          <div class="solution-stage" data-stage="answer">
+            <h4 class="stage-label">④ 答え</h4>
+            <div class="answer-hero">
+              <figure>
+                <svg class="z-plot" data-z-cutoff="2.00" viewBox="0 0 540 146" role="img" aria-label="標準正規分布。Z = 2.00 より右のオレンジの部分は約2.28%。"></svg>
+                <figcaption>16台の平均では、同じ4分の差が標準誤差2分の2倍。右側の面積は(1)より小さい。</figcaption>
               </figure>
-              <div class="math">\[\begin{aligned} \Pr(\bar X\ge76)&=\Pr(Z\ge2.00)\\ &\approx0.02275\approx2.28\% \end{aligned}\]</div>
-            </li>
-          </ol>
+              <dl class="answer-scores">
+                <div><dt>16台の平均が76分以上</dt><dd>2.28<small>%</small></dd></div>
+              </dl>
+            </div>
+          </div>
         </section>
       </section>
       <section class="worked" id="a3">
         <h2><span>問3</span>センサーの応答時間</h2>
-        <p class="answer-context">9回の応答時間。偏差二乗和は24 ms²、自由度は9 − 1 = 8。</p>
-        <div class="answer-hero">
-        <figure>
-          <svg viewBox="0 0 600 150" role="img" aria-label="母分散の区間。下限1.37、標本不偏分散3.00、上限11.01、単位ミリ秒の二乗。">
-            <path d="M49 110H551" stroke="#90a3a8"/>
-            <path d="M106 63H508" stroke="#aac0b9" stroke-width="5"/>
-            <path d="M106 51V75" stroke="#a34a22" stroke-width="4"/>
-            <path d="M508 51V75" stroke="#20645d" stroke-width="4"/>
-            <circle cx="175" cy="63" r="6" fill="#203b43"/>
-            <g text-anchor="middle" fill="#203b43" font-size="15">
-              <text x="106" y="96" fill="#a34a22" font-weight="700">下限 1.37</text><text x="175" y="40">不偏分散 3.00</text>
-              <text x="508" y="96" fill="#20645d" font-weight="700">上限 11.01</text><text x="545" y="132">ms²</text>
-            </g>
-          </svg>
-          <figcaption>点は標本不偏分散（24 ÷ 8 = 3.00）。区間はこの点を中心に左右対称にはならない。</figcaption>
-        </figure>
-          <dl class="answer-scores">
-            <div class="full-score"><dt>母分散の95%信頼区間</dt><dd class="interval-number"><span class="warm">1.37</span>–<span class="cool">11.01</span><small>ms²</small></dd></div>
-          </dl>
+        <div class="solution-stage" data-stage="given">
+          <h3 class="stage-label">① 与えられた条件</h3>
+          <p>独立な応答時間9回。正規分布を仮定する。偏差二乗和は24 ms²、信頼水準は95%。</p>
         </div>
-        <div class="chi-work">
-          <h3>① 自由度8の行から、二つの値を読む</h3>
-          <p class="answer-explain">中央が95%なので、両端は2.5%ずつ。表の列は、どちらの境界でも<strong>その値より右の面積</strong>を示す。</p>
-          <div class="chi-lookup-visual">
-          <figure class="chi-excerpt">
-            <table aria-label="右側確率で読むカイ二乗分布表の抜粋。自由度8の行を強調。">
-              <thead>
-                <tr><th class="chi-guide" rowspan="2" scope="col">自由度</th><th class="chi-guide" colspan="5" scope="colgroup">上側確率（右側面積）</th></tr>
-                <tr><th class="cool-col" scope="col">0.975</th><th scope="col">0.95</th><th aria-label="途中の列は省略">⋯</th><th scope="col">0.05</th><th class="warm-col" scope="col">0.025</th></tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">7</th><td class="cool-col">1.6899</td><td>2.1673</td><td>⋯</td><td>14.0671</td><td class="warm-col">16.0128</td></tr>
-                <tr class="chi-row"><th scope="row">8</th><td class="cool-hit">2.1797</td><td>2.7326</td><td>⋯</td><td>15.5073</td><td class="warm-hit">17.5345</td></tr>
-                <tr><th scope="row">9</th><td class="cool-col">2.7004</td><td>3.3251</td><td>⋯</td><td>16.9190</td><td class="warm-col">19.0228</td></tr>
-              </tbody>
-            </table>
-            <figcaption>左の境界より右には <strong class="cool">1 − 0.025 = 0.975</strong>、右の境界より右には <strong class="warm">0.025</strong>。<a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
-          </figure>
-          <figure>
-            <svg class="chi-tail-plot" viewBox="0 0 500 149" role="img" aria-label="自由度8のカイ二乗分布。左の境界2.1797と右の境界17.5345の間に95%。それぞれの外側に2.5%。"></svg>
-            <figcaption>この曲線の目盛りはχ²値。上の区間グラフの目盛りは母分散（ms²）。</figcaption>
-          </figure>
+        <div class="solution-stage solution-formula chi-formula-sequence" data-stage="formula">
+          <h3 class="stage-label">② 公式</h3>
+          <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
+        </div>
+        <div class="solution-stage" data-stage="calculation">
+          <h3 class="stage-label">③ 代入と計算</h3>
+          <div class="chi-work">
+            <h4>1　自由度と二つの上側確率を求める</h4>
+            <p class="answer-explain">自由度は <strong>9 − 1 = 8</strong>。</p>
+            <p class="answer-explain">中央が95%なので、両端の面積は \((1-0.95)\div2=0.025\) ずつ。表の列は、どちらの境界でも<strong>その値より右の面積</strong>を示す。</p>
+            <h4 class="chi-substep">2　自由度8の行と二つの列の交点を読む</h4>
+            <div class="chi-lookup-visual">
+              <figure class="chi-excerpt">
+                <table aria-label="右側確率で読むカイ二乗分布表の抜粋。自由度8の行を強調。">
+                  <thead>
+                    <tr><th class="chi-guide" rowspan="2" scope="col">自由度</th><th class="chi-guide" colspan="5" scope="colgroup">上側確率（右側面積）</th></tr>
+                    <tr><th class="cool-col" scope="col">0.975</th><th scope="col">0.95</th><th aria-label="途中の列は省略">⋯</th><th scope="col">0.05</th><th class="warm-col" scope="col">0.025</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">7</th><td class="cool-col">1.6899</td><td>2.1673</td><td>⋯</td><td>14.0671</td><td class="warm-col">16.0128</td></tr>
+                    <tr class="chi-row"><th scope="row">8</th><td class="cool-hit">2.1797</td><td>2.7326</td><td>⋯</td><td>15.5073</td><td class="warm-hit">17.5345</td></tr>
+                    <tr><th scope="row">9</th><td class="cool-col">2.7004</td><td>3.3251</td><td>⋯</td><td>16.9190</td><td class="warm-col">19.0228</td></tr>
+                  </tbody>
+                </table>
+                <figcaption>左の境界より右には <strong class="cool">1 − 0.025 = 0.975</strong>、右の境界より右には <strong class="warm">0.025</strong>。<a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
+              </figure>
+              <figure>
+                <svg class="chi-tail-plot" viewBox="0 0 500 149" role="img" aria-label="自由度8のカイ二乗分布。左の境界2.1797と右の境界17.5345の間に95%。それぞれの外側に2.5%。"></svg>
+                <figcaption>この曲線の目盛りはχ²値。最後の区間グラフの目盛りは母分散（ms²）。</figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="chi-work chi-formula-sequence">
+            <h4>3　表の値を分母に入れる</h4>
+            <div class="math">\[\begin{aligned}
+              &\left[\frac{24}{{\color{#a34a22}\chi^2_{0.025}(8)}},\ \frac{24}{{\color{#20645d}\chi^2_{0.975}(8)}}\right]\\
+              ={}&\left[\frac{24}{{\color{#a34a22}17.5345}},\ \frac{24}{{\color{#20645d}2.1797}}\right]\approx\left[{\color{#a34a22}1.37},\ {\color{#20645d}11.01}\right]\ \mathrm{ms}^2
+              \end{aligned}\]</div>
+            <div class="answer-cases">
+              <div class="answer-case warm"><h4>下限：17.5345で割る</h4>
+                <p>同じ24を<strong>大きい値</strong>で割ると、小さい答えになる。</p>
+              </div>
+              <div class="answer-case cool"><h4>上限：2.1797で割る</h4>
+                <p>同じ24を<strong>小さい値</strong>で割ると、大きい答えになる。</p>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="chi-work chi-formula-sequence">
-          <h3>② 表の値を分母に入れる</h3>
-          <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
-          <div class="math">\[\left[\frac{24}{{\color{#a34a22}17.5345}},\ \frac{24}{{\color{#20645d}2.1797}}\right]\approx\left[{\color{#a34a22}1.37},\ {\color{#20645d}11.01}\right]\ \mathrm{ms}^2\]</div>
-          <div class="answer-cases">
-            <div class="answer-case warm"><h4>下限：17.5345で割る</h4>
-              <p>同じ24を<strong>大きい値</strong>で割ると、小さい答えになる。</p>
-            </div>
-            <div class="answer-case cool"><h4>上限：2.1797で割る</h4>
-              <p>同じ24を<strong>小さい値</strong>で割ると、大きい答えになる。</p>
-            </div>
+        <div class="solution-stage" data-stage="answer">
+          <h3 class="stage-label">④ 答え</h3>
+          <div class="answer-hero">
+            <figure>
+              <svg viewBox="0 0 600 150" role="img" aria-label="母分散の区間。下限1.37、標本不偏分散3.00、上限11.01、単位ミリ秒の二乗。">
+                <path d="M49 110H551" stroke="#90a3a8"/>
+                <path d="M106 63H508" stroke="#aac0b9" stroke-width="5"/>
+                <path d="M106 51V75" stroke="#a34a22" stroke-width="4"/>
+                <path d="M508 51V75" stroke="#20645d" stroke-width="4"/>
+                <circle cx="175" cy="63" r="6" fill="#203b43"/>
+                <g text-anchor="middle" fill="#203b43" font-size="15">
+                  <text x="106" y="96" fill="#a34a22" font-weight="700">下限 1.37</text><text x="175" y="40">不偏分散 3.00</text>
+                  <text x="508" y="96" fill="#20645d" font-weight="700">上限 11.01</text><text x="545" y="132">ms²</text>
+                </g>
+              </svg>
+              <figcaption>点は標本不偏分散（24 ÷ 8 = 3.00）。区間はこの点を中心に左右対称にはならない。</figcaption>
+            </figure>
+            <dl class="answer-scores">
+              <div class="full-score"><dt>母分散の95%信頼区間</dt><dd class="interval-number"><span class="warm">1.37</span>–<span class="cool">11.01</span><small>ms²</small></dd></div>
+            </dl>
           </div>
         </div>
       </section>
