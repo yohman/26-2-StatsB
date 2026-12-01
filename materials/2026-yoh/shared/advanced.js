@@ -79,27 +79,28 @@ window.buildAdvancedLessons = function ({
   const tPracticeScores=[24,17,27,19,23];
   const tPracticeSample=M.summary(tPracticeScores);
   const tWidth=slide('同じ5回、信頼係数を変える','Confidence level and width','133',
-    plot+options(['90%','95%','99%'])+step(1,result),
-    'The observations, mean and degrees of freedom stay fixed. Ask where the extra coverage comes from and why the interval widens.',
+    note('チャレンジ2と同じ5回。95%を99%にすると、区間はどうなる？')+plot+options(['90%','95%','99%'])+result,
+    'Keep the five scores from Challenge 2 fixed. Ask students to predict what changes before trying 90% and 99%. The center stays at 22 points. The t cutoff grows with the confidence level, so only the width changes.',
     body=>{choices(body,i=>{
       const {mean,se,df}=tPracticeSample;
       const level=[.90,.95,.99][i],margin=M.tq((1-level)/2,df)*se;
       interval(body,{low:mean-margin,high:mean+margin,center:mean,min:mean-9,max:mean+9,unit:'点'});
       renderResult(body,`${Math.round(level*100)}%区間の幅 ${fmt(2*margin)} 点`);
     },1);},undefined,art.scores(tPracticeScores));
-  const varianceBounds=slide('χ²は、割る順番が逆になる','Variance interval bounds','135–136',
-    note('独立な正規標本。n = 6、偏差二乗和 = 30 分²。')+plot+
-    options(['右側0.025 → 下限','右側0.975 → 上限'])+result+
-    step(1,answer('母分散の95%信頼区間：2.34 〜 36.09 分²'))+chiTable,
-    'Ask students to find the larger critical value first. The common numerator stays 30. A larger divisor gives the lower bound. Keep the unit squared.',
-    body=>{const small=M.chiq(.975,5),large=M.chiq(.025,5);
+  const tunaWeights=[47,49,50,51,53], tunaVariance=M.varianceCi(tunaWeights);
+  const varianceBounds=slide('マグロの区間：どちらが下限？','Which cutoff gives the lower bound?','135–136',
+    note('売場Aの同じ5尾。偏差二乗和は20 kg²。左右の境界で割ると、どちらの答えが小さい？')+plot+
+    options(['右の境界：11.1433','左の境界：0.4844'])+result+
+    '<p class="secondary">'+link('../../../agenda.html?p&activity=w10-variance-ci#week-10','別のマグロを抽出して試す')+'　'+chiTable+'</p>',
+    'Use the five tuna from the worked example. Before switching to the left cutoff, ask students to predict which division yields the smaller answer. Keep both tails at 2.5% and the numerator at 20. If there is time, open the sampling activity and draw a different set of five fish.',
+    body=>{const {low:small,high:large,df,ss}=tunaVariance;
       choices(body,i=>{
         const q=i?small:large;
-        curve(body,{pdf:x=>M.chiPdf(x,5),min:0,max:18,height:.17,
-          shade:x=>i?x<=q:x>=q,marks:[[q,fmt(q,4)]],label:'自由度5のχ²分布と選んだ境界'});
-        renderResult(body,`30 ÷ ${fmt(q,4)} ≈ ${fmt(30/q)} 分²`);
+        curve(body,{pdf:x=>M.chiPdf(x,df),min:0,max:20,height:.19,
+          shade:x=>i?x<=q:x>=q,marks:[[q,fmt(q,4)]],label:'自由度4のχ²分布と選んだ境界'});
+        renderResult(body,`${ss} ÷ ${fmt(q,4)} ≈ ${fmt(ss/q)} kg²（${i?'上限':'下限'}）`);
       },0);
-    },undefined,art.clock);
+    },undefined,art.tuna);
 
   function meanPractice(useT) {
     const practiceScores=tPracticeScores, sample=tPracticeSample;

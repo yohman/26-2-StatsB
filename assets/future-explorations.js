@@ -43,7 +43,7 @@ function week10Art(kind){
  if(!picture){root.classList.add('w10-ascii-lab');picture=document.createElement('pre');picture.dataset.week10Art='';picture.setAttribute('aria-hidden','true');header.append(picture);}
  picture.textContent=week10Pictures[kind];
 };
-function shell(title,en,question,html){root.innerHTML=`<header><h1>${title}<span class="en">${en}</span></h1><p class="question">${question}</p></header>${html}<footer><p>教科書 p.${document.body.hasAttribute('data-chi-table')?'135〜136（読み方・母分散の区間）':bookPages[mode]||'131〜132'} ／ <a href="../textbook-guide.html?p#week-${String(week).padStart(2,'0')}" target="_blank" rel="noopener">内容・公式のページ対応表 ↗</a></p>授業用の架空データ・モデルで練習。実際のNBA記録・商品の評価・宿題の解答ではありません。<br>任意のクラスデータは匿名の数値だけ。入力はこのページ内だけで扱い、保存・送信しません。</footer>`;if(week===10&&['choose','mean-ci','variance-ci'].includes(mode))week10Art({choose:'battery','mean-ci':'hoop','variance-ci':'tuna'}[mode]);document.title=title+' · Statistics B';}
+function shell(title,en,question,html){root.innerHTML=`<header><h1>${title}<span class="en">${en}</span></h1><p class="question">${question}</p></header>${html}<footer><p>教科書 p.${document.body.hasAttribute('data-chi-table')?'135〜136（読み方・母分散の区間）':bookPages[mode]||'131〜132'} ／ <a href="../textbook-guide.html?p#week-${String(week).padStart(2,'0')}" target="_blank" rel="noopener">内容・公式のページ対応表 ↗</a></p>授業用の架空データ・モデルで練習。実際のNBA記録・商品の評価・宿題の解答ではありません。<br>任意のクラスデータは匿名の数値だけ。入力はこのページ内だけで扱い、保存・送信しません。</footer>`;if(week===10&&mode==='choose')week10Art('battery');document.title=title+' · Statistics B';}
 function parseValues(text,min=2,max=100){const parts=text.trim().split(/[,\s、，]+/).filter(Boolean),v=parts.map(Number);if(v.length<min||v.length>max||v.some(x=>!Number.isFinite(x)))throw Error(`${min}〜${max}個の数値を、空白かカンマで区切ってください。`);return v;}
 let mathTimer;
 const q=s=>root.querySelector(s),on=(s,event,fn)=>q(s)?.addEventListener(event,fn),renderMath=()=>{clearTimeout(mathTimer);mathTimer=setTimeout(typeset,120);};
@@ -194,15 +194,64 @@ function biasLab(){
  q('[data-bias-insight]').textContent=n===50?'大きい50匹を全て量る。毎回同じ答えなら、正しいと言える？':'次は20匹、50匹へ。同じ選び方のまま、記録を作り直して比べよう。';q('[data-bias-reveal]').textContent='なぜ、違う？ →';q('[data-bias-status]').textContent=`${n}匹ずつで、新しく比較。選び方はそのまま。`;draw();}
  root.querySelectorAll('[data-bias-run]').forEach(b=>b.addEventListener('click',()=>run(+b.dataset.biasRun)));on('[data-bias-stop]','click',()=>{stopping=true;});on('[data-bias-n]','change',()=>{n=+q('[data-bias-n]').value;reset();});on('[data-bias-reset]','click',reset);on('[data-bias-reveal]','click',insight);draw();
 }
-function meanOrVariance(){const variance=mode==='variance-ci',test=mode==='test';let values=week===10?(variance?[47,49,50,51,53]:[18,19,20,21,22]):test?[180,185,190,195,200]:[24,28,30,32,36],variant=0;
- shell(test?'仮説 → T → p → 判断':variance?'偏差二乗和から、母分散の区間へ':'5回の得点から、母平均の区間へ',test?'A t test with editable data':variance?'Variance interval and chi-square lookup':'Mean interval and t-table lookup',test?'架空の飲料の表示200mLと、標本平均に差があるか？ 仮説と有意水準はデータを見る前に決めます。':variance?'同じデータでも、平均の区間と分散の区間は違います。分母に使う二つの上側確率を確認しよう。':'平均30点だけでは、不確かさが分かりません。架空の練習得点を変え、区間の変化を見よう。',`<details open><summary>数値を変えてみる</summary><label>独立な正規モデルの標本（2〜100個）<textarea data-values>${values.join(', ')}</textarea></label><div class="controls"><button class="primary" data-apply>この数値で計算</button><button data-change>別の練習の数値</button>${test?'<label>H₀の母平均 <input data-target type="number" value="200"></label><label>H₁の向き <select data-side><option value="two">異なる（両側）</option><option value="less">小さい（下側）</option><option value="greater">大きい（上側）</option></select></label><label>α <select data-confidence><option value="0.95">0.05</option><option value="0.99">0.01</option><option value="0.90">0.10</option></select></label>':'<label>信頼係数 <select data-confidence><option value="0.90">90%</option><option selected value="0.95">95%</option><option value="0.99">99%</option></select></label>'}</div></details><p class="error" data-error></p><div class="chart" data-chart></div><div data-work></div><section data-lookup></section><p class="resource">${link(variance?'chi':'t',variance?'カイ二乗分布表':'t分布表')}</p>`);
- function draw(){const s=M.summary(values),confidence=+q('[data-confidence]').value,alpha=1-confidence;if(s.ss===0){q('[data-error]').textContent='全て同じ値なので、標本からの標準誤差が0です。異なる値を含めてください。';q('[data-work]').innerHTML='';q('[data-lookup]').innerHTML='';q('[data-chart]').innerHTML=dots(values);return;}q('[data-error]').textContent='';
+function week10SampleMarkup(values,variance,levels){
+ const unit=variance?'kg':'点';
+ return `<div class="w10-sample-controls">
+  <button class="primary" type="button" data-change>新しい標本を引く ↻</button>
+  ${levels}
+  <details data-edit-sample><summary>数値を編集</summary><label>2〜100個の値（${unit}）<textarea data-values rows="2">${values.join(', ')}</textarea></label>
+  <button type="button" data-apply>この数値で計算</button></details></div>
+  <p class="error" data-error role="alert"></p>
+  <div class="w10-sample-view"><section class="w10-sample-visual" aria-labelledby="w10-sample-heading">
+  <h2 id="w10-sample-heading">${variance?'マグロの重さ':'練習得点'} <small data-sample-count></small></h2>
+  <ol data-visual-sample aria-label="${variance?'マグロの重さ':'練習得点'}"></ol>
+  <p data-sample-key class="w10-sample-key"></p></section><div class="chart" data-chart></div></div>`;
+}
+function drawWeek10Sample(values,variance){
+ const scale=Math.max(variance?65:35,...values.map(Math.abs));
+ const sample=q('[data-visual-sample]');
+ sample.classList.toggle('long-sample',values.length>8);
+ sample.tabIndex=values.length>8?0:-1;
+ q('[data-sample-count]').textContent=values.length+(variance?'尾':'回');
+ q('[data-sample-key]').textContent=values.some(v=>v<0)?'長さは値の絶対値に比例。':variance?'胴の長さは重さに比例。':'線の長さは得点に比例。';
+ const bar='='.repeat(160);
+ sample.innerHTML=values.map((value,i)=>{
+  const start=variance?'&gt;&lt;(':'[', end=variance?'o&gt;':']';
+  return `<li data-sample-value="${value}"><span class="w10-sample-index" aria-hidden="true">${i+1}</span>
+    <samp aria-hidden="true"><span>${start}</span><span class="w10-sample-length" style="--sample-ratio:${Math.abs(value)/scale}">${bar}</span><span>${end}</span></samp>
+    <strong>${esc(value)}<small>${variance?'kg':'点'}</small></strong></li>`;
+ }).join('');
+}
+function newWeek10Sample(previous,variance){
+ const center=variance?50:20, sigma=variance?4.5:4, min=variance?1:0;
+ const next=previous.map(()=>Math.max(min,Math.round(center+sigma*M.normal())));
+ if(next.every(v=>v===next[0])||next.every((v,i)=>v===previous[i]))next[0]++;
+ return next;
+}
+function meanOrVariance(){const variance=mode==='variance-ci',test=mode==='test',visual=week===10&&!test;let values=week===10?(variance?[47,49,50,51,53]:[18,19,20,21,22]):test?[180,185,190,195,200]:[24,28,30,32,36],variant=0;
+ const levels='<label>信頼係数 <select data-confidence><option value="0.90">90%</option><option selected value="0.95">95%</option><option value="0.99">99%</option></select></label>';
+ const legacyLevels=test?'<label>H₀の母平均 <input data-target type="number" value="200"></label><label>H₁の向き <select data-side><option value="two">異なる（両側）</option><option value="less">小さい（下側）</option><option value="greater">大きい（上側）</option></select></label><label>α <select data-confidence><option value="0.95">0.05</option><option value="0.99">0.01</option><option value="0.90">0.10</option></select></label>':levels;
+ const legacyEditor=`<details open><summary>数値を変えてみる</summary><label>独立な正規モデルの標本（2〜100個）<textarea data-values>${values.join(', ')}</textarea></label><div class="controls"><button class="primary" data-apply>この数値で計算</button><button data-change>別の練習の数値</button>${legacyLevels}</div></details><p class="error" data-error></p><div class="chart" data-chart></div>`;
+ shell(test?'仮説 → T → p → 判断':variance?'偏差二乗和から、母分散の区間へ':'練習得点から、母平均の区間へ',test?'A t test with editable data':variance?'Variance interval and chi-square lookup':'Mean interval and t-table lookup',test?'架空の飲料の表示200mLと、標本平均に差があるか？ 仮説と有意水準はデータを見る前に決めます。':variance?'標本を引き直すと、母分散の区間はどう変わる？':'練習得点を引き直して、母平均の区間を比べよう。',
+   (visual?week10SampleMarkup(values,variance,levels):legacyEditor)+`<div data-work></div><section data-lookup></section><p class="resource">${link(variance?'chi':'t',variance?'カイ二乗分布表':'t分布表')}</p>`);
+ if(visual)root.classList.add('w10-ascii-lab','w10-sample-lab');
+ function draw(){if(visual)drawWeek10Sample(values,variance);const s=M.summary(values),confidence=+q('[data-confidence]').value,alpha=1-confidence;if(s.ss===0){q('[data-error]').textContent='全て同じ値なので、標本からの標準誤差が0です。異なる値を含めてください。';q('[data-work]').innerHTML='';q('[data-lookup]').innerHTML='';q('[data-chart]').innerHTML=dots(values);return;}q('[data-error]').textContent='';
   if(test){const target=+q('[data-target]').value,side=q('[data-side]').value;if(!Number.isFinite(target))return;const T=(s.mean-target)/s.se,p=side==='two'?2*(1-M.tCdf(Math.abs(T),s.df)):side==='less'?M.tCdf(T,s.df):1-M.tCdf(T,s.df),crit=M.tq(side==='two'?alpha/2:alpha,s.df),reject=p<alpha;const bound=side==='two'?[-Math.abs(T),Math.abs(T)]:side==='less'?[T,20]:[-20,T];q('[data-chart]').innerHTML=curve({df:s.df,lo:bound[0],hi:bound[1],tails:true,mark:T,critical:side==='two'?[-crit,crit]:[side==='less'?-crit:crit],unit:'T',label:'色の面積＝p値 ／ 赤の破線＝棄却域の境界'});q('[data-work]').innerHTML=steps(`n＝${s.n}、平均${fmt(s.mean)}、不偏分散${fmt(s.s2)}。<br>H₀：μ＝${target}。H₁：${side==='two'?'μ≠':side==='less'?'μ＜':'μ＞'}${target}。α＝${fmt(alpha,2)}`,math(String.raw`T=\frac{\bar X-\mu_0}{\sqrt{\widehat{\sigma_x^2}/n}}`,'T＝(標本平均−H₀の母平均)÷標本平均の標準誤差'),math(`T=\\frac{${fmt(s.mean)}-${target}}{\\sqrt{${fmt(s.s2)}/${s.n}}}=${fmt(T)}`,'T＝'+fmt(T)),`<p class="answer">p ≈ ${fmt(p,5)} ／ ${reject?'H₀を棄却':'H₀を棄却できない'}</p><p>${reject?'選んだモデルの下で、H₀に反する証拠がある。':'差がないと証明したわけではない。'} p値はH₀が正しい確率ではない。</p>`);q('[data-lookup]').innerHTML=lookupT(s.df,side==='two'?alpha/2:alpha);
   }else if(variance){const a=alpha/2,high=Number(M.chiq(a,s.df).toFixed(4)),low=Number(M.chiq(1-a,s.df).toFixed(4)),lower=s.ss/high,upper=s.ss/low;q('[data-chart]').innerHTML=intervalPlot(s.s2,lower,upper,`${Math.round(confidence*100)}%の母分散の区間 ／ 中央の点は不偏分散`);q('[data-work]').innerHTML=steps(`n＝${s.n}、自由度${s.df}、偏差二乗和${fmt(s.ss)}。正規母集団を仮定。`,math(String.raw`\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{\alpha/2}(n-1)},\frac{\sum(X_i-\bar X)^2}{\chi^2_{1-\alpha/2}(n-1)}\right]`,'下限＝偏差二乗和÷大きいχ²値、上限＝偏差二乗和÷小さいχ²値'),math(`\\left[\\frac{${fmt(s.ss)}}{${high}},\\frac{${fmt(s.ss)}}{${low}}\\right]`,'偏差二乗和 '+fmt(s.ss)+' を '+high+' と '+low+' で割る'),`<p class="answer">${fmt(lower)} 〜 ${fmt(upper)}</p><p>求めたのは母分散。単位は元の単位の二乗。右側${fmt(a,3)}と${fmt(1-a,3)}を読む。</p>`);q('[data-lookup]').innerHTML=lookupChi(s.df,a);
   }else{const a=alpha/2,critical=Number(M.tq(a,s.df).toFixed(4)),margin=critical*s.se,lo=s.mean-margin,hi=s.mean+margin;q('[data-chart]').innerHTML=intervalPlot(s.mean,lo,hi,`${Math.round(confidence*100)}%の母平均の信頼区間 ／ 個々の得点の範囲ではない`);q('[data-work]').innerHTML=steps(`n＝${s.n}、平均${fmt(s.mean)}、不偏分散${fmt(s.s2)}。<br>標準誤差${fmt(s.se)}、自由度${s.df}。`,math(String.raw`\bar X\pm t_{\alpha/2}(n-1)\sqrt{\widehat{\sigma_x^2}/n}`,'標本平均 ± tの境界 × 標準誤差'),math(`${fmt(s.mean)}\\pm${critical}\\sqrt{${fmt(s.s2)}/${s.n}}=${fmt(s.mean)}\\pm${fmt(margin)}`,'平均 '+fmt(s.mean)+' ± 幅 '+fmt(margin)),`<p class="answer">${fmt(lo)} 〜 ${fmt(hi)}</p><p>${Math.round(confidence*100)}%は、同じ区間の作り方を繰り返したときの被覆率。今回の母平均の確率とは区別する。</p>`);q('[data-lookup]').innerHTML=lookupT(s.df,a);}
-  hoverTable(q('[data-lookup]'));renderMath();
+  renderMath();
  }
- on('[data-apply]','click',()=>{try{values=parseValues(q('[data-values]').value);draw();}catch(e){q('[data-error]').textContent=e.message;}});on('[data-change]','click',()=>{variant++;values=test?(variant%2?[190,195,200,205,210]:[185,188,190,192,195]):variant%2?[26,28,30,32,34]:[24,28,30,32,36];q('[data-values]').value=values.join(', ');draw();});for(const sel of ['[data-confidence]','[data-target]','[data-side]'])on(sel,'input',draw);draw();}
+ on('[data-apply]','click',()=>{
+  try{values=parseValues(q('[data-values]').value);const edit=q('[data-edit-sample]');if(edit){edit.open=false;edit.querySelector('summary').focus();}draw();}
+  catch(e){q('[data-error]').textContent=e.message;}
+ });
+ on('[data-change]','click',()=>{
+  variant++;values=visual?newWeek10Sample(values,variance):test?(variant%2?[190,195,200,205,210]:[185,188,190,192,195]):variant%2?[26,28,30,32,34]:[24,28,30,32,36];
+  q('[data-values]').value=values.join(', ');const edit=q('[data-edit-sample]');if(edit)edit.open=false;draw();
+ });
+ for(const sel of ['[data-confidence]','[data-target]','[data-side]'])on(sel,'input',draw);
+ hoverTable(q('[data-lookup]'));draw();
+}
 function coverage(){let records=[],timer=null;shell('95％の区間を、100回作る','Repeated confidence intervals','真の母平均は動かず、標本と区間が動きます。正規母集団から標本を取り直し、tで区間を作ります。',`<div class="controls"><label>標本数 n <select data-n><option>5</option><option selected>10</option><option>30</option></select></label><label>信頼係数 <select data-level><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label><button class="primary" data-run="1">1標本</button><button data-run="100">100標本を順に</button><button data-reset>リセット</button></div><p class="given">仮想の正規母集団：母平均50、母標準偏差10。区間を作るときは母分散を未知として扱う。</p><p class="coverage-summary" data-status></p><div class="legend"><span><i class="key teal"></i>母平均50を含む</span><span><i class="key gray"></i>含まない</span></div><div class="chart" data-chart></div><div data-work></div>`);
  function draw(){const level=+q('[data-level]').value,n=+q('[data-n]').value,t=M.tq((1-level)/2,n-1);let yes=0;records.forEach(r=>{r.lo=r.mean-t*r.se;r.hi=r.mean+t*r.se;r.cover=r.lo<=50&&r.hi>=50;if(r.cover)yes++;});const last=records.slice(-22),min=0,max=100,X=x=>60+(Math.max(min,Math.min(max,x))-min)/(max-min)*700;let b=`<text x="35" y="25" font-size="19">最後の22区間 ／ 母平均50はオレンジの線</text>`+line(X(50),40,X(50),302,'#be7138',3,'5 5');last.forEach((r,i)=>{const y=47+i*11.4;b+=line(X(r.lo),y,X(r.hi),y,r.cover?'#217d79':'#a9b4b7',3)+`<circle cx="${X(r.mean)}" cy="${y}" r="3" fill="${r.cover?'#217d79':'#a9b4b7'}"/>`;});b+=[0,25,50,75,100].map(x=>`<text x="${X(x)}" y="330" text-anchor="middle" font-size="20">${x}</text>`).join('');q('[data-chart]').innerHTML=svg(b);q('[data-status]').textContent=records.length?`${records.length}区間のうち ${yes}本が母平均を含む（${percent(yes/records.length)}）。有限回では、ぴったり${Math.round(level*100)}%とは限らない。`:'まず、1本の区間を作ってみよう。';if(records.length){const r=records.at(-1);q('[data-work]').innerHTML=steps(`最新のn＝${n}、平均${fmt(r.mean)}、標準誤差${fmt(r.se)}`,math(String.raw`\bar X\pm t_{\alpha/2}(n-1)\sqrt{\widehat{\sigma_x^2}/n}`,'平均 ± tの境界 × 標準誤差'),math(`${fmt(r.mean)}\\pm${fmt(t,4)}\\times${fmt(r.se)}`,'平均 '+fmt(r.mean)+' ± '+fmt(t,4)+' × '+fmt(r.se)),`最新の区間：${fmt(r.lo)}〜${fmt(r.hi)}。<br>${r.cover?'今回は50を含む。':'今回は50を含まない。'} 50自体が動いているわけではない。`);renderMath();}}
  function stop(){clearInterval(timer);timer=null;root.querySelectorAll('[data-run]').forEach(b=>b.disabled=false);}

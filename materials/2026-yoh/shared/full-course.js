@@ -46,11 +46,11 @@ window.fullLecturePlans = {
       [1,'マグロの重さ：平均とばらつき',[1,2,3,4]],
       [8,'電池の平均寿命：Z',[8,7,9,10,11]],
       [13,'練習の平均得点：t',[13,15,14,6,17,16,18,19,20]],
-      [21,'マグロの重さの分散：χ²',[21,22,23,24,25,26,27]],
-      [5,'Z・t・χ²の使い分け',[5,12,28,31]],
+      [21,'マグロの重さの分散：χ²',[21,22,23,24,25,26]],
+      [28,'Z・t・χ²の使い分け',[28,5,31]],
       [29,'ALとUNIPA',[29,30]]
     ],
-    challenges:[10,18,25], demos:[[2,1],[5,2],[11,5],[19,11],[26,16]]
+    challenges:[10,18,25], demos:[[2,1],[5,2],[11,5],[24,16]]
   },
   11: {
     total:38, sections:[[1,'紅茶と仮説検定'],[8,'仮説・有意水準・棄却域'],[15,'母平均の検定'],[20,'p値と信頼区間'],[27,'母比率の差とAL']],
@@ -96,6 +96,36 @@ window.completeLecture = (week, review) => {
     const furigana = window.CourseRuby;
     const commuteArt = "          ________________________\n      ___/_______________________/|\n     |    MINAMI-KASHIWA STA.   | |\n ____|==========================|_|\n |JR | []  []  []  []  []  []   | |\n |___|====+==========+===========|/\n     |    | EAST EXIT|    _______|\n ____|____|__________|___/__/__/___\n\n  [ 1 ]\n    |      ________________________\n    |    _/ TOBU BUS  /  REITAKU  |\n    |   /_[][]_[][]__[][]___/_____|\n    |   |       ||        |   o  ||\n    |   |=======||========|======||\n    |   |____@__||________@______|/\n ___|________@____________@________";
     const mean = String.raw`\bar X`;
+    const lowerColor = '#a34a22', upperColor = '#20645d';
+    const chiCurve = () => {
+      const {chiPdf,chiq} = window.FutureStats;
+      const df = 4, left = chiq(.975,df), right = chiq(.025,df), end = 24;
+      const axis = 126;
+      const x = v => 95 + v*25;
+      const y = v => axis - 570*chiPdf(v,df);
+      const points = (start,stop) => Array.from({length:81},(_,i) => {
+        const v = start+(stop-start)*i/80;
+        return x(v).toFixed(2)+','+y(v).toFixed(2);
+      }).join(' ');
+      const area = (start,stop,color) =>
+        '<polygon points="'+x(start)+','+axis+' '+points(start,stop)+' '+x(stop)+','+axis+'" fill="'+color+'"/>';
+      const boundary = (value,color,subscript) => '<g fill="'+color+'">'+
+        '<path d="M'+x(value)+' '+y(value)+'V'+(axis+5)+'" stroke="'+color+'" stroke-width="2"/>'+
+        '<text x="'+x(value)+'" y="151" font-size="19" font-weight="750">'+value.toFixed(4)+'</text>'+
+        '<text x="'+x(value)+'" y="174" font-size="17">χ²<tspan dy="5" font-size="12">'+subscript+'</tspan><tspan dy="-5">(4)</tspan></text></g>';
+      return '<figure class="w10-chi-curve"><svg viewBox="0 0 720 183" role="img" '+
+        'aria-label="自由度4のカイ二乗分布。左2.5%は青緑で境界0.4844、右2.5%はオレンジで境界11.1433。中央は95%。">'+
+        area(0,left,'#83b8ae')+area(left,right,'#e4eae7')+area(right,end,'#e6a776')+
+        '<path d="M95 126H705l-7 -4m7 4l-7 4" stroke="#697f81" fill="none"/>'+
+        '<polyline points="'+points(0,end)+'" fill="none" stroke="#224249" stroke-width="2.2"/>'+
+        '<g text-anchor="middle" font-size="18" fill="#224249"><text x="220" y="102" font-weight="750" font-size="27">95%</text>'+
+        '<text x="93" y="117" text-anchor="end" font-size="14">0</text><text x="703" y="151">χ²</text>'+
+        '<g fill="'+upperColor+'"><text x="39" y="55" font-weight="750">2.5%</text>'+
+        '<path d="M57 63L79 63L102 119" fill="none" stroke="'+upperColor+'" stroke-width="1.5"/></g>'+
+        '<g fill="'+lowerColor+'"><text x="451" y="92" font-weight="750">2.5%</text>'+
+        '<path d="M448 99L425 121" fill="none" stroke="'+lowerColor+'" stroke-width="1.5"/></g>'+
+        boundary(left,upperColor,'0.975')+boundary(right,lowerColor,'0.025')+'</g></svg></figure>';
+    };
     const zLookup = () => {
       const {normalPdf,normalCdf} = window.FutureStats;
       const cutoff = 1.96;
@@ -131,7 +161,8 @@ window.completeLecture = (week, review) => {
       const i = group.items.findIndex(item => item.pages?.[0] === source);
       const render = focus => '<div class="w10-formula-beats"><p class="w10-formula-case">'+furigana(context)+'</p><h2>'+furigana(title)+'</h2>'+
         '<div class="w10-equation-line '+(focus<0?'whole':'focused')+'" role="group" aria-label="公式">' +
-        pieces.map(([tex, label],row) => '<div class="w10-equation-part'+(row===focus?' in-focus':'')+'">'+
+        pieces.map(([tex, label,,color],row) => '<div class="w10-equation-part'+(row===focus?' in-focus':'')+'"'+
+          (color?' style="--w10-formula-part:'+color+'"':'')+'>'+
           '<div class="w10-math-term">\\('+tex+'\\)</div><div class="w10-pointer"'+(row!==focus?' hidden':'')+'><span class="w10-pointer-label">'+furigana(label)+'</span></div></div>').join('') +
         '</div>'+(explanation[focus]?.() || '')+'</div>';
       group.items.splice(i,1,...[-1,...follow].map(focus => ({
@@ -161,12 +192,12 @@ window.completeLecture = (week, review) => {
     });
     beats({
       source:23, title:'母分散の95%信頼区間：χ²', context:'マグロ売場A：5尾。平均との差の二乗和は20 kg²。',
-      book:'135〜136', follow:[1,3],
+      book:'135〜136', follow:[1,3], explanation:{3:chiCurve},
       pieces:[
         [String.raw`[`,'',''],
-        [String.raw`\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)}`,'下限：大きいχ²値で割る','The five fish give a squared-deviation sum of 20. The right chi-square cutoff is larger, so dividing by it gives the smaller variance bound.'],
+        [String.raw`\frac{\sum(X_i-\bar X)^2}{{\color{${lowerColor}}\chi^2_{0.025}(n-1)}}`,'下限：大きいχ²値で割る','The five fish give a squared-deviation sum of 20. The right chi-square cutoff is larger, so dividing by it gives the smaller variance bound.',lowerColor],
         [String.raw`,`,'',''],
-        [String.raw`\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}`,'上限：小さいχ²値で割る','Use the same numerator. The left chi-square cutoff is smaller, so dividing by it gives the larger variance bound. The two bounds are not symmetric.'],
+        [String.raw`\frac{\sum(X_i-\bar X)^2}{{\color{${upperColor}}\chi^2_{0.975}(n-1)}}`,'上限：小さいχ²値で割る','The blue-green denominator is the cutoff on the left of the χ² curve. The orange denominator is the cutoff on the right. Both tails have area 2.5%. The table subscripts count to the right of each cutoff, so the left cutoff has 97.5% to its right.',upperColor],
         [String.raw`]`,'','']
       ]
     });
@@ -179,6 +210,12 @@ window.completeLecture = (week, review) => {
       '</tbody></table></figure>';
     const variance = sections.find(section => section.items[0]?.pages[0] === 21);
     variance.items.splice(variance.items.findIndex(item => item.pages?.[0] === 24),0,{
+      title:'面積は同じ。横の長さは違う。', anchor:'variance-tail-shape', theme:'w10-chi-tail-story',
+      html:'<h2>面積は同じ。横の長さは違う。</h2>'+chiCurve()+
+        '<p class="w10-chi-tail-caption">χ²は二乗を足した値。<b>0</b> より左には行かず、右には長くのびる。</p>'+
+        '<p class="w10-chi-tail-caption">端から <b>2.5%</b> の面積をとる。右のすそは低いので、同じ面積に横の長さが必要。</p>',
+      notes:'Ask: If I cut 2.5% of the area off each end, must the two cuts land the same distance from the peak? Point to zero: a sum of squares cannot be negative. The right end is a long, low tail. A long, thin sliver can have the same area as a much shorter slice on the left. We match areas, not horizontal distances. Now read the two cuts from the right-tail table.'
+    },{
       title:'χ²分布表：売場Aの二つの境界', anchor:'variance-lookup', theme:'w10-chi-lookup',
       html:'<h2>'+furigana('χ²分布表')+'</h2><p class="english">Right-tail chi-square table</p>'+
         '<p class="w10-chi-context">マグロ5尾で、'+furigana('自由度')+'は <b>5 − 1 = 4</b>。中央95%の外側は、左右2.5%ずつ。</p>'+
@@ -188,6 +225,10 @@ window.completeLecture = (week, review) => {
         '</div><p class="w10-chi-note">列は右側の面積。次に、二乗和 <b>20</b> を、各交点の値で割る。</p>'+
         '<a class="w10-chi-link" href="../shared/chi-table.html?p" target="_blank" rel="noopener">'+furigana('χ²分布表の全体を見る')+' ↗</a>',
       notes:'Use row 4 in both excerpts. The area to the right of the right cutoff is 0.025: row 4 and column 0.025 give 11.1433. The area to the right of the left cutoff is 1−0.025=0.975: row 4 and column 0.975 give 0.4844. Point out that these are denominators: dividing the same 20 by the larger cutoff makes the lower variance bound.'
+    });
+    const scoreSection = sections.find(section => section.items.some(item=>item.pages?.[0]===20));
+    scoreSection.items.splice(scoreSection.items.findIndex(item=>item.pages?.[0]===20),1,{
+      ...nativeSlides[10], sourcePage:20
     });
     sections.splice(-1,0,{
       title:'20分クイズ',

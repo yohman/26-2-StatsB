@@ -77,8 +77,8 @@ body.slide-thumbnail-document #stage{width:100vw;height:100vh;max-width:none;min
 .w10-equation-part { flex:0 1 auto; min-width:0; display:grid; grid-template-rows:minmax(2.25em, auto) clamp(3.65rem,6.5cqw,5rem); justify-items:center; align-items:center; position:relative; }
 .w10-math-term { white-space:nowrap; }
 .w10-equation-line.focused .w10-math-term { opacity:.34; }
-.w10-equation-line.focused .in-focus .w10-math-term { color:#a65226; opacity:1; font-weight:700; }
-.w10-pointer { grid-row:2; position:absolute; top:0; display:flex; flex-direction:column; align-items:center; gap:.4em; color:#a65226; font-size:clamp(.72rem,1.6cqw,1.3rem); font-weight:680; width:max-content; max-width:33cqw; }
+.w10-equation-line.focused .in-focus .w10-math-term { color:var(--w10-formula-part,#a65226); opacity:1; font-weight:700; }
+.w10-pointer { grid-row:2; position:absolute; top:0; display:flex; flex-direction:column; align-items:center; gap:.4em; color:var(--w10-formula-part,#a65226); font-size:clamp(.72rem,1.6cqw,1.3rem); font-weight:680; width:max-content; max-width:33cqw; }
 .w10-pointer::before { content:""; flex:none; height:1.05em; width:1px; background:currentColor; }
 .w10-pointer-label { writing-mode:horizontal-tb; white-space:normal; text-wrap:balance; line-height:1.5; }
 .w10-z-proof { width:min(100%,70cqw,780px); margin-inline:auto; display:grid; grid-template-columns:1.15fr 1fr; gap:2.2cqw; align-items:center; font-size:clamp(.72rem,1.48cqw,1.08rem); line-height:1.45; }
@@ -91,12 +91,19 @@ body.slide-thumbnail-document #stage{width:100vw;height:100vh;max-width:none;min
 #stage .w10-z-lookup :is(th,td) { padding:.08em .35em; border:0; }
 #stage .w10-z-lookup th { background:#e7eee9; }
 .w10-z-cell { background:#f7dec7; font-weight:750; }
+.w10-chi-curve { width:min(100%,72cqw,58rem); margin:0 auto; }
+.w10-chi-curve svg { width:100%; display:block; }
+#stage.w10-chi-tail-story .slide-body { gap:.8cqw; padding:3cqw 5cqw; }
+#stage.w10-chi-tail-story h2 { font-size:clamp(1.35rem,4.2cqw,3.3rem); line-height:1.15; }
+#stage .w10-chi-tail-caption { font-size:clamp(.83rem,1.72cqw,1.23rem); color:#53676b; }
+#stage .w10-chi-tail-caption b { color:#224249; }
 @media(max-width:620px) {
   .w10-equation-line { font-size:4.75cqw; }
   .w10-equation-part { grid-template-rows:minmax(2.55em, auto) 3.65rem; }
   .w10-pointer { max-width:35cqw; }
   .w10-z-proof { width:min(100%,25rem); grid-template-columns:minmax(0,1fr); gap:.4rem; }
   .w10-z-proof svg { width:min(98%,20rem); margin-inline:auto; }
+  .w10-chi-curve { width:100%; }
 }
 .lesson-math { font-size:4.4cqw; max-width:100%; line-height:1.15 }
 .w10-interval-equations { max-width:100%; }

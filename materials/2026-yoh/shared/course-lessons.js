@@ -33,15 +33,49 @@
     '標本':'ひょう ほん', '平均':'へい きん', '分散':'ぶん さん', '区間':'く かん',
     '推定':'すい てい', '下限':'か げん', '上限':'じょう げん', '二乗和':'に じょう わ'
   };
+  const week10Readings = {
+    '割る':'わ _', '割り':'わ _', '割っ':'わ _',
+    '偏差二乗和':'へん さ に じょう わ',
+    '左右対称':'さ ゆう たい しょう', '上側確率':'うわ がわ かく りつ',
+    '信頼係数':'しん らい けい すう', '母集団':'ぼ しゅう だん',
+    '境界':'きょう かい', '仮定':'か てい', '応答':'おう とう',
+    '分子':'ぶん し', '分母':'ぶん ぼ'
+  };
   const rubyPattern = new RegExp(Object.keys(rubyTerms).sort((a,b)=>b.length-a.length).join('|'),'g');
+  const week10ReadingPattern = new RegExp(Object.keys(week10Readings).sort((a,b)=>b.length-a.length).join('|'),'g');
   // This helper takes plain text. Already annotated slide HTML is kept intact.
-  function ruby(text) {
-    return text.replace(rubyPattern,term => [...term].map((character,i) => {
-      const reading = rubyTerms[term].split(' ')[i];
+  function ruby(text, pattern = rubyPattern, terms = rubyTerms) {
+    return text.replace(pattern,term => [...term].map((character,i) => {
+      const reading = terms[term].split(' ')[i];
       return reading && reading !== '_' ? `<ruby>${character}<rt>${reading}</rt></ruby>` : character;
     }).join(''));
   }
   window.CourseRuby = ruby;
+  window.addWeek10Readings = root => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.parentElement?.closest('ruby, pre, code, samp, script, style, svg, math, mjx-container, .source-equation, .source-inline-math, .lesson-math')) {
+        nodes.push(node);
+      }
+    }
+    for (const node of nodes) {
+      const matches = [...node.data.matchAll(week10ReadingPattern)];
+      if (!matches.length) continue;
+      const fragment = document.createDocumentFragment();
+      const template = document.createElement('template');
+      let end = 0;
+      for (const { 0: term, index } of matches) {
+        fragment.append(node.data.slice(end,index));
+        template.innerHTML = ruby(term,week10ReadingPattern,week10Readings);
+        fragment.append(template.content);
+        end = index + term.length;
+      }
+      fragment.append(node.data.slice(end));
+      node.replaceWith(fragment);
+    }
+  };
   const art = {
     fish: choice => [
       choice===1?'':'A       ><> ><> ><> ><> ><>',

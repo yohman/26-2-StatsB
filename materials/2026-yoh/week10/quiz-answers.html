@@ -6,6 +6,39 @@
   <meta name="robots" content="noindex">
   <title>Week 10 · クイズの解説</title>
   <link rel="stylesheet" href="../week08/quiz.css">
+  <style>
+    #answers-main{--warm:#a34a22;--cool:#20645d;--muted:#51686d;max-width:1120px}
+    .answer-index{display:flex;flex-wrap:wrap;gap:.35em 1.25em;font-size:.77em;margin:0 0 1.5em}
+    .worked .answer-context{color:var(--muted);font-size:.8em;margin:-.8em 0 1.3em}
+    .answer-hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:1em 2.5em}
+    .answer-hero figure{margin:0;min-width:0}
+    .answer-hero svg{background:transparent}
+    .answer-scores{margin:0;display:grid;gap:.58em}
+    .answer-scores dt{color:var(--muted);font-size:.78em}
+    .answer-scores dd{margin:0;font-size:clamp(2.1rem,5.5vw,4.3rem);font-weight:750;line-height:1.03;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+    .answer-scores dd small{font-size:.42em;font-weight:650;margin-left:.16em;letter-spacing:0}
+    .answer-scores .interval-number{font-size:clamp(1.9rem,4.2vw,3.45rem);white-space:nowrap}
+    .answer-scores .interval-number small{display:block;margin:.3em 0 0}
+    .warm{color:var(--warm)}.cool{color:var(--cool)}
+    .answer-calc{margin:1.5em 0 0}
+    .answer-calc h3{font-size:.84em;margin:0 0 .35em;color:var(--muted)}
+    .answer-calc .formula{margin:.45em 0;padding:.45em .85em;border-radius:0}
+    .answer-calc .math{font-size:clamp(.84rem,1.94vw,1.3rem);padding:.2em 0}
+    .answer-calc mjx-container[display]{margin:.45em 0!important}
+    .answer-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em 2em;margin-top:.85em}
+    .answer-case{min-width:0;border-top:2px solid currentColor;padding-top:.6em}
+    .answer-case h4{font-size:.83em;color:inherit;margin:0}
+    .answer-case .math{color:#203b43}
+    .answer-case p{font-size:.73em;color:var(--muted);margin:.25em 0 0}
+    .answer-case b{color:#203b43}
+    .answer-table-link{font-size:.73em;margin:.7em 0 0}
+    @media(max-width:650px){
+      .answer-hero{grid-template-columns:1fr;gap:.6em}
+      .answer-scores{grid-template-columns:repeat(2,minmax(0,1fr));grid-row:1}
+      .answer-scores .full-score{grid-column:1/-1}
+      .answer-cases{grid-template-columns:1fr;gap:.65em}
+    }
+  </style>
   <script src="../../../assets/preview-access.js"></script>
   <script>window.MathJax = {tex: {displayMath: [['\\[', '\\]']]}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
@@ -26,13 +59,11 @@
   <template id="answer-content">
     <main id="answers-main" tabindex="-1">
       <h1>クイズの解説</h1>
+      <nav class="answer-index" aria-label="解説の目次"><a href="#a1">問1　シュート</a><a href="#a2">問2　充電時間</a><a href="#a3">問3　応答時間</a></nav>
       <section class="worked" id="a1">
         <h2><span>問1</span>バスケのシュート</h2>
-        <p>独立に5本。1本の成功確率は20%。</p>
-        <div class="math">\[\Pr(X=x)={}_n C_x\,\pi^x(1-\pi)^{n-x},\qquad \Pr(X\ge 1)=1-\Pr(X=0)\]</div>
-        <div class="math">\[\Pr(X=2)={}_5C_2(0.2)^2(0.8)^3=0.2048\]</div>
-        <div class="math">\[\Pr(X\ge1)=1-{}_5C_0(0.2)^0(0.8)^5=1-0.32768=0.67232\]</div>
-        <p class="result">ちょうど2本：20.48% ／ 1本以上：67.23%</p>
+        <p class="answer-context">独立に5本。1本の成功確率は20%。</p>
+        <div class="answer-hero">
         <figure>
           <svg viewBox="0 0 540 190" role="img" aria-label="成功本数の二項分布。0本は灰色、2本はオレンジ、その他は青緑。">
             <path d="M41 148H502" stroke="#567078"/>
@@ -51,15 +82,27 @@
           </svg>
           <figcaption>オレンジの棒が「ちょうど2本」。灰色の「0本」だけを除いた棒の合計が「1本以上」。</figcaption>
         </figure>
+          <dl class="answer-scores">
+            <div><dt>ちょうど2本</dt><dd class="warm">20.48<small>%</small></dd></div>
+            <div><dt>1本以上</dt><dd class="cool">67.23<small>%</small></dd></div>
+          </dl>
+        </div>
+        <div class="answer-calc">
+          <details class="formula"><summary>二項分布の公式</summary><div class="math">\[\Pr(X=x)={}_n C_x\,\pi^x(1-\pi)^{n-x}\]</div></details>
+          <div class="answer-cases">
+            <div class="answer-case warm"><h4>2本の棒だけを見る</h4>
+              <div class="math">\[\Pr(X=2)={}_5C_2(0.2)^2(0.8)^3=0.2048\]</div>
+            </div>
+            <div class="answer-case cool"><h4>全体から0本の棒を引く</h4>
+              <div class="math">\[\begin{aligned}\Pr(X\ge1)&=1-\Pr(X=0)\\&=1-{}_5C_0(0.2)^0(0.8)^5\\&=1-0.32768=0.67232\end{aligned}\]</div>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="worked" id="a2">
         <h2><span>問2</span>ロボットの充電時間</h2>
-        <p>母平均72分、母標準偏差8分。比較するのは76分。</p>
-        <div class="math">\[Z=\frac{X-\mu_x}{\sigma_x},\qquad Z=\frac{\bar X-\mu_x}{\sqrt{\sigma_x^2/n}}\]</div>
-        <div class="math">\[\text{1台：}\quad Z=\frac{76-72}{8}=0.50\]</div>
-        <div class="math">\[\text{16台の平均：}\quad \sqrt{\frac{8^2}{16}}=2\ \text{分},\qquad Z=\frac{76-72}{2}=2.00\]</div>
-        <p>標準正規分布表で右側確率を読む。0.50の行は0.3085、2.00の行は0.0228。</p>
-        <p class="result">1台で76分以上：30.85% ／ 16台の平均で76分以上：2.28%</p>
+        <p class="answer-context">母平均72分、母標準偏差8分。比べるのは、どちらも平均より4分長い76分。</p>
+        <div class="answer-hero">
         <figure>
           <svg viewBox="0 0 600 190" role="img" aria-label="標準正規分布で0.50より右は青緑とオレンジ、2.00より右はオレンジのみ。">
             <path d="M338 146V42C386 62 416 104 450 131V146Z" fill="#b7d9d9"/>
@@ -70,26 +113,63 @@
           </svg>
           <figcaption>どちらも平均より4分長い。16台の平均はばらつきが小さいので、同じ4分でもZ値が大きくなり、右側の面積は小さくなる。</figcaption>
         </figure>
+          <dl class="answer-scores">
+            <div><dt>1台で76分以上（青緑＋オレンジ）</dt><dd class="cool">30.85<small>%</small></dd></div>
+            <div><dt>16台の平均で76分以上（オレンジ）</dt><dd class="warm">2.28<small>%</small></dd></div>
+          </dl>
+        </div>
+        <div class="answer-calc">
+          <div class="answer-cases">
+            <div class="answer-case cool"><h4>1台の充電時間 X</h4>
+              <div class="math">\[Z=\frac{X-\mu_x}{\sigma_x}=\frac{76-72}{8}=0.50\]</div>
+              <p>Z = 0.50 の右側は <b>0.3085</b>。</p>
+            </div>
+            <div class="answer-case warm"><h4>16台の平均 <span aria-label="エックスバー">X̄</span></h4>
+              <div class="math">\[\begin{aligned}\sqrt{\sigma_x^2/n}&=\sqrt{8^2/16}=2\text{ 分}\\ Z&=\frac{\bar X-\mu_x}{\sqrt{\sigma_x^2/n}}=\frac{76-72}{2}=2.00\end{aligned}\]</div>
+              <p>Z = 2.00 の右側は <b>0.0228</b>。</p>
+            </div>
+          </div>
+          <p class="answer-table-link"><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表 ↗</a></p>
+        </div>
       </section>
       <section class="worked" id="a3">
         <h2><span>問3</span>センサーの応答時間</h2>
-        <p>9回、偏差二乗和24 ms²。自由度は9 − 1 = 8。95%区間の両端に2.5%ずつ残す。</p>
-        <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)},\ \frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}\right]\]</div>
-        <div class="lookup"><span>上側 0.025<b>17.5345</b></span><span>上側 0.975<b>2.1797</b></span></div>
-        <div class="math">\[\left[\frac{24}{17.5345},\ \frac{24}{2.1797}\right]\simeq [1.37,\ 11.01]\]</div>
-        <p class="result">母分散の95%信頼区間：1.37〜11.01 ms²</p>
+        <p class="answer-context">9回の応答時間。偏差二乗和は24 ms²、自由度は9 − 1 = 8。</p>
+        <div class="answer-hero">
         <figure>
           <svg viewBox="0 0 600 150" role="img" aria-label="母分散の区間。下限1.37、標本不偏分散3.00、上限11.01、単位ミリ秒の二乗。">
             <path d="M49 110H551" stroke="#90a3a8"/>
-            <path d="M106 63H508M106 51V75M508 51V75" stroke="#bc622b" stroke-width="4"/>
-            <circle cx="175" cy="63" r="6" fill="#bc622b"/>
+            <path d="M106 63H508" stroke="#aac0b9" stroke-width="5"/>
+            <path d="M106 51V75" stroke="#a34a22" stroke-width="4"/>
+            <path d="M508 51V75" stroke="#20645d" stroke-width="4"/>
+            <circle cx="175" cy="63" r="6" fill="#203b43"/>
             <g text-anchor="middle" fill="#203b43" font-size="15">
-              <text x="106" y="96">下限 1.37</text><text x="175" y="40">不偏分散 3.00</text>
-              <text x="508" y="96">上限 11.01</text><text x="545" y="132">ms²</text>
+              <text x="106" y="96" fill="#a34a22" font-weight="700">下限 1.37</text><text x="175" y="40">不偏分散 3.00</text>
+              <text x="508" y="96" fill="#20645d" font-weight="700">上限 11.01</text><text x="545" y="132">ms²</text>
             </g>
           </svg>
-          <figcaption>分子が同じなので、大きいχ²値で割ると下限になる。区間の幅は不偏分散を中心に左右同じではない。</figcaption>
+          <figcaption>点は標本不偏分散（24 ÷ 8 = 3.00）。区間はこの点を中心に左右対称にはならない。</figcaption>
         </figure>
+          <dl class="answer-scores">
+            <div class="full-score"><dt>母分散の95%信頼区間</dt><dd class="interval-number"><span class="warm">1.37</span>–<span class="cool">11.01</span><small>ms²</small></dd></div>
+          </dl>
+        </div>
+        <div class="answer-calc">
+          <details class="formula"><summary>母分散の信頼区間の公式</summary>
+            <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
+          </details>
+          <div class="answer-cases">
+            <div class="answer-case warm"><h4>下限：大きい値で割る</h4>
+              <p>自由度8、右側面積0.025の交点は <b>17.5345</b>。</p>
+              <div class="math">\[\frac{24}{\color{#a34a22}{17.5345}}\approx 1.37\ \mathrm{ms}^2\]</div>
+            </div>
+            <div class="answer-case cool"><h4>上限：小さい値で割る</h4>
+              <p>自由度8、右側面積0.975の交点は <b>2.1797</b>。</p>
+              <div class="math">\[\frac{24}{\color{#20645d}{2.1797}}\approx 11.01\ \mathrm{ms}^2\]</div>
+            </div>
+          </div>
+          <p class="answer-table-link"><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表 ↗</a></p>
+        </div>
       </section>
     </main>
   </template>

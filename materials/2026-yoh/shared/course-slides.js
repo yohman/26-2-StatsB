@@ -82,8 +82,25 @@
       if (Array.isArray(saved?.order) && Array.isArray(saved?.known)) {
         const byKey = new Map(baseline.map(slide=>[IDs.get(slide).key,slide]));
         const known = new Set(saved.known);
-        const next = [...new Set(saved.order)].map(key=>byKey.get(key)).filter(Boolean);
-        next.push(...baseline.filter(slide=>!known.has(IDs.get(slide).key)&&!next.includes(slide)));
+        const order = new Set(saved.order);
+        const retained = saved.known.filter(key=>order.has(key));
+        const defaultOrder = retained.length===order.size && retained.every((key,i)=>key===saved.order[i]);
+        const next = defaultOrder
+          ? baseline.filter(slide=>{const {key}=IDs.get(slide); return order.has(key)||!known.has(key);})
+          : [...order].map(key=>byKey.get(key)).filter(Boolean);
+        if (!defaultOrder) {
+          // Insert new lecture content beside its baseline neighbor without reordering saved slides.
+          let previous = null;
+          for (let i = 0; i < baseline.length; i++) {
+            const slide = baseline[i];
+            if (next.includes(slide)) { previous = slide; continue; }
+            if (known.has(IDs.get(slide).key)) continue;
+            const following = previous ? null : baseline.slice(i+1).find(entry=>next.includes(entry));
+            const position = previous ? next.indexOf(previous)+1 : following ? next.indexOf(following) : next.length;
+            next.splice(position,0,slide);
+            previous = slide;
+          }
+        }
         if (next.length) slides.splice(0,slides.length,...next);
       }
     } catch {}
@@ -311,6 +328,7 @@
       window.MathJax?.typesetClear?.([scene]);
       scene.className = 'source-scene ' + source.classes;
       scene.innerHTML = source.html;
+      if (week === 10) window.addWeek10Readings?.(scene);
       scene.dataset.page = page;
       bindScene(scene);
       if (slide.pages.length === 1 || scene.matches('.vstep')) prepareSteps(scene,slide.worked && !(week === 8 && page === 24));
@@ -422,6 +440,7 @@
       exerciseBody.setAttribute('aria-label','探索：'+exercise.title);
       exerciseBody.classList.toggle('lab-body',Boolean(exercise.lab));
       exerciseBody.innerHTML = exercise.html;
+      if (week === 10) window.addWeek10Readings?.(exerciseBody);
       disposeExercise = exercise.mount?.(exerciseBody) || (()=>{});
       exerciseBody.scrollTop = 0;
       $('#notes').textContent = exercise.notes || '';
@@ -472,6 +491,7 @@
       const body = document.createElement('div');
       body.className = 'slide-body' + (slide.lab ? ' lab-body' : '');
       body.innerHTML = slide.html;
+      if (week === 10) window.addWeek10Readings?.(body);
       body.tabIndex = 0;
       body.setAttribute('aria-label','スライド内容');
       stage.append(body);
