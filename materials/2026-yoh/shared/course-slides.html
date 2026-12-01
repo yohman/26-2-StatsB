@@ -7,7 +7,7 @@
 <title>統計学B · 講義</title>
 <link rel="icon" href="../../../favicon.svg">
 <link rel="stylesheet" href="../week09/lecture.css?v=scroll-lecture-1">
-<link rel="stylesheet" href="course-slides.css?v=20261202-ascii">
+<link rel="stylesheet" href="course-slides.css?v=20261202-organize">
 <script src="../../../assets/preview-access.js"></script>
 <script defer src="../../../assets/future-stats-math.js"></script>
 <script>window.MathJax={startup:{typeset:false},tex:{inlineMath:[['\\(','\\)']]}};</script>
@@ -15,14 +15,14 @@
 <script defer src="foundations.js?v=foundations-3"></script>
 <script defer src="advanced.js?v=4"></script>
 <script defer src="course-lessons.js?v=native-2"></script>
-<script defer src="full-course.js?v=20261202-ascii"></script>
+<script defer src="full-course.js?v=20261202-organize"></script>
 <script defer src="../../../assets/slide-browsing.js?v=20261201-flick"></script>
-<script defer src="course-slides.js?v=20261202-ascii"></script>
+<script defer src="course-slides.js?v=20261202-organize"></script>
 </head>
 <body>
 <header class="topbar">
 <a id="agenda" aria-label="授業予定へ">↖</a><span id="week-label"></span>
-<div><button id="contents" title="目次 · C" aria-label="目次">☰</button><button id="notes-toggle" title="講義ノート · N" aria-label="講義ノート" aria-expanded="false">≡</button><button id="fullscreen" title="全画面 · F" aria-label="全画面">⛶</button></div>
+<div><button id="organizer-open" title="スライドを編集 / Organize slides" aria-label="Organize slides / スライドを編集" hidden>▦ <span>編集</span></button><button id="contents" title="目次 · C" aria-label="目次">☰</button><button id="notes-toggle" title="講義ノート · N" aria-label="講義ノート" aria-expanded="false">≡</button><button id="fullscreen" title="全画面 · F" aria-label="全画面">⛶</button></div>
 </header>
 <main id="stage-wrap"><article id="stage" aria-label="講義スライド"></article></main>
 <aside id="notes" hidden></aside>
@@ -35,5 +35,10 @@
 <dialog id="toc"><header><h2>目次</h2><button id="close-toc" aria-label="目次を閉じる">×</button></header><div id="toc-links"></div></dialog>
 <dialog id="answer-check"><h2>答えを表示しますか？</h2><form method="dialog"><button value="stay" autofocus>問題に戻る</button><button value="show">答えを見る</button></form></dialog>
 <dialog id="figure-dialog"><header><button id="close-figure" aria-label="閉じる">×</button></header><img id="figure-image" alt=""></dialog>
+<dialog id="slide-organizer" aria-labelledby="organizer-title">
+  <header><div><h2 id="organizer-title">スライドを編集 <small>Organize slides</small></h2><p>長押しして並べ替え。変更はこのブラウザの講義プレビューだけに保存されます。</p></div><button id="organizer-close" type="button" aria-label="Close slide organizer / 閉じる">×</button></header>
+  <div id="organizer-tools"><button id="organizer-undo" type="button" disabled>元に戻す / Undo</button><button id="organizer-reset" type="button">初期状態に戻す / Reset</button><span id="organizer-status" role="status"></span></div>
+  <div id="organizer-grid"></div>
+</dialog>
 <div id="status" class="sr-only" aria-live="polite"></div>
 </body></html>

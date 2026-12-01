@@ -7,6 +7,9 @@
   const review = window.CourseLessons[week];
   const plan = window.fullLecturePlans[week];
   const reviewMode = params.get('view') === 'review';
+  const thumbnail = params.get('thumb') === '1';
+  const canOrganize = !!plan && !reviewMode && !thumbnail && params.has('p');
+  if (thumbnail) document.body.classList.add('slide-thumbnail-document');
   const lesson = review && !reviewMode ? window.completeLecture(week,review) : review;
   const stage = $('#stage');
   if (!lesson) {
@@ -28,7 +31,7 @@
   let scenes = [];
   if (plan && !reviewMode) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-ascii':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-organize':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -59,6 +62,33 @@
         challenge:lesson.challenges?.includes(original)});
     }
   }
+  const baseline = [...slides];
+  const IDs = new Map();
+  const counts = new Map();
+  baseline.forEach((slide,i) => {
+    const key = slide.original || slide.sourcePage ? 'page:'+ (slide.original || slide.sourcePage) :
+      slide.anchor ? 'anchor:'+slide.anchor : 'slide:'+slide.section+':'+(slide.title || 'untitled');
+    const count = (counts.get(key) || 0) + 1;
+    counts.set(key,count); IDs.set(slide,{key:key+':'+count,page:i+1});
+  });
+  const layoutKey = 'statsb:slide-organizer:v1:'+week;
+  function reindex() {
+    originalPages.clear();
+    slides.forEach((slide,i) => (slide.pages || (slide.sourcePage ? [slide.sourcePage] : [])).forEach(page=>originalPages.set(page,i)));
+  }
+  if (canOrganize) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(layoutKey) || 'null');
+      if (Array.isArray(saved?.order) && Array.isArray(saved?.known)) {
+        const byKey = new Map(baseline.map(slide=>[IDs.get(slide).key,slide]));
+        const known = new Set(saved.known);
+        const next = [...new Set(saved.order)].map(key=>byKey.get(key)).filter(Boolean);
+        next.push(...baseline.filter(slide=>!known.has(IDs.get(slide).key)&&!next.includes(slide)));
+        if (next.length) slides.splice(0,slides.length,...next);
+      }
+    } catch {}
+    reindex();
+  }
 
   let index = 0;
   let step = 0;
@@ -69,6 +99,7 @@
   let activeScene;
   let disposeExercise = () => {};
   const figureDialog = $('#figure-dialog');
+  const organizer = $('#slide-organizer');
   const toc = $('#toc');
   const guard = $('#answer-check');
   const footer = $('#reveal');
@@ -420,7 +451,7 @@
     const url = new URL(location.href);
     url.searchParams.set('page',index + 1);
     url.searchParams.delete('source');
-    history.replaceState(null,'',url);
+    if (!thumbnail) history.replaceState(null,'',url);
   }
 
   function go(to) {
@@ -465,6 +496,14 @@
     else if (index > 0) go(index - 1);
   }
 
+  if (thumbnail) {
+    index = Math.min(slides.length - 1, Math.max(0, Number(params.get('page')) - 1 || 0));
+    render();
+    return;
+  }
+
+  function rebuildContents() {
+  $('#toc-links').replaceChildren();
   if (plan) {
     const switchView = document.createElement('a');
     const destination = new URL(location.href);
@@ -495,6 +534,132 @@
     button.onclick = () => { toc.close(); go(i); };
     $('#toc-links').append(button);
   });
+  }
+  rebuildContents();
+
+  if (canOrganize) {
+    const grid = $('#organizer-grid');
+    const status = $('#organizer-status');
+    const undo = $('#organizer-undo');
+    const revisions = [];
+    let loadThumbs, fitThumbs, gesture;
+    const thumbURL = slide => {
+      const url = new URL(location.pathname, location.origin);
+      url.searchParams.set('week',week);
+      url.searchParams.set('p','');
+      url.searchParams.set('thumb','1');
+      url.searchParams.set('page',IDs.get(slide).page);
+      return url.href;
+    };
+    const button = (label,description,fn) => {
+      const node = document.createElement('button');
+      node.type='button'; node.textContent=label; node.title=description;
+      node.setAttribute('aria-label',description); node.onclick=fn;
+      return node;
+    };
+    function clearThumbs() {
+      loadThumbs?.disconnect(); fitThumbs?.disconnect(); grid.replaceChildren();
+    }
+    function fill() {
+      const scroll=grid.scrollTop;
+      clearThumbs();
+      const fit = box => box.style.setProperty('--mini-scale',box.clientWidth/800);
+      const load = box => {
+        if (box.firstChild) return;
+        fit(box);
+        const frame = document.createElement('iframe');
+        frame.src=box.dataset.thumbnail; frame.title='Slide preview'; frame.tabIndex=-1; frame.setAttribute('aria-hidden','true');
+        box.append(frame);
+      };
+      loadThumbs = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+        for (const e of entries) if(e.isIntersecting){load(e.target);loadThumbs.unobserve(e.target);}
+      },{root:grid,rootMargin:'75px'}) : null;
+      fitThumbs = 'ResizeObserver' in window ? new ResizeObserver(entries=>entries.forEach(e=>fit(e.target))) : null;
+      slides.forEach((slide,i)=>{
+        const tile=document.createElement('article'); tile.className='organizer-tile'; tile.dataset.index=i;
+        if (i===index) tile.classList.add('is-current');
+        const box=document.createElement('div'); box.className='organizer-thumb'; box.dataset.thumbnail=thumbURL(slide);
+        box.dataset.grab=''; box.setAttribute('aria-hidden','true');
+        const title=slide.title||slide.section||'スライド';
+        const jump=button((i+1)+'　'+title,'Open slide '+(i+1)+': '+title,()=>{organizer.close();index=i;render();});
+        jump.className='organizer-title-link';
+        const tools=document.createElement('div'); tools.className='organizer-tile-tools';
+        const grip=button('⠿','Hold and drag slide '+(i+1),null); grip.dataset.grab='';
+        const earlier=button('←','Move slide '+(i+1)+' earlier',()=>move(i,i-1)); earlier.disabled=i===0;
+        const later=button('→','Move slide '+(i+1)+' later',()=>move(i,i+1)); later.disabled=i===slides.length-1;
+        const remove=button('×','Remove slide '+(i+1),()=>apply(slides.filter((_,p)=>p!==i),'スライドを非表示にしました。'));
+        remove.className='organizer-remove';remove.disabled=slides.length<=1;
+        tools.append(grip,earlier,later,remove);tile.append(box,jump,tools);grid.append(tile);
+        if(loadThumbs)loadThumbs.observe(box);else load(box);
+        fitThumbs?.observe(box);
+      });
+      grid.scrollTop=scroll;undo.disabled=!revisions.length;
+    }
+    function apply(order,message,remember=true) {
+      if (!order.length) return;
+      if (remember) {revisions.push([...slides]);if(revisions.length>30)revisions.shift();}
+      const current=slides[index];
+      slides.splice(0,slides.length,...order);
+      const nextIndex=slides.indexOf(current);
+      index=nextIndex>=0?nextIndex:Math.min(index,slides.length-1);
+      let saved=true;
+      try {localStorage.setItem(layoutKey,JSON.stringify({order:slides.map(s=>IDs.get(s).key),known:baseline.map(s=>IDs.get(s).key)}));}
+      catch {saved=false;}
+      reindex();$('#total').textContent=slides.length;$('#page').max=slides.length;
+      rebuildContents();render();fill();status.textContent=message+(saved?'':' この端末に保存できませんでした。');
+    }
+    function move(from,to) {
+      if (from===to||to<0||to>=slides.length) return;
+      const updated=[...slides];updated.splice(to,0,updated.splice(from,1)[0]);
+      apply(updated,'スライドを並べ替えました。');
+      grid.querySelector('.organizer-tile[data-index="'+to+'"] .organizer-title-link')?.focus({preventScroll:true});
+    }
+    $('#organizer-open').hidden=false;
+    $('#organizer-open').onclick=()=>{organizer.showModal();status.textContent='';fill();};
+    $('#organizer-close').onclick=()=>organizer.close();
+    organizer.addEventListener('close',()=>{stopGesture();clearThumbs();});
+    undo.onclick=()=>{if(revisions.length)apply(revisions.pop(),'元に戻しました。',false);};
+    $('#organizer-reset').onclick=()=>apply(baseline,'元の順番とスライドを復元しました。');
+    function stopGesture() {
+      if(!gesture)return;
+      clearTimeout(gesture.timer);
+      gesture.tile.classList.remove('is-dragging');
+      gesture.target?.classList.remove('drop-target');
+      gesture=null;
+    }
+    grid.addEventListener('contextmenu',e=>{if(e.target.closest('[data-grab]'))e.preventDefault();});
+    grid.addEventListener('pointerdown',e=>{
+      const handle=e.target.closest('[data-grab]'),tile=handle?.closest('.organizer-tile');
+      if(!handle||!tile||!e.isPrimary||e.button!==0)return;
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      gesture={tile,id:e.pointerId,active:false,x:e.clientX,y:e.clientY};
+      gesture.timer=setTimeout(()=>{
+        if(!gesture||gesture.tile!==tile)return;
+        gesture.active=true;tile.classList.add('is-dragging');
+      },190);
+    });
+    grid.addEventListener('pointermove',e=>{
+      if(!gesture||gesture.id!==e.pointerId)return;
+      if(!gesture.active&&e.pointerType==='mouse'&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>9){
+        clearTimeout(gesture.timer);gesture.active=true;gesture.tile.classList.add('is-dragging');
+      }
+      if(!gesture.active)return;
+      const bounds=grid.getBoundingClientRect();
+      if(e.clientY<bounds.top+26)grid.scrollTop-=18;
+      if(e.clientY>bounds.bottom-26)grid.scrollTop+=18;
+      const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.organizer-tile');
+      const target=hit&&grid.contains(hit)&&hit!==gesture.tile?hit:null;
+      if(target!==gesture.target){gesture.target?.classList.remove('drop-target');target?.classList.add('drop-target');gesture.target=target;}
+    });
+    grid.addEventListener('pointerup',e=>{
+      if(!gesture||gesture.id!==e.pointerId)return;
+      const from=Number(gesture.tile.dataset.index),to=gesture.active&&gesture.target?Number(gesture.target.dataset.index):from;
+      stopGesture();move(from,to);
+    });
+    grid.addEventListener('pointercancel',stopGesture);
+    grid.addEventListener('lostpointercapture',stopGesture);
+  }
 
   function toggleNotes() {
     const panel = $('#notes');
@@ -517,7 +682,7 @@
   window.bindSlideSwipe?.(stage, previous, next, {
     trackpad: true,
     canSwipe(target) {
-      if (toc.open || guard.open || figureDialog.open || stage.classList.contains('showing-exercise') ||
+      if (toc.open || guard.open || figureDialog.open || organizer.open || stage.classList.contains('showing-exercise') ||
           !(target instanceof Element) || !stage.contains(target) || window.getSelection()?.type === 'Range') return false;
       if (target.closest('a,button,input,select,textarea,label,summary,video,audio,iframe,[contenteditable],[role="slider"],[role="button"],[data-no-swipe]')) return false;
       for (let el = target; el && el !== stage; el = el.parentElement) {
@@ -544,7 +709,7 @@
   $('#fullscreen').onclick = fullscreen;
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') document.body.classList.remove('presenting');
-    if (toc.open || guard.open || figureDialog.open || event.target.closest('input,select,textarea') ||
+    if (toc.open || guard.open || figureDialog.open || organizer.open || event.target.closest('input,select,textarea') ||
        (event.key === ' ' && event.target.closest('button,a,summary'))) return;
     const slideBody = event.target.closest('.slide-body');
     if (slideBody && ['PageUp','PageDown','Home','End'].includes(event.key) &&

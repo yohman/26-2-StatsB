@@ -93,15 +93,20 @@ window.completeLecture = (week, review) => {
   });
   if (week === 10) {
     const game = 'https://statsb-live-stopwatch.ykawano421126.chatgpt.site/runner';
+    const furigana = s => s.replace(/既知|未知|無作為/g,w=>({
+      既知:'<ruby>既<rt>き</rt></ruby><ruby>知<rt>ち</rt></ruby>',
+      未知:'<ruby>未<rt>み</rt></ruby><ruby>知<rt>ち</rt></ruby>',
+      無作為:'<ruby>無<rt>む</rt></ruby><ruby>作<rt>さく</rt></ruby><ruby>為<rt>い</rt></ruby>'
+    })[w]);
     const commuteArt = "          ________________________\n      ___/_______________________/|\n     |    MINAMI-KASHIWA STA.   | |\n ____|==========================|_|\n |JR | []  []  []  []  []  []   | |\n |___|====+==========+===========|/\n     |    | EAST EXIT|    _______|\n ____|____|__________|___/__/__/___\n\n  [ 1 ]\n    |      ________________________\n    |    _/ TOBU BUS  /  REITAKU  |\n    |   /_[][]_[][]__[][]___/_____|\n    |   |       ||        |   o  ||\n    |   |=======||========|======||\n    |   |____@__||________@______|/\n ___|________@____________@________";
     const mean = String.raw`\bar X`;
     const beats = ({source, title, context, pieces, book, follow}) => {
       const group = sections.find(section => section.items.some(item => item.pages?.[0] === source));
       const i = group.items.findIndex(item => item.pages?.[0] === source);
-      const render = focus => '<div class="w10-formula-beats"><p class="w10-formula-case">'+context+'</p><h2>'+title+'</h2>'+
+      const render = focus => '<div class="w10-formula-beats"><p class="w10-formula-case">'+furigana(context)+'</p><h2>'+furigana(title)+'</h2>'+
         '<div class="w10-equation-line '+(focus<0?'whole':'focused')+'" role="group" aria-label="公式">' +
         pieces.map(([tex, label],row) => '<div class="w10-equation-part'+(row===focus?' in-focus':'')+'">'+
-          '<div class="w10-math-term">\\('+tex+'\\)</div><div class="w10-pointer"'+(row!==focus?' hidden':'')+'>'+label+'</div></div>').join('') +
+          '<div class="w10-math-term">\\('+tex+'\\)</div><div class="w10-pointer"'+(row!==focus?' hidden':'')+'>'+furigana(label)+'</div></div>').join('') +
         '</div></div>';
       group.items.splice(i,1,...[-1,...follow].map(focus => ({
         ...(focus<0?{sourcePage:source}:{}), title:focus<0?title:title+'：'+pieces[focus][1], book,
