@@ -31,9 +31,8 @@
     .answer-case .math{color:#203b43}
     .answer-case p{font-size:.73em;color:var(--muted);margin:.25em 0 0}
     .answer-case b{color:#203b43}
-    .answer-table-link{font-size:.73em;margin:.7em 0 0}
-    .z-answer{--accent:var(--cool);--tint:#9ccfc5;margin:1.8em 0 0}
-    .z-answer.sample{--accent:var(--warm);--tint:#e8b089;border-top:1px solid #d3dfda;padding-top:1.2em}
+    .z-answer{--accent:var(--cool);--tint:#9ccfc5;--lookup-tint:#e2eee8;margin:1.8em 0 0}
+    .z-answer.sample{--accent:var(--warm);--tint:#e8b089;--lookup-tint:#f6e8db;border-top:1px solid #d3dfda;padding-top:1.2em}
     .z-answer h3{font-size:clamp(1.1rem,2.75vw,1.65rem);margin:0 0 .45em}
     .z-answer h3 span,.z-answer .answer-scores dd{color:var(--accent)}
     .z-answer .answer-scores dt{color:#203b43}
@@ -45,6 +44,14 @@
     .work-steps p,.answer-explain{font-size:.78em;line-height:1.6;color:var(--muted);margin:.38em 0 0}
     .work-steps .math{font-size:clamp(.92rem,1.9vw,1.25rem)}
     .work-steps mjx-container[display]{margin:.55em 0!important}
+    .z-excerpt{margin:.55em 0;max-width:22rem}
+    .z-excerpt table{table-layout:fixed;font-size:clamp(.7rem,1.65vw,1.02rem);text-align:center}
+    .z-excerpt caption{color:var(--muted);text-align:left;font-size:.86em;margin-bottom:.25em}
+    .z-excerpt :is(th,td){padding:.34em .12em;font-size:inherit;text-align:center}
+    .z-excerpt :is(.z-selected-row > *, .z-selected-col){background:var(--lookup-tint)}
+    .z-excerpt :is(.z-selected-row th, th.z-selected-col){color:var(--accent);font-weight:750}
+    .z-excerpt .z-hit{background:var(--accent);color:white;font-weight:750}
+    .z-excerpt figcaption{font-size:.66em;margin-top:.42em}
     .chi-work{margin:1.3em 0 0}
     .chi-work h3{font-size:clamp(1.02rem,2.3vw,1.4rem);margin:0}
     .chi-lookup-visual{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:.65em 1.15em;align-items:center;margin:.55em 0 0}
@@ -150,6 +157,18 @@
             </li>
             <li><h4>表から右側確率を読む</h4>
               <p>「以上」なので右側。表の <b>0.5行 × 0.00列</b> は <b>0.30854</b>。</p>
+              <figure class="z-excerpt">
+                <table aria-label="標準正規分布表の抜粋。0.5行と0.00列の交点は0.30854。">
+                  <caption>上側確率表（抜粋）</caption>
+                  <thead><tr><th scope="col">z</th><th scope="col" class="z-selected-col">0.00</th><th scope="col">0.01</th><th scope="col">0.02</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">0.4</th><td class="z-selected-col">0.34458</td><td>0.34090</td><td>0.33724</td></tr>
+                    <tr class="z-selected-row"><th scope="row">0.5</th><td class="z-selected-col z-hit">0.30854</td><td>0.30503</td><td>0.30153</td></tr>
+                    <tr><th scope="row">0.6</th><td class="z-selected-col">0.27425</td><td>0.27093</td><td>0.26763</td></tr>
+                  </tbody>
+                </table>
+                <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
+              </figure>
               <div class="math">\[\begin{aligned} \Pr(X\ge76)&=\Pr(Z\ge0.50)\\ &\approx0.30854\approx30.85\% \end{aligned}\]</div>
             </li>
           </ol>
@@ -176,10 +195,21 @@
             </li>
             <li><h4>表から右側確率を読む</h4>
               <p>表の <b>2.0行 × 0.00列</b> は <b>0.02275</b>。</p>
+              <figure class="z-excerpt">
+                <table aria-label="標準正規分布表の抜粋。2.0行と0.00列の交点は0.02275。">
+                  <caption>上側確率表（抜粋）</caption>
+                  <thead><tr><th scope="col">z</th><th scope="col" class="z-selected-col">0.00</th><th scope="col">0.01</th><th scope="col">0.02</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">1.9</th><td class="z-selected-col">0.02872</td><td>0.02807</td><td>0.02743</td></tr>
+                    <tr class="z-selected-row"><th scope="row">2.0</th><td class="z-selected-col z-hit">0.02275</td><td>0.02222</td><td>0.02169</td></tr>
+                    <tr><th scope="row">2.1</th><td class="z-selected-col">0.01786</td><td>0.01743</td><td>0.01700</td></tr>
+                  </tbody>
+                </table>
+                <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
+              </figure>
               <div class="math">\[\begin{aligned} \Pr(\bar X\ge76)&=\Pr(Z\ge2.00)\\ &\approx0.02275\approx2.28\% \end{aligned}\]</div>
             </li>
           </ol>
-          <p class="answer-table-link"><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表 ↗</a></p>
         </section>
       </section>
       <section class="worked" id="a3">
