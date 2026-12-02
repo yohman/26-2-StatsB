@@ -69,6 +69,7 @@
     .solution-stage .math { font-size:clamp(.98rem,2vw,1.32rem); padding:.12em .12em }
     .solution-stage mjx-container[display] { margin:.68em 0!important }
     .solution-formula .math { font-size:clamp(.9rem,1.65vw,1.22rem); padding:.08em 0 }
+    .solution-formula .variance-reference { font-size:clamp(.8rem,1.35vw,1.02rem) }
     .formula-summaries { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:.65rem }
     .formula-summaries mjx-container[display] { margin:.33em 0!important }
     .sample-formulas { margin-top:.5rem }
@@ -152,7 +153,7 @@
 </head>
 <body class="quiz-solution">
   <nav class="page-nav" aria-label="解説の移動">
-    <a href="quiz.html?p&amp;v=split-printer">← 問題に戻る</a>
+    <a href="quiz.html?p&amp;v=q2-notation">← 問題に戻る</a>
     <div id="answer-nav" hidden><a href="#a1">問1<span> 母平均</span></a><a href="#a2">問2<span> 母分散</span></a><a href="#a3">問3<span> 母平均</span></a><a href="#a4">問4<span> 母分散</span></a></div>
   </nav>
   <main class="gate" id="gate">
@@ -256,10 +257,9 @@
               <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
               <div class="formula-reference">
                 <p class="formula-note">正規母集団の分散には χ² を使う。</p>
-                <div class="math">\[\begin{aligned}
-                  \text{下限}&=\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#a34a22}\chi^2_{0.025}(n-1)}}\\[3pt]
-                  \text{上限}&=\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#20645d}\chi^2_{0.975}(n-1)}}
-                \end{aligned}\]</div>
+                <div class="math variance-reference">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
+                <p class="formula-note">標本不偏分散の公式</p>
+                <div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div>
               </div>
             </div>
           </aside>
@@ -268,6 +268,7 @@
               <h3 class="stage-label"><span class="stage-number">③</span>代入と計算</h3>
               <ol class="steps">
                 <li><h4>自由度と偏差二乗和を出す</h4>
+                  <p>偏差二乗和は直接与えられていない。標本不偏分散の式の両辺に \(n-1\) をかけて求める。</p>
                   <div class="math">\[\begin{aligned}
                     \nu&=n-1=13-1=12\\
                     \sum(X_i-\bar X)^2&=(n-1)\widehat{\sigma_x^2}\\
@@ -483,8 +484,8 @@
           : critical+paint(tex`\times`)+paint(values.se ?? root,lit('se','margin'));
         return center+paint(tex`\ \pm\ `)+halfWidth;
       };
-      const chi = (shape, values, focus) => {
-        const source = shape==='chi12' ? tex`(n-1)\widehat{\sigma_x^2}` : tex`\sum(X_i-\bar X)^2`;
+      const chi = (_shape, values, focus) => {
+        const source = tex`\sum(X_i-\bar X)^2`;
         const div = side => {
           const whole = focus.includes('bounds');
           const probs = {lower:'0.025', upper:'0.975'};
