@@ -7,18 +7,101 @@
   <title>Week 10 · 期末試験形式クイズ</title>
   <link rel="icon" href="../../../favicon.svg">
   <link rel="stylesheet" href="../week08/quiz.css">
+  <style>
+    /* Match the Week 10 worked answers: inputs / references / lookups / answer. */
+    .quiz-questions {
+      --paper:#fbfaf7; --ink:#233537; --muted:#526264;
+      --given-wash:#eaf0f8; --given-ink:#314c6a;
+      --formula-wash:#f0edf7; --formula-ink:#514273;
+      --lookup-wash:#f7efe2; --lookup-ink:#684b27;
+      --answer-wash:#e8f0e9; --work-wash:#f4f3ef;
+      background:var(--paper); color:var(--ink); font-size:clamp(1rem,1.45vw,1.125rem); line-height:1.72;
+    }
+    .quiz-questions .page-nav {
+      align-items:center; padding:.65rem max(1.25rem,calc((100% - 71rem)/2));
+      background:#f2f1ecf7; font-size:.88rem;
+    }
+    .quiz-questions .page-nav div { gap:clamp(.55rem,2vw,1.4rem) }
+    .quiz-questions .page-nav a { color:var(--muted); padding:.15rem 0; border-radius:0; background:none }
+    .quiz-questions .page-nav a:hover { color:var(--ink); text-decoration:underline }
+    .quiz-questions main { max-width:77rem; padding:clamp(2rem,4vw,3.2rem) clamp(1.25rem,4vw,3rem) 5rem }
+    .quiz-heading h1 { font-size:clamp(2rem,4vw,3.25rem); margin:.25rem 0 .62rem; line-height:1.22 }
+    .quiz-heading .eyebrow { margin:0; color:var(--muted); font-size:.82rem; letter-spacing:0 }
+    .quiz-heading .intro { max-width:59ch; color:var(--muted); font-size:.96rem; line-height:1.7; margin:.62rem 0 0 }
+    .quiz-questions .table-links { gap:.42rem; margin:1.05rem 0 0; align-items:center }
+    .quiz-questions .table-links a {
+      color:var(--lookup-ink); background:var(--lookup-wash); border-radius:999px; font-size:.81rem; padding:.3em .8em;
+    }
+    .quiz-questions .table-links a:hover { text-decoration:underline }
+    .quiz-questions .question {
+      border:0; margin:0; padding:clamp(1.7rem,4vw,3.05rem) 0 .45rem; scroll-margin-top:0;
+    }
+    .quiz-questions .question h2 { font-size:clamp(1.5rem,3vw,2.15rem); line-height:1.35; margin:0 0 1rem }
+    .quiz-questions .question h2 > span:first-child {
+      display:inline-block; padding:.2em .62em; border-radius:999px; background:var(--work-wash);
+      font-size:.85rem; margin-right:.85em; color:var(--muted); font-weight:650; vertical-align:.22em;
+    }
+    .quiz-questions .question .english { color:var(--muted); font-size:.82rem; line-height:1.55; margin-top:.45rem }
+    .question-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:.65rem }
+    .question-layout > * { min-width:0 }
+    .question-data,.question-work { border-radius:.75rem; padding:clamp(.7rem,1.5vw,1.05rem) }
+    .question-data { background:var(--given-wash); color:var(--given-ink) }
+    .question-work { background:var(--work-wash) }
+    .question-layout h3 { margin:0 0 .48em; font-size:clamp(1.02rem,1.65vw,1.2rem); line-height:1.4; font-weight:720 }
+    .question-context { color:var(--muted); font-size:.84rem; line-height:1.56; margin:.62rem 0 0 }
+    .given-values {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.64rem .7rem;
+      margin:.58rem 0; font-variant-numeric:tabular-nums;
+    }
+    .given-values dt,.sample-heading { margin:0; color:var(--muted); font-size:.78rem; line-height:1.45; font-weight:500 }
+    .given-values dd { margin:.16em 0 0; font-size:clamp(1.65rem,3.5vw,2.4rem); font-weight:740; line-height:1.1; letter-spacing:-.04em }
+    .given-values small { font-size:.52em; font-weight:560; letter-spacing:0; margin-left:.23em; color:var(--muted) }
+    .given-sample {
+      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); max-width:23rem; margin:.37rem 0 .72rem; padding:0;
+      list-style:none; font-variant-numeric:tabular-nums; font-size:clamp(1.25rem,2.5vw,1.65rem); line-height:1.2; font-weight:740;
+    }
+    .question-work .tasks { margin:.67rem 0 .15rem; gap:.78rem }
+    .question-work .tasks li { min-width:0; padding-left:2rem; line-height:1.58 }
+    .question-work .tasks li::before {
+      width:1.38rem; height:1.38rem; line-height:1.38rem; top:.12em; color:var(--ink); background:#e7e6df; font-size:.8rem;
+    }
+    .question-work .tasks strong { color:var(--ink) }
+    .quiz-questions .formula {
+      margin:0; padding:0; border-radius:.7rem; background:var(--formula-wash); color:var(--formula-ink);
+    }
+    .quiz-questions .formula summary { padding:.7rem .9rem; font-size:.88rem; font-weight:650; line-height:1.55 }
+    .quiz-questions .formula summary small { color:var(--muted); font-size:.7rem; font-weight:500; margin-left:.4em }
+    .quiz-questions .formula .math { font-size:clamp(.86rem,1.8vw,1.12rem); margin:0 .7rem; padding:0 .08rem }
+    .quiz-questions .formula[open] { padding-bottom:.26rem }
+    .quiz-questions .book { margin:0; color:var(--muted); font-size:.75rem }
+    .quiz-questions footer { margin:clamp(1.9rem,4.5vw,3.4rem) 0 0 }
+    .quiz-questions footer .button {
+      color:#235646; background:var(--answer-wash); border-radius:999px; font-size:.95rem; font-weight:650; padding:.52em 1em;
+    }
+    .quiz-questions footer .button:hover { background:#dbe9de; text-decoration:underline }
+    @media(min-width:900px) {
+      .question-layout {
+        grid-template-columns:minmax(16.5rem,29%) minmax(0,1fr); grid-template-areas:"data work" "data hint" "data book";
+        gap:.6rem clamp(1.4rem,3vw,2.5rem); grid-template-rows:auto auto 1fr; align-items:start;
+      }
+      .question-data { grid-area:data }
+      .question-work { grid-area:work }
+      .question-layout .formula { grid-area:hint }
+      .question-layout .book { grid-area:book }
+    }
+  </style>
   <script src="../../../assets/preview-access.js"></script>
   <script>window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
 </head>
-<body>
+<body class="quiz-questions">
   <nav class="page-nav" aria-label="クイズの移動">
     <a href="../../../agenda.html?p=&amp;activity=w10-quiz#week-10">Week 10</a>
     <div><a href="#q1">問1</a><a href="#q2">問2</a><a href="#q3">問3</a></div>
   </nav>
   <main>
-    <header>
-      <p class="eyebrow">WEEK 10 · 20分</p>
+    <header class="quiz-heading">
+      <p class="eyebrow">第10週 · 20分</p>
       <h1>期末試験形式クイズ</h1>
       <p class="intro">同じ手順を、あとでALではExcelで行う。ここでは途中の計算と表で読んだ値を示し、区間の両端は単位つきで小数第2位まで答えよ。</p>
       <div class="table-links" aria-label="分布表">
@@ -29,56 +112,87 @@
     </header>
     <section class="question" id="q1">
       <h2><span>問1</span>カフェの給水機<span class="english"><ruby>母<rt>ぼ</rt></ruby><ruby>平<rt>へい</rt></ruby><ruby>均<rt>きん</rt></ruby>の95%信頼区間 / Population mean</span></h2>
-      <p>カフェの給水機で1回に出る水の量を調べる。水の量は正規分布に従い、各回の測定は独立とする。母分散は、これまでの測定から分かっている。</p>
-      <div class="givens">
-        <p><ruby>標<rt>ひょう</rt></ruby><ruby>本<rt>ほん</rt></ruby>数<strong>16<small>回</small></strong></p>
-        <p>標本平均<strong>502<small>mL</small></strong></p>
-        <p>母分散（既知）<strong>36<small>mL²</small></strong></p>
+      <div class="question-layout">
+        <aside class="question-data" aria-labelledby="q1-givens">
+          <h3 id="q1-givens">与えられた条件</h3>
+          <dl class="given-values">
+            <div><dt><ruby>標<rt>ひょう</rt></ruby><ruby>本<rt>ほん</rt></ruby>数</dt><dd>16<small>回</small></dd></div>
+            <div><dt>標本平均</dt><dd>502<small>mL</small></dd></div>
+            <div><dt>母分散（既知）</dt><dd>36<small>mL²</small></dd></div>
+            <div><dt>信頼水準</dt><dd>95<small>%</small></dd></div>
+          </dl>
+          <p class="question-context">カフェの給水機で1回に出る水の量を調べる。水の量は正規分布に従い、各回の測定は独立とする。母分散は、これまでの測定から分かっている。</p>
+        </aside>
+        <section class="question-work" aria-labelledby="q1-tasks">
+          <h3 id="q1-tasks">求めること</h3>
+          <ol class="tasks">
+            <li>使う分布を理由とともに答え、標準誤差と表から読む値を求めよ。</li>
+            <li><strong>母平均の95%信頼区間</strong>の下限と上限を求めよ。</li>
+          </ol>
+        </section>
+        <details class="formula">
+          <summary>参考公式 <small>Formulas</small></summary>
+          <div class="math">\[\bar X\pm z_{0.025}\sqrt{\frac{\sigma_x^2}{n}}\]</div>
+        </details>
+        <p class="book">教科書 p.134 脚注1 ／ 標準正規分布表 p.202</p>
       </div>
-      <ol class="tasks">
-        <li>使う分布を理由とともに答え、標準誤差と表から読む値を求めよ。</li>
-        <li><strong>母平均の95%信頼区間</strong>の下限と上限を求めよ。</li>
-      </ol>
-      <details class="formula">
-        <summary>参考公式 / Formulas</summary>
-        <div class="math">\[\bar X\pm z_{0.025}\sqrt{\frac{\sigma_x^2}{n}}\]</div>
-      </details>
-      <p class="book">教科書 p.134 脚注1 ／ 標準正規分布表 p.202</p>
     </section>
     <section class="question" id="q2">
       <h2><span>問2</span>配送ロボットの受け渡し<span class="english"><ruby>母<rt>ぼ</rt></ruby><ruby>分<rt>ぶん</rt></ruby><ruby>散<rt>さん</rt></ruby>の95%信頼区間 / Population variance</span></h2>
-      <p>配送ロボットが到着してから荷物を渡し終えるまでの時間を調べる。時間は正規分布に従うと仮定し、独立な標本を取った。</p>
-      <div class="givens">
-        <p>標本数<strong>13<small>回</small></strong></p>
-        <p>標本不偏分散<strong>9<small>秒²</small></strong></p>
+      <div class="question-layout">
+        <aside class="question-data" aria-labelledby="q2-givens">
+          <h3 id="q2-givens">与えられた条件</h3>
+          <dl class="given-values">
+            <div><dt>標本数</dt><dd>13<small>回</small></dd></div>
+            <div><dt>標本不偏分散</dt><dd>9<small>秒²</small></dd></div>
+            <div><dt>信頼水準</dt><dd>95<small>%</small></dd></div>
+          </dl>
+          <p class="question-context">配送ロボットが到着してから荷物を渡し終えるまでの時間を調べる。時間は正規分布に従うと仮定し、独立な標本を取った。</p>
+        </aside>
+        <section class="question-work" aria-labelledby="q2-tasks">
+          <h3 id="q2-tasks">求めること</h3>
+          <ol class="tasks">
+            <li><strong>自由度と偏差二乗和</strong>を求めよ。</li>
+            <li>表で読む<strong>二つの上側確率とχ²値</strong>を書け。</li>
+            <li><strong>母分散の95%信頼区間</strong>を求めよ。下限の計算に使ったχ²値も示せ。</li>
+          </ol>
+        </section>
+        <details class="formula">
+          <summary>参考公式 <small>Formulas</small></summary>
+          <div class="math">\[\left[\frac{(n-1)\widehat{\sigma_x^2}}{\chi^2_{0.025}(n-1)},\ \frac{(n-1)\widehat{\sigma_x^2}}{\chi^2_{0.975}(n-1)}\right]\]</div>
+        </details>
+        <p class="book">教科書 p.135〜136 ／ χ²分布表</p>
       </div>
-      <ol class="tasks">
-        <li><strong>自由度と偏差二乗和</strong>を求めよ。</li>
-        <li>表で読む<strong>二つの上側確率とχ²値</strong>を書け。</li>
-        <li><strong>母分散の95%信頼区間</strong>を求めよ。下限の計算に使ったχ²値も示せ。</li>
-      </ol>
-      <details class="formula">
-        <summary>参考公式 / Formulas</summary>
-        <div class="math">\[\left[\frac{(n-1)\widehat{\sigma_x^2}}{\chi^2_{0.025}(n-1)},\ \frac{(n-1)\widehat{\sigma_x^2}}{\chi^2_{0.975}(n-1)}\right]\]</div>
-      </details>
-      <p class="book">教科書 p.135〜136 ／ χ²分布表</p>
     </section>
     <section class="question" id="q3">
       <h2><span>問3</span>3Dプリンターの造形時間<span class="english">母平均と母分散の信頼区間 / Both intervals from one sample</span></h2>
-      <p>同じ部品を1個ずつ作るのにかかった時間を、独立に6回測定した。造形時間は正規分布に従うと仮定し、母分散は未知とする。</p>
-      <p class="data-line">49、54、47、53、48、49<small>分</small></p>
-      <ol class="tasks">
-        <li>表に各回の測定値、<strong>偏差と偏差二乗</strong>を並べ、標本平均・偏差二乗和・自由度・標本不偏分散を求めよ。</li>
-        <li><strong>母平均の99%信頼区間</strong>を求めよ。標準誤差と使った表の値も示せ。</li>
-        <li><strong>母分散の95%信頼区間</strong>を求めよ。使った二つの表の値も示せ。</li>
-      </ol>
-      <details class="formula">
-        <summary>参考公式 / Formulas</summary>
-        <div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div>
-        <div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div>
-        <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)},\ \frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}\right]\]</div>
-      </details>
-      <p class="book">教科書 p.133〜136 ／ t分布表 p.203・χ²分布表</p>
+      <div class="question-layout">
+        <aside class="question-data" aria-labelledby="q3-givens">
+          <h3 id="q3-givens">与えられた条件</h3>
+          <div class="sample-heading" id="q3-sample-label">測定値（全6回・単位：分）</div>
+          <ol class="given-sample" aria-labelledby="q3-sample-label"><li>49</li><li>54</li><li>47</li><li>53</li><li>48</li><li>49</li></ol>
+          <dl class="given-values">
+            <div><dt>母平均の信頼水準</dt><dd>99<small>%</small></dd></div>
+            <div><dt>母分散の信頼水準</dt><dd>95<small>%</small></dd></div>
+          </dl>
+          <p class="question-context">同じ部品を1個ずつ作るのにかかった時間を、独立に6回測定した。造形時間は正規分布に従うと仮定し、母分散は未知とする。</p>
+        </aside>
+        <section class="question-work" aria-labelledby="q3-tasks">
+          <h3 id="q3-tasks">求めること</h3>
+          <ol class="tasks">
+            <li>表に各回の測定値、<strong>偏差と偏差二乗</strong>を並べ、標本平均・偏差二乗和・自由度・標本不偏分散を求めよ。</li>
+            <li><strong>母平均の99%信頼区間</strong>を求めよ。標準誤差と使った表の値も示せ。</li>
+            <li><strong>母分散の95%信頼区間</strong>を求めよ。使った二つの表の値も示せ。</li>
+          </ol>
+        </section>
+        <details class="formula">
+          <summary>参考公式 <small>Formulas</small></summary>
+          <div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div>
+          <div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div>
+          <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)},\ \frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}\right]\]</div>
+        </details>
+        <p class="book">教科書 p.133〜136 ／ t分布表 p.203・χ²分布表</p>
+      </div>
     </section>
     <footer><a class="button" href="quiz-answers.html?p&amp;v=study-colors">答え合わせ</a></footer>
   </main>
