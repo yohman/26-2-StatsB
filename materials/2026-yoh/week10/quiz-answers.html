@@ -69,7 +69,6 @@
     .solution-stage .math { font-size:clamp(.98rem,2vw,1.32rem); padding:.12em .12em }
     .solution-stage mjx-container[display] { margin:.68em 0!important }
     .solution-formula .math { font-size:clamp(.9rem,1.65vw,1.22rem); padding:.08em 0 }
-    .solution-formula .variance-reference { font-size:clamp(.8rem,1.35vw,1.02rem) }
     .formula-summaries { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:.65rem }
     .formula-summaries mjx-container[display] { margin:.33em 0!important }
     .sample-formulas { margin-top:.5rem }
@@ -153,8 +152,8 @@
 </head>
 <body class="quiz-solution">
   <nav class="page-nav" aria-label="解説の移動">
-    <a href="quiz.html?p&amp;v=q2-notation">← 問題に戻る</a>
-    <div id="answer-nav" hidden><a href="#a1">問1<span> 母平均</span></a><a href="#a2">問2<span> 母分散</span></a><a href="#a3">問3<span> 母平均</span></a><a href="#a4">問4<span> 母分散</span></a></div>
+    <a href="quiz.html?p&amp;v=three-questions">← 問題に戻る</a>
+    <div id="answer-nav" hidden><a href="#a1">問1<span> 母平均</span></a><a href="#a2">問2<span> 母平均</span></a><a href="#a3">問3<span> 母分散</span></a></div>
   </nav>
   <main class="gate" id="gate">
     <h1>クイズの解説</h1>
@@ -241,76 +240,13 @@
         </div>
       </section>
       <section class="worked" id="a2">
-        <h2><span>問2</span>配送ロボットの受け渡し</h2>
+        <h2><span>問2</span><ruby>母<rt>ぼ</rt></ruby><ruby>平<rt>へい</rt></ruby><ruby>均<rt>きん</rt></ruby>の99%信頼区間<span class="english">3Dプリンターの造形時間 / Population mean</span></h2>
         <div class="worked-layout">
           <aside class="problem-setup" aria-label="条件と公式">
             <div class="solution-stage" data-stage="given">
               <h3 class="stage-label"><span class="stage-number">①</span>与えられた条件</h3>
-              <dl class="given-values">
-                <div><dt>標本数</dt><dd>13<small>回</small></dd></div>
-                <div><dt>標本不偏分散</dt><dd>9<small>秒²</small></dd></div>
-                <div><dt>信頼水準</dt><dd>95<small>%</small></dd></div>
-              </dl>
-              <p class="given-note">正規分布を仮定。独立な測定から母分散の区間を求める。</p>
-            </div>
-            <div class="solution-stage solution-formula" data-stage="formula">
-              <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
-              <div class="formula-reference">
-                <p class="formula-note">正規母集団の分散には χ² を使う。</p>
-                <div class="math variance-reference">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
-                <p class="formula-note">標本不偏分散の公式</p>
-                <div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div>
-              </div>
-            </div>
-          </aside>
-          <div class="problem-work">
-            <div class="solution-stage" data-stage="calculation">
-              <h3 class="stage-label"><span class="stage-number">③</span>代入と計算</h3>
-              <ol class="steps">
-                <li><h4>自由度と偏差二乗和を出す</h4>
-                  <p>偏差二乗和は直接与えられていない。標本不偏分散の式の両辺に \(n-1\) をかけて求める。</p>
-                  <div class="math">\[\begin{aligned}
-                    \nu&=n-1=13-1=12\\
-                    \sum(X_i-\bar X)^2&=(n-1)\widehat{\sigma_x^2}\\
-                    &=12\times9=108\ \text{秒}^2
-                  \end{aligned}\]</div>
-                  <div class="formula-progress" data-beat="chi12-inputs"></div>
-                </li>
-                <li><h4>自由度12の行で二つのχ²値を読む</h4>
-                  <p>両端に2.5%ずつ残る。表は右側の面積なので、左の境界の列は <strong>0.975</strong>、右の境界の列は <strong>0.025</strong>。</p>
-                  <figure class="table-example chi-excerpt" data-chi-df="12">
-                    <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
-                  </figure>
-                  <div class="formula-progress" data-beat="chi12-cutoffs"></div>
-                </li>
-                <li><h4>偏差二乗和を、表から読んだ値で割る</h4>
-                  <div class="math">\[\begin{aligned}\text{下限}&=\frac{108}{{\color{#a34a22}23.3367}}\approx{\color{#a34a22}4.63}\\\text{上限}&=\frac{108}{{\color{#20645d}4.4038}}\approx{\color{#20645d}24.52}\end{aligned}\]</div>
-                  <p>分子はどちらも108。大きいχ²値23.3367で割る方が、小さい答え（下限）になる。</p>
-                  <div class="formula-progress" data-beat="chi12-bounds"></div>
-                </li>
-              </ol>
-            </div>
-            <div class="solution-stage answer-stage" data-stage="answer">
-              <h3 class="stage-label"><span class="stage-number">④</span>答え</h3>
-              <div class="answer-hero">
-                <figure>
-                  <svg data-interval="4.63 9 24.52" data-axis="0 28" data-point-label="標本不偏分散 9" viewBox="0 0 600 128" role="img" aria-label="区間の下限4.63、標本不偏分散9、上限24.52 秒の二乗。"></svg>
-                  <figcaption>点は標本不偏分散。母分散の区間の単位は秒²で、点の左右の幅は異なる。</figcaption>
-                </figure>
-                <dl class="answer-metric"><dt>母分散の95%信頼区間</dt><dd><span class="lower">4.63</span>–<span class="upper">24.52</span><small>秒²</small></dd></dl>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="worked" id="a3">
-        <h2><span>問3</span><ruby>母<rt>ぼ</rt></ruby><ruby>平<rt>へい</rt></ruby><ruby>均<rt>きん</rt></ruby>の99%信頼区間<span class="english">3Dプリンターの造形時間 / Population mean</span></h2>
-        <div class="worked-layout">
-          <aside class="problem-setup" aria-label="条件と公式">
-            <div class="solution-stage" data-stage="given">
-              <h3 class="stage-label"><span class="stage-number">①</span>与えられた条件</h3>
-              <h4 class="sample-heading" id="a3-sample-label">測定値 <small>（全6回・単位：分）</small></h4>
-              <ol class="given-sample" aria-labelledby="a3-sample-label"><li>49</li><li>54</li><li>47</li><li>53</li><li>48</li><li>49</li></ol>
+              <h4 class="sample-heading" id="a2-sample-label">測定値 <small>（全6回・単位：分）</small></h4>
+              <ol class="given-sample" aria-labelledby="a2-sample-label"><li>49</li><li>54</li><li>47</li><li>53</li><li>48</li><li>49</li></ol>
               <dl class="given-values">
                 <div><dt>信頼水準</dt><dd>99<small>%</small></dd></div>
               </dl>
@@ -318,7 +254,7 @@
             </div>
             <div class="solution-stage solution-formula" data-stage="formula">
               <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
-              <div class="formula-reference" tabindex="0" role="region" aria-label="問3の公式">
+              <div class="formula-reference" tabindex="0" role="region" aria-label="問2の公式">
                 <p class="formula-note">母分散が未知なので、\(t\)分布を使う。</p>
                 <div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div>
                 <details class="sample-formulas">
@@ -400,14 +336,14 @@
           </div>
         </div>
       </section>
-      <section class="worked" id="a4">
-        <h2><span>問4</span><ruby>母<rt>ぼ</rt></ruby><ruby>分<rt>ぶん</rt></ruby><ruby>散<rt>さん</rt></ruby>の95%信頼区間<span class="english">3Dプリンターの造形時間 / Population variance</span></h2>
+      <section class="worked" id="a3">
+        <h2><span>問3</span><ruby>母<rt>ぼ</rt></ruby><ruby>分<rt>ぶん</rt></ruby><ruby>散<rt>さん</rt></ruby>の95%信頼区間<span class="english">3Dプリンターの造形時間 / Population variance</span></h2>
         <div class="worked-layout">
           <aside class="problem-setup" aria-label="条件と公式">
             <div class="solution-stage" data-stage="given">
               <h3 class="stage-label"><span class="stage-number">①</span>与えられた条件</h3>
-              <h4 class="sample-heading" id="a4-sample-label">測定値 <small>（全6回・単位：分）</small></h4>
-              <ol class="given-sample" aria-labelledby="a4-sample-label"><li>49</li><li>54</li><li>47</li><li>53</li><li>48</li><li>49</li></ol>
+              <h4 class="sample-heading" id="a3-sample-label">測定値 <small>（全6回・単位：分）</small></h4>
+              <ol class="given-sample" aria-labelledby="a3-sample-label"><li>49</li><li>54</li><li>47</li><li>53</li><li>48</li><li>49</li></ol>
               <dl class="given-values">
                 <div><dt>信頼水準</dt><dd>95<small>%</small></dd></div>
               </dl>
@@ -415,7 +351,7 @@
             </div>
             <div class="solution-stage solution-formula" data-stage="formula">
               <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
-              <div class="formula-reference" tabindex="0" role="region" aria-label="問4の公式">
+              <div class="formula-reference" tabindex="0" role="region" aria-label="問3の公式">
                 <p class="formula-note">母分散の区間には χ² 分布を使う。</p>
                 <div class="math">\[\begin{aligned}
                   \text{下限}&=\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}}\\[3pt]
@@ -500,15 +436,11 @@
       };
       const z = {se:'1.50',critical:'1.96'};
       const t = {center:'50', variance:'8', n:'6', critical:'4.0321', se:'1.1547'};
-      const robot = {ss:'108',df:'12',lower:'23.3367',upper:'4.4038',lowerBound:'4.63',upperBound:'24.52'};
       const printer = {ss:'40',df:'5',lower:'12.8325',upper:'0.8312',lowerBound:'3.12',upperBound:'48.12'};
       const beats = {
         'z-se': ['母平均：根号の部分が 1.50', 'z', ['se'], {se:z.se}],
         'z-cutoff': ['母平均：Z表で読んだ 1.96 を入れる', 'z', ['critical'], z],
         'z-margin': ['母平均：標本平均 502 に、誤差の幅 2.94 を引く・足す', 'z', ['center','margin'], {center:'502',margin:'2.94'}],
-        'chi12-inputs': ['母分散：左右の分子に 108、自由度に 12 を入れる', 'chi12', ['inputs'], {ss:robot.ss,df:robot.df}],
-        'chi12-cutoffs': ['母分散：表の値を対応する分母に入れる', 'chi12', ['cutoffs'], {ss:robot.ss,lower:robot.lower,upper:robot.upper}],
-        'chi12-bounds': ['母分散：左の割り算は下限、右は上限', 'chi12', ['bounds'], robot],
         't-inputs': ['母平均：標本平均は 50、不偏分散は 8、標本数は 6', 't', ['center','data'], {center:t.center,variance:t.variance,n:t.n}],
         't-cutoff': ['母平均：t表で読んだ 4.0321 を入れる', 't', ['critical'], {center:t.center,variance:t.variance,n:t.n,critical:t.critical}],
         't-se': ['母平均：根号を計算すると約 1.1547', 't', ['se'], t],

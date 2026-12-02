@@ -607,9 +607,8 @@ function assignmentTabs(week) {
         13:['Binomial probability, normal probability, and regression.','二項分布・正規分布・回帰。']
       };
       const [en,ja] = descriptions[week.week];
-      const [countEn,countJa] = week.week === 10 ? ['Four questions','4問'] : ['Three questions','3問'];
-      const quizQuery = week.week === 10 ? '?p&amp;v=split-printer' : '?p';
-      return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><h4>${bilingual('Exam-style quiz','期末試験形式クイズ')}</h4><p class="activity-description">${bilingual(countEn+' · 20 minutes. '+en,countJa+'・20分。'+ja)}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}${quizQuery}" target="_blank" rel="noopener">${bilingual('Open quiz ↗','クイズを開く ↗')}</a></div></div>`;
+      const quizQuery = week.week === 10 ? '?p&amp;v=three-questions' : '?p';
+      return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><h4>${bilingual('Exam-style quiz','期末試験形式クイズ')}</h4><p class="activity-description">${bilingual('Three questions · 20 minutes. '+en,'3問・20分。'+ja)}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}${quizQuery}" target="_blank" rel="noopener">${bilingual('Open quiz ↗','クイズを開く ↗')}</a></div></div>`;
     }
     if (item.type === 'quiz') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><p class="activity-type">${bilingual('OPTIONAL PRACTICE', '時間があれば挑戦')}</p><h4>${bilingual('Three extra challenges', '追加チャレンジ3問')}</h4><p class="activity-description">${bilingual('Combinations, binomial and Poisson. Allow about five minutes per question. Each worked answer is protected by a confirmation before you advance.', '組合せ・二項分布・ポアソン分布。各問5分が目安です。答え合わせに進む前に、確認画面が表示されます。')}</p><div class="slide-grid">${slideCard({label:item.label,preview:item.href,type:item.type},week)}</div></div>`;
     const focus = weekFlow[week.week]?.steps[Math.min(index + 1, 2)];
