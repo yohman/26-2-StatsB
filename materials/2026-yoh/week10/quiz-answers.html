@@ -46,7 +46,18 @@
     .answer-metric dd { margin:0; font-size:clamp(1.45rem,4.3vw,3.08rem); line-height:1.1; letter-spacing:-.045em; font-weight:750; white-space:nowrap }
     .answer-metric small { font-size:.46em; letter-spacing:0; margin-left:.3em }
     .lower { color:var(--warm) } .upper { color:var(--cool) }
-    .excel-bridge { margin-top:1em; padding:.6em .85em; background:#edf1ed; font-size:.76em }
+    .excel-bridge { margin-top:1.45em; border-top:2px solid var(--cool); padding-top:.85em }
+    .excel-bridge h3 { margin:0; color:var(--cool); font-size:clamp(1.12rem,2.6vw,1.52rem) }
+    .excel-bridge h4 { color:#203b43; font-size:.87em; margin:1em 0 .28em }
+    .excel-bridge p { color:var(--muted); font-size:.77em; line-height:1.67; margin:.48em 0 }
+    .excel-bridge code { font-family:ui-monospace,"SF Mono",Consolas,monospace; color:#204e48 }
+    .excel-scroll { overflow-x:auto; max-width:43rem; margin:.7em 0 }
+    .excel-table { font-size:clamp(.71rem,1.65vw,1rem); min-width:18.4rem }
+    .excel-table caption { text-align:left; font-weight:650; color:var(--muted); margin-bottom:.35em }
+    .excel-table :is(th,td) { text-align:left; padding:.36em .46em; font-size:inherit }
+    .excel-table th:first-child,.excel-table td:nth-child(3) { white-space:nowrap }
+    .excel-table :is(th,td):last-child { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
+    .excel-table :is(.lower,.upper) { font-weight:750 }
     @media(max-width:650px) {
       .answer-hero { grid-template-columns:1fr }
       .answer-hero .answer-metric { grid-row:1 }
@@ -119,6 +130,30 @@
             <dl class="answer-metric"><dt>母平均の95%信頼区間</dt><dd><span class="lower">499.06</span>–<span class="upper">504.94</span><small>mL</small></dd></dl>
           </div>
         </div>
+        <section class="excel-bridge" aria-labelledby="excel-q1">
+          <h3 id="excel-q1">⑤ Excelで再現：母平均の95%信頼区間</h3>
+          <p>新しいシートに、このクイズの値を <code>B2:B5</code> に入力する。次に <code>B6</code> から順に数式を入力する。</p>
+          <div class="excel-scroll">
+            <table class="excel-table">
+              <caption>問1：給水量</caption>
+              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>B2</code></th><td>標本数</td><td><code>16</code></td><td>16</td></tr>
+                <tr><th scope="row"><code>B3</code></th><td>標本平均 (mL)</td><td><code>502</code></td><td>502</td></tr>
+                <tr><th scope="row"><code>B4</code></th><td>母分散 (mL²)</td><td><code>36</code></td><td>36</td></tr>
+                <tr><th scope="row"><code>B5</code></th><td>信頼水準</td><td><code>95%</code></td><td>95%</td></tr>
+                <tr><th scope="row"><code>B6</code></th><td>片側の面積</td><td><code>=(1-B5)/2</code></td><td>0.025</td></tr>
+                <tr><th scope="row"><code>B7</code></th><td>Zの境界値</td><td><code>=NORM.S.INV(1-B6)</code></td><td>1.9600</td></tr>
+                <tr><th scope="row"><code>B8</code></th><td>標準誤差 (mL)</td><td><code>=SQRT(B4/B2)</code></td><td>1.5000</td></tr>
+                <tr><th scope="row"><code>B9</code></th><td>誤差の幅 (mL)</td><td><code>=B7*B8</code></td><td>2.94</td></tr>
+                <tr><th scope="row"><code>B10</code></th><td>下限 (mL)</td><td><code>=B3-B9</code></td><td class="lower">499.06</td></tr>
+                <tr><th scope="row"><code>B11</code></th><td>上限 (mL)</td><td><code>=B3+B9</code></td><td class="upper">504.94</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><a href="https://support.microsoft.com/en-us/excel/functions/norm-s-inv-function" target="_blank" rel="noopener"><code>NORM.S.INV</code></a> に入れるのは<strong>左側の面積</strong>。Z表で読んだ右側の <code>0.025</code> を <code>1 − 0.025</code> に変える。</p>
+          <p>「表示結果」は確認用。途中の値は丸めず、下限と上限を小数第2位まで表示する。</p>
+        </section>
       </section>
       <section class="worked" id="a2">
         <h2><span>問2</span>配送ロボットの受け渡し</h2>
@@ -159,6 +194,29 @@
             <dl class="answer-metric"><dt>母分散の95%信頼区間</dt><dd><span class="lower">4.63</span>–<span class="upper">24.52</span><small>秒²</small></dd></dl>
           </div>
         </div>
+        <section class="excel-bridge" aria-labelledby="excel-q2">
+          <h3 id="excel-q2">⑤ Excelで再現：母分散の95%信頼区間</h3>
+          <p>問1とは別のシートに、クイズの値を <code>B2:B4</code> に入力する。次に <code>B5</code> から順に数式を入力する。</p>
+          <div class="excel-scroll">
+            <table class="excel-table">
+              <caption>問2：ロボットの受け渡し時間</caption>
+              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>B2</code></th><td>標本数</td><td><code>13</code></td><td>13</td></tr>
+                <tr><th scope="row"><code>B3</code></th><td>標本不偏分散 (秒²)</td><td><code>9</code></td><td>9</td></tr>
+                <tr><th scope="row"><code>B4</code></th><td>信頼水準</td><td><code>95%</code></td><td>95%</td></tr>
+                <tr><th scope="row"><code>B5</code></th><td>自由度</td><td><code>=B2-1</code></td><td>12</td></tr>
+                <tr><th scope="row"><code>B6</code></th><td>偏差二乗和 (秒²)</td><td><code>=B5*B3</code></td><td>108</td></tr>
+                <tr><th scope="row"><code>B7</code></th><td>片側の面積</td><td><code>=(1-B4)/2</code></td><td>0.025</td></tr>
+                <tr><th scope="row"><code>B8</code></th><td>χ²値：右側0.025</td><td><code>=CHISQ.INV.RT(B7,B5)</code></td><td class="lower">23.3367</td></tr>
+                <tr><th scope="row"><code>B9</code></th><td>χ²値：右側0.975</td><td><code>=CHISQ.INV.RT(1-B7,B5)</code></td><td class="upper">4.4038</td></tr>
+                <tr><th scope="row"><code>B10</code></th><td>下限 (秒²)</td><td><code>=B6/B8</code></td><td class="lower">4.63</td></tr>
+                <tr><th scope="row"><code>B11</code></th><td>上限 (秒²)</td><td><code>=B6/B9</code></td><td class="upper">24.52</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><a href="https://support.microsoft.com/en-us/excel/functions/chisq-inv-rt-function" target="_blank" rel="noopener"><code>CHISQ.INV.RT</code></a> に入れるのは<strong>右側の面積</strong>。同じ偏差二乗和を、大きいχ²値で割ると下限、小さいχ²値で割ると上限になる。</p>
+        </section>
       </section>
       <section class="worked" id="a3">
         <h2><span>問3</span>3Dプリンターの造形時間</h2>
@@ -244,8 +302,61 @@
             </figure>
             <dl class="answer-metric"><dt>母分散の95%信頼区間</dt><dd><span class="lower">3.12</span>–<span class="upper">48.12</span><small>分²</small></dd></dl>
           </div>
-          <aside class="excel-bridge"><b>ALではExcelで同じ手順。</b> 測定値を1行ずつ入力し、偏差・偏差二乗を別の列に並べる。標本平均と偏差二乗和を出してから、それぞれの区間を計算する。</aside>
         </div>
+        <section class="excel-bridge" aria-labelledby="excel-q3">
+          <h3 id="excel-q3">⑤ Excelで再現：同じ標本から二つの区間</h3>
+          <h4>1　測定値・偏差・偏差二乗を縦に並べる</h4>
+          <p>新しいシートの <code>A1</code> に「時間（分）」、<code>B1</code> に「偏差」、<code>C1</code> に「偏差二乗」と書く。<code>A2:A7</code> に <strong>49、54、47、53、48、49</strong> を上から1行ずつ入力する。</p>
+          <p><code>F2</code> と <code>F3</code> を先に計算し、<code>B2</code> と <code>C2</code> に数式を入れたら、両方を7行目までコピーする。その後 <code>F4:F6</code> を計算する。</p>
+          <div class="excel-scroll">
+            <table class="excel-table">
+              <caption>二つの区間で共通に使う計算</caption>
+              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>F2</code></th><td>標本数</td><td><code>=COUNT(A2:A7)</code></td><td>6</td></tr>
+                <tr><th scope="row"><code>F3</code></th><td>標本平均 (分)</td><td><code>=AVERAGE(A2:A7)</code></td><td>50</td></tr>
+                <tr><th scope="row"><code>B2</code></th><td>偏差 (分)</td><td><code>=A2-$F$3</code></td><td>−1</td></tr>
+                <tr><th scope="row"><code>C2</code></th><td>偏差二乗 (分²)</td><td><code>=B2^2</code></td><td>1</td></tr>
+                <tr><th scope="row"><code>F4</code></th><td>偏差二乗和 (分²)</td><td><code>=SUM(C2:C7)</code></td><td>40</td></tr>
+                <tr><th scope="row"><code>F5</code></th><td>自由度</td><td><code>=F2-1</code></td><td>5</td></tr>
+                <tr><th scope="row"><code>F6</code></th><td>標本不偏分散 (分²)</td><td><code>=F4/F5</code></td><td>8</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>$F$3</code> はコピーしても標本平均のセルを固定する。<code>=VAR.S(A2:A7)</code> でも、標本不偏分散が <strong>8</strong> になることを確認できる。</p>
+          <h4>2　母平均の99%信頼区間（t）</h4>
+          <div class="excel-scroll">
+            <table class="excel-table">
+              <caption>母平均：標本平均から誤差の幅を引く・足す</caption>
+              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>F7</code></th><td>信頼水準</td><td><code>99%</code></td><td>99%</td></tr>
+                <tr><th scope="row"><code>F8</code></th><td>tの境界値</td><td><code>=T.INV.2T(1-F7,F5)</code></td><td>4.0321</td></tr>
+                <tr><th scope="row"><code>F9</code></th><td>標準誤差 (分)</td><td><code>=SQRT(F6/F2)</code></td><td>1.1547</td></tr>
+                <tr><th scope="row"><code>F10</code></th><td>誤差の幅 (分)</td><td><code>=F8*F9</code></td><td>4.6559</td></tr>
+                <tr><th scope="row"><code>F11</code></th><td>母平均の下限 (分)</td><td><code>=F3-F10</code></td><td class="lower">45.34</td></tr>
+                <tr><th scope="row"><code>F12</code></th><td>母平均の上限 (分)</td><td><code>=F3+F10</code></td><td class="upper">54.66</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><a href="https://support.microsoft.com/en-us/excel/functions/t-inv-2t-function" target="_blank" rel="noopener"><code>T.INV.2T</code></a> は<strong>両端を合わせた面積</strong>を取る。99%区間なら <code>1 − 99% = 1%</code>。t表の片側 <code>0.005</code> をそのまま入力しない。</p>
+          <h4>3　母分散の95%信頼区間（χ²）</h4>
+          <div class="excel-scroll">
+            <table class="excel-table">
+              <caption>母分散：同じ偏差二乗和を二つのχ²値で割る</caption>
+              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>F13</code></th><td>信頼水準</td><td><code>95%</code></td><td>95%</td></tr>
+                <tr><th scope="row"><code>F14</code></th><td>片側の面積</td><td><code>=(1-F13)/2</code></td><td>0.025</td></tr>
+                <tr><th scope="row"><code>F15</code></th><td>χ²値：右側0.025</td><td><code>=CHISQ.INV.RT(F14,F5)</code></td><td class="lower">12.8325</td></tr>
+                <tr><th scope="row"><code>F16</code></th><td>χ²値：右側0.975</td><td><code>=CHISQ.INV.RT(1-F14,F5)</code></td><td class="upper">0.8312</td></tr>
+                <tr><th scope="row"><code>F17</code></th><td>母分散の下限 (分²)</td><td><code>=F4/F15</code></td><td class="lower">3.12</td></tr>
+                <tr><th scope="row"><code>F18</code></th><td>母分散の上限 (分²)</td><td><code>=F4/F16</code></td><td class="upper">48.12</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>CHISQ.INV.RT</code> に入れるのは右側の面積。<strong>ここまでの数値はクイズ用。</strong> ALでは、ワークシートにある別のデータと指定の信頼水準で同じ手順を行う。</p>
+        </section>
       </section>
     </main>
   </template>
