@@ -19,6 +19,7 @@
   }
 
   const weekNumber = String(week).padStart(2, '0');
+  stage.dataset.courseWeek = week;
   const root = new URL('../../../', location.href);
   const agenda = new URL('agenda.html', root);
   if (params.has('p')) agenda.searchParams.set('p', '');
@@ -204,6 +205,20 @@
 
   function bindScene(s) {
     if (week === 8 && s.dataset.page === '24') replaceBasketballFigure(s);
+    if (week === 10) {
+      // Give each worked row a role without changing its position or reveal step.
+      const work = s.querySelector('.work-copy');
+      let role;
+      for (const row of work?.children || []) {
+        if (row.matches('.step')) {
+          const label = row.textContent;
+          role = /Given|Scores/.test(label) ? 'given' :
+            /Formula|の公式/.test(label) ? 'formula' :
+            /Substitute|代入/.test(label) ? 'substitution' : 'calculation';
+        }
+        if (role) row.dataset.studyRole = role;
+      }
+    }
     for (const anchor of s.querySelectorAll('a[href]')) {
       const raw = anchor.getAttribute('href');
       if (raw.startsWith('#')) continue;

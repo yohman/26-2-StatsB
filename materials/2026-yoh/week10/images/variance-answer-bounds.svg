@@ -3,10 +3,12 @@
 <g font-family="Arial,Hiragino Sans,sans-serif" fill="#263f47" text-anchor="middle">
   <text x="550" y="44" font-size="30" font-weight="700">センサーの応答時間の分散</text>
   <path d="M105 220H985" stroke="#9bb0af" stroke-width="2"/>
-  <path d="M158 141H919M158 123V159M919 123V159" stroke="#b06636" stroke-width="5"/>
-  <circle cx="240" cy="141" r="10" fill="#b06636"/>
-  <path d="M240 130V112" stroke="#b06636" stroke-width="2"/>
+  <path d="M158 141H919" stroke="#93b5ad" stroke-width="5"/>
+  <path d="M158 123V159" stroke="#a34a22" stroke-width="7"/>
+  <path d="M919 123V159" stroke="#20645d" stroke-width="7"/>
+  <circle cx="240" cy="141" r="10" fill="#203b43"/>
+  <path d="M240 130V112" stroke="#203b43" stroke-width="2"/>
   <text x="240" y="101" font-size="27">不偏分散 10</text>
-  <text x="158" y="196" font-size="28">下限 3.90</text><text x="919" y="196" font-size="28">上限 60.15</text>
+  <text x="158" y="196" font-size="28" font-weight="700" fill="#a34a22">下限 3.90</text><text x="919" y="196" font-size="28" font-weight="700" fill="#20645d">上限 60.15</text>
   <text x="105" y="256" font-size="22">0</text><text x="985" y="256" font-size="22">65 ms²</text>
 </g></svg>

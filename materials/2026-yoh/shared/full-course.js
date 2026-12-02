@@ -141,7 +141,7 @@ window.completeLecture = (week, review) => {
         '<text x="'+x(z)+'" y="118">'+label+'</text>';
       return '<div class="w10-z-proof">'+
         '<svg viewBox="0 0 480 124" role="img" aria-label="標準正規分布。−1.96と1.96の間は95%。外側は左右それぞれ2.5%。">'+
-        area(-3.7,-cutoff,'#e8b386')+area(-cutoff,cutoff,'#daeae2')+area(cutoff,3.7,'#e8b386')+
+        area(-3.7,-cutoff,'#e8b386')+area(-cutoff,cutoff,'#e8f0e9')+area(cutoff,3.7,'#e8b386')+
         '<polyline points="'+points(-3.7,3.7)+'" fill="none" stroke="currentColor" stroke-width="2"/>'+
         '<path d="M12 93H468" stroke="currentColor"/>'+
         '<g text-anchor="middle" font-size="17">'+tick(-cutoff,'−1.96')+tick(cutoff,'1.96')+
@@ -151,8 +151,8 @@ window.completeLecture = (week, review) => {
         '<div class="w10-z-lookup"><p class="w10-z-tail">(100% − 95%) ÷ 2 = <strong>2.5%</strong></p>'+
         '<a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">'+furigana('標準正規分布表')+' <small>Right-tail Z table ↗</small></a>'+
         '<table aria-label="標準正規分布表の抜粋"><thead><tr><th scope="col">z</th>'+
-        [0.05,0.06,0.07].map(col=>'<th scope="col">'+col.toFixed(2)+'</th>').join('')+
-        '</tr></thead><tbody><tr><th scope="row">1.9</th>'+
+        [0.05,0.06,0.07].map(col=>'<th scope="col"'+(col===0.06?' class="w10-z-column"':'')+'>'+col.toFixed(2)+'</th>').join('')+
+        '</tr></thead><tbody><tr><th scope="row" class="w10-z-row">1.9</th>'+
         [1.95,cutoff,1.97].map(z=>'<td'+(z===cutoff?' class="w10-z-cell"':'')+'>'+(1-normalCdf(z)).toFixed(5)+'</td>').join('')+
         '</tr></tbody></table><p>行 1.9 ＋ 列 0.06 ＝ <strong>1.96</strong></p></div></div>';
     };

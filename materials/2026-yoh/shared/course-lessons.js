@@ -170,7 +170,8 @@
         sampleSize.textContent=n;
         liveMargin.textContent=margin.toFixed(2);
         equals.textContent=Math.abs(margin-Number(liveMargin.textContent))<1e-9?'=':'≈';
-        chart(body,`<line x1="60" x2="840" y1="134" y2="134" stroke="#899d9d"/><line x1="${x(mean-margin)}" x2="${x(mean+margin)}" y1="98" y2="98" stroke="#db8248" stroke-width="9" stroke-linecap="round"/><circle cx="450" cy="98" r="9" fill="#16786f"/><text x="450" y="61" text-anchor="middle">${mean}分</text><text x="${x(mean-margin)}" y="168" text-anchor="middle">${low}</text><text x="${x(mean+margin)}" y="168" text-anchor="middle">${high}</text>`,`95%信頼区間：${low}〜${high}分`,'0 35 900 150');
+        const left=x(mean-margin),right=x(mean+margin);
+        chart(body,`<line x1="60" x2="840" y1="134" y2="134" stroke="#899d9d"/><path d="M${left} 98H${right}" stroke="#93b5ad" stroke-width="8"/><path d="M${left} 84v28" stroke="#a34a22" stroke-width="5"/><path d="M${right} 84v28" stroke="#20645d" stroke-width="5"/><circle cx="450" cy="98" r="9" fill="#203b43"/><text x="450" y="61" text-anchor="middle">${mean}分</text><text x="${left}" y="168" text-anchor="middle" fill="#a34a22" font-weight="700">${low}</text><text x="${right}" y="168" text-anchor="middle" fill="#20645d" font-weight="700">${high}</text>`,`95%信頼区間：${low}〜${high}分`,'0 35 900 150');
         const width=(2*margin).toFixed(2);
         renderResult(body,`幅 ${Math.abs(2*margin-Number(width))<1e-9?'':'約'}${width} 分`);
       });

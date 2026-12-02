@@ -34,10 +34,11 @@ window.buildAdvancedLessons = function ({
   const line=(x1,y1,x2,y2,stroke='#16786f',width=3)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"/>`;
   function interval(body,{low,high,center,min,max,unit=''}) {
     const x=value=>80+(value-min)/(max-min)*740;
-    chart(body,axis+line(x(low),110,x(high),110,'#d57a3e',10)+
-      line(x(low),97,x(low),123,'#b05d32')+line(x(high),97,x(high),123,'#b05d32')+
-      tick(x(low),155,fmt(low))+tick(x(high),155,fmt(high))+
-      (center===undefined?'':dot(x(center),110)+tick(x(center),68,fmt(center)))+tick(830,204,unit),
+    chart(body,axis+line(x(low),110,x(high),110,'#93b5ad',8)+
+      line(x(low),97,x(low),123,'#a34a22',5)+line(x(high),97,x(high),123,'#20645d',5)+
+      '<g fill="#a34a22" font-weight="700">'+tick(x(low),155,fmt(low))+'</g>'+
+      '<g fill="#20645d" font-weight="700">'+tick(x(high),155,fmt(high))+'</g>'+
+      (center===undefined?'':dot(x(center),110,'#203b43')+tick(x(center),68,fmt(center)))+tick(830,204,unit),
       `区間 ${fmt(low)} 〜 ${fmt(high)} ${unit}`);
   }
 

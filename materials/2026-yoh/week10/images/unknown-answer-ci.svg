@@ -2,11 +2,11 @@
   <g font-family="Arial,Hiragino Sans,sans-serif" fill="#263f47">
     <text x="550" y="57" text-anchor="middle" font-size="33">母平均の95%信頼区間</text>
     <path d="M80 280H1020" stroke="#90a4a8"/>
-    <path d="M216.53 195H883.47M216.53 175V215M883.47 175V215" stroke="#217b72" stroke-width="8"/>
-    <circle cx="550" cy="195" r="12" fill="#bc6a2b"/>
+    <path d="M216.53 195H883.47" stroke="#93b5ad" stroke-width="8"/><path d="M216.53 175V215" stroke="#a34a22" stroke-width="8"/><path d="M883.47 175V215" stroke="#20645d" stroke-width="8"/>
+    <circle cx="550" cy="195" r="12" fill="#203b43"/>
     <text x="550" y="150" text-anchor="middle" font-size="43">22点</text>
-    <text x="216.53" y="330" text-anchor="middle" font-size="42">17.03</text>
-    <text x="883.47" y="330" text-anchor="middle" font-size="42">26.97</text>
+    <text x="216.53" y="330" fill="#a34a22" font-weight="700" text-anchor="middle" font-size="42">17.03</text>
+    <text x="883.47" y="330" fill="#20645d" font-weight="700" text-anchor="middle" font-size="42">26.97</text>
     <text x="550" y="394" text-anchor="middle" font-size="29">個々の得点の範囲ではない</text>
   </g>
 </svg>
