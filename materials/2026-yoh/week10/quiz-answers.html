@@ -10,16 +10,16 @@
     #answers-main { --warm:#a34a22; --cool:#20645d; --muted:#51686d; max-width:1120px }
     .answer-index { display:flex; flex-wrap:wrap; gap:.35em 1.25em; font-size:.77em; margin:0 0 1.5em }
     .solution-stage { margin:1.05em 0 0 }
-    .stage-label { font-size:.79em; line-height:1.4; color:var(--muted); margin:0 0 .48em }
+    .stage-label { font-size:clamp(1.25rem,2.8vw,1.72rem); font-weight:750; line-height:1.3; color:#203b43; margin:0 0 .44em }
     .solution-stage p { font-size:.82em; margin:.35em 0; color:var(--muted) }
     .solution-stage strong { color:#203b43 }
     .solution-stage .math { font-size:clamp(.86rem,1.95vw,1.3rem); padding:.2em .1em }
     .solution-stage mjx-container[display] { margin:.5em 0!important }
     .solution-formula .math { background:#edf1ed; font-size:clamp(.88rem,2.3vw,1.46rem); padding:.35em .6em }
-    .steps { margin:0; padding:0; list-style:none; counter-reset:step; display:grid; gap:1em }
+    .steps { margin:0; padding:0; list-style:none; counter-reset:step; display:grid; gap:1.2em }
     .steps > li { min-width:0; counter-increment:step }
-    .steps h4 { margin:0; color:#203b43; font-size:1em }
-    .steps h4::before { content:counter(step) "　"; color:var(--cool) }
+    .steps h4 { margin:0; color:var(--muted); font-size:clamp(.86rem,1.8vw,1.03rem) }
+    .steps h4::before { content:counter(step) "　"; color:var(--cool); font-variant-numeric:tabular-nums }
     .lookup-step { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.5em 1em; align-items:center }
     .lookup-step > * { min-width:0 }
     .table-example { --focus:var(--cool); --tint:#e2eee8; max-width:26rem; margin:.48em 0 }
@@ -37,6 +37,14 @@
     .deviations tfoot { background:#e2eee8 }
     .table-example figcaption,.deviations figcaption { font-size:.68em }
     .formula-pair { display:grid; gap:.45em }
+    .formula-progress { margin:.65em 0 0; padding:.42em .7em .12em; border-left:3px solid var(--cool); background:#eef2ee }
+    .formula-progress .progress-heading { color:var(--cool); font-size:.77em; margin:0 0 .3em; font-weight:750 }
+    .formula-progress .progress-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.18em .85em }
+    .progress-pair > div { min-width:0 }
+    .progress-pair > div + div { border-left:1px solid #cad6d1; padding-left:.85em }
+    .progress-pair small { display:block; font-size:.62em; color:var(--muted); font-weight:650 }
+    .formula-progress .math { font-size:clamp(.87rem,2.1vw,1.28rem); padding:0 }
+    .formula-progress mjx-container[display] { margin:.32em 0!important }
     .answer-stage { margin-top:1.3em; border-top:1px solid #d3dfda; padding-top:.65em }
     .answer-hero { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:center; gap:.35em 1.4em; margin-bottom:.65em }
     .answer-hero figure { margin:0; min-width:0 }
@@ -47,8 +55,8 @@
     .answer-metric small { font-size:.46em; letter-spacing:0; margin-left:.3em }
     .lower { color:var(--warm) } .upper { color:var(--cool) }
     .excel-bridge { margin-top:1.45em; border-top:2px solid var(--cool); padding-top:.85em }
-    .excel-bridge h3 { margin:0; color:var(--cool); font-size:clamp(1.12rem,2.6vw,1.52rem) }
-    .excel-bridge h4 { color:#203b43; font-size:.87em; margin:1em 0 .28em }
+    .excel-bridge h3 { margin:0; color:var(--cool); font-size:clamp(1.25rem,2.8vw,1.72rem) }
+    .excel-bridge h4 { color:var(--muted); font-size:clamp(.86rem,1.8vw,1.03rem); margin:1em 0 .28em }
     .excel-bridge p { color:var(--muted); font-size:.77em; line-height:1.67; margin:.48em 0 }
     .excel-bridge code { font-family:ui-monospace,"SF Mono",Consolas,monospace; color:#204e48 }
     .excel-scroll { overflow-x:auto; max-width:43rem; margin:.7em 0 }
@@ -62,6 +70,8 @@
       .answer-hero { grid-template-columns:1fr }
       .answer-hero .answer-metric { grid-row:1 }
       .lookup-step { gap:.35em }
+      .formula-progress .progress-pair { grid-template-columns:1fr }
+      .progress-pair > div + div { border-left:0; padding-left:0; border-top:1px solid #cad6d1; padding-top:.24em }
     }
   </style>
   <script src="../../../assets/preview-access.js"></script>
@@ -97,7 +107,10 @@
         <div class="solution-stage" data-stage="calculation">
           <h3 class="stage-label">③ 代入と計算</h3>
           <ol class="steps">
-            <li><h4>標準誤差を求める</h4><div class="math">\[\sqrt{\frac{\sigma_x^2}{n}}=\sqrt{\frac{36}{16}}=1.50\ \mathrm{mL}\]</div></li>
+            <li><h4>標準誤差を求める</h4>
+              <div class="math">\[\sqrt{\frac{\sigma_x^2}{n}}=\sqrt{\frac{36}{16}}=1.50\ \mathrm{mL}\]</div>
+              <div class="formula-progress" data-beat="z-se"></div>
+            </li>
             <li><h4>右側面積から \(z\) を読む</h4>
               <div class="lookup-step">
                 <p>中央95%の外側は \((1-0.95)/2=0.025\) ずつ。Z表の中で右側面積 <strong>0.02500</strong> を探す。行1.9と列0.06を足して <strong>1.96</strong>。</p>
@@ -113,10 +126,12 @@
                   <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
                 </figure>
               </div>
+              <div class="formula-progress" data-beat="z-cutoff"></div>
             </li>
             <li><h4>標本平均から引く・足す</h4>
               <div class="math">\[502\pm1.96\sqrt{\frac{36}{16}}=502\pm1.96\times1.50=502\pm2.94\]</div>
               <div class="math">\[\begin{aligned}502-2.94&=\color{#a34a22}{499.06}\\502+2.94&=\color{#20645d}{504.94}\end{aligned}\]</div>
+              <div class="formula-progress" data-beat="z-margin"></div>
             </li>
           </ol>
         </div>
@@ -171,16 +186,19 @@
           <ol class="steps">
             <li><h4>自由度と偏差二乗和を出す</h4>
               <div class="math">\[\begin{aligned}\nu&=n-1=13-1=12\\\sum(X_i-\bar X)^2&=(n-1)\widehat{\sigma_x^2}=12\times9=108\ \text{秒}^2\end{aligned}\]</div>
+              <div class="formula-progress" data-beat="chi12-inputs"></div>
             </li>
             <li><h4>自由度12の行で二つのχ²値を読む</h4>
               <p>両端に2.5%ずつ残る。表は右側の面積なので、左の境界の列は <strong>0.975</strong>、右の境界の列は <strong>0.025</strong>。</p>
               <figure class="table-example chi-excerpt" data-chi-df="12">
                 <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
               </figure>
+              <div class="formula-progress" data-beat="chi12-cutoffs"></div>
             </li>
             <li><h4>偏差二乗和を、表から読んだ値で割る</h4>
               <div class="math">\[\begin{aligned}\text{下限}&=\frac{108}{{\color{#a34a22}23.3367}}\approx{\color{#a34a22}4.63}\\\text{上限}&=\frac{108}{{\color{#20645d}4.4038}}\approx{\color{#20645d}24.52}\end{aligned}\]</div>
               <p>分子はどちらも108。大きいχ²値23.3367で割る方が、小さい答え（下限）になる。</p>
+              <div class="formula-progress" data-beat="chi12-bounds"></div>
             </li>
           </ol>
         </div>
@@ -258,8 +276,10 @@
                   <p>平均の区間には不偏分散8を使い、分散の区間には偏差二乗和40を使う。</p>
                 </div>
               </div>
+              <div class="formula-progress" data-beat="t-inputs"></div>
+              <div class="formula-progress" data-beat="chi5-inputs"></div>
             </li>
-            <li><h4>母平均の99%信頼区間</h4>
+            <li><h4>母平均：t表から境界値を読む</h4>
               <div class="lookup-step">
                 <p>両端に \((1-0.99)/2=0.005\) ずつ。t表の <strong>自由度5 × 上側0.005</strong> で <strong>4.0321</strong>。</p>
                 <figure class="table-example">
@@ -274,15 +294,26 @@
                   <figcaption><a href="../week06/t-table.html?p" target="_blank" rel="noopener">t分布表の全体 ↗</a></figcaption>
                 </figure>
               </div>
-              <div class="math">\[\mathrm{SE}=\sqrt{\frac{8}{6}}\approx1.1547\ \text{分}\]</div>
-              <div class="math">\[\begin{aligned}50\pm4.0321\sqrt{\frac{8}{6}}&\approx50\pm4.6559\\50-4.6559&\approx{\color{#a34a22}45.34}\\50+4.6559&\approx{\color{#20645d}54.66}\end{aligned}\]</div>
+              <div class="formula-progress" data-beat="t-cutoff"></div>
             </li>
-            <li><h4>母分散の95%信頼区間</h4>
+            <li><h4>母平均：標準誤差を求める</h4>
+              <div class="math">\[\mathrm{SE}=\sqrt{\frac{8}{6}}\approx1.1547\ \text{分}\]</div>
+              <div class="formula-progress" data-beat="t-se"></div>
+            </li>
+            <li><h4>母平均：誤差の幅を引く・足す</h4>
+              <div class="math">\[\begin{aligned}50\pm4.0321\sqrt{\frac{8}{6}}&\approx50\pm4.6559\\50-4.6559&\approx{\color{#a34a22}45.34}\\50+4.6559&\approx{\color{#20645d}54.66}\end{aligned}\]</div>
+              <div class="formula-progress" data-beat="t-margin"></div>
+            </li>
+            <li><h4>母分散：χ²表から二つの境界値を読む</h4>
               <p>こちらは95%なので、両端は2.5%ずつ。χ²表の自由度5の行で、上側 <strong>0.025</strong> と <strong>0.975</strong> の列を読む。</p>
               <figure class="table-example chi-excerpt" data-chi-df="5">
                 <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
               </figure>
+              <div class="formula-progress" data-beat="chi5-cutoffs"></div>
+            </li>
+            <li><h4>母分散：二つのχ²値で割る</h4>
               <div class="math">\[\begin{aligned}\text{下限}&=\frac{40}{{\color{#a34a22}12.8325}}\approx{\color{#a34a22}3.12}\\\text{上限}&=\frac{40}{{\color{#20645d}0.8312}}\approx{\color{#20645d}48.12}\end{aligned}\]</div>
+              <div class="formula-progress" data-beat="chi5-bounds"></div>
             </li>
           </ol>
         </div>
@@ -361,6 +392,65 @@
     </main>
   </template>
   <script>
+    function drawFormulaProgress(main) {
+      const tex = String.raw;
+      const ink = { dim:'#667b83', active:'#14665b', lower:'#a34a22', upper:'#20645d' };
+      const paint = (part,tone='dim') => tex`{\color{${ink[tone]}}${part}}`;
+      const mean = (shape, values, focus) => {
+        const lit = (...terms) => terms.some(term=>focus.includes(term))?'active':'dim';
+        const known = shape==='z';
+        const center = paint(values.center ?? tex`\bar X`,lit('center'));
+        const critical = paint(values.critical ?? (known?tex`z_{0.025}`:tex`t_{\alpha/2}(n-1)`),lit('critical','margin'));
+        const top = values.variance ?? (known?tex`\sigma_x^2`:tex`\widehat{\sigma_x^2}`);
+        const n = values.n ?? 'n';
+        const root = tex`\sqrt{\frac{${paint(top,lit('data','se','margin'))}}{${paint(n,lit('data','se','margin'))}}}`;
+        const halfWidth = values.margin
+          ? paint(values.margin,lit('margin'))
+          : critical+paint(tex`\times`)+paint(values.se ?? root,lit('se','margin'));
+        return center+paint(tex`\ \pm\ `)+halfWidth;
+      };
+      const chi = (shape, values, focus) => {
+        const source = shape==='chi12' ? tex`(n-1)\widehat{\sigma_x^2}` : tex`\sum(X_i-\bar X)^2`;
+        const div = side => {
+          const whole = focus.includes('bounds');
+          const probs = {lower:'0.025', upper:'0.975'};
+          if (values[side+'Bound']) return paint(values[side+'Bound'],side);
+          const numerator = paint(values.ss ?? source,whole?side:focus.includes('inputs')?'active':'dim');
+          const cutoff = values[side] ? paint(values[side],whole||focus.includes('cutoffs')?side:'dim') :
+            paint(tex`\chi^2_{${probs[side]}}`,whole||focus.includes('cutoffs')?side:'dim')+
+            paint(tex`(${values.df ?? 'n-1'})`,whole?side:focus.includes('inputs')?'active':'dim');
+          return paint(tex`\frac{${numerator}}{${cutoff}}`,whole?side:'dim');
+        };
+        return paint(tex`\left[${div('lower')},\quad ${div('upper')}\right]`);
+      };
+      const z = {se:'1.50',critical:'1.96'};
+      const t = {center:'50', variance:'8', n:'6', critical:'4.0321', se:'1.1547'};
+      const robot = {ss:'108',df:'12',lower:'23.3367',upper:'4.4038',lowerBound:'4.63',upperBound:'24.52'};
+      const printer = {ss:'40',df:'5',lower:'12.8325',upper:'0.8312',lowerBound:'3.12',upperBound:'48.12'};
+      const beats = {
+        'z-se': ['母平均：根号の部分が 1.50', 'z', ['se'], {se:z.se}],
+        'z-cutoff': ['母平均：Z表で読んだ 1.96 を入れる', 'z', ['critical'], z],
+        'z-margin': ['母平均：標本平均 502 に、誤差の幅 2.94 を引く・足す', 'z', ['center','margin'], {center:'502',margin:'2.94'}],
+        'chi12-inputs': ['母分散：左右の分子に 108、自由度に 12 を入れる', 'chi12', ['inputs'], {ss:robot.ss,df:robot.df}],
+        'chi12-cutoffs': ['母分散：表の値を対応する分母に入れる', 'chi12', ['cutoffs'], {ss:robot.ss,lower:robot.lower,upper:robot.upper}],
+        'chi12-bounds': ['母分散：左の割り算は下限、右は上限', 'chi12', ['bounds'], robot],
+        't-inputs': ['母平均：標本平均は 50、不偏分散は 8、標本数は 6', 't', ['center','data'], {center:t.center,variance:t.variance,n:t.n}],
+        't-cutoff': ['母平均：t表で読んだ 4.0321 を入れる', 't', ['critical'], {center:t.center,variance:t.variance,n:t.n,critical:t.critical}],
+        't-se': ['母平均：根号を計算すると約 1.1547', 't', ['se'], t],
+        't-margin': ['母平均：積を誤差の幅 4.6559 にまとめる', 't', ['margin'], {...t,margin:'4.6559'}],
+        'chi5-inputs': ['母分散：左右の分子に 40、自由度に 5 を入れる', 'chi5', ['inputs'], {ss:printer.ss,df:printer.df}],
+        'chi5-cutoffs': ['母分散：表の値を対応する分母に入れる', 'chi5', ['cutoffs'], {ss:printer.ss,lower:printer.lower,upper:printer.upper}],
+        'chi5-bounds': ['母分散：左の割り算は下限、右は上限', 'chi5', ['bounds'], printer]
+      };
+      for (const card of main.querySelectorAll('[data-beat]')) {
+        const [caption,shape,focus,values] = beats[card.dataset.beat];
+        const formula = shape.startsWith('chi')?chi:mean;
+        card.innerHTML = `<p class="progress-heading">${caption}</p><div class="progress-pair">
+          <div><small>公式：今回の部分</small><div class="math">\\[${formula(shape,{},focus)}\\]</div></div>
+          <div><small>ここまでの代入</small><div class="math">\\[${formula(shape,values,focus)}\\]</div></div>
+        </div>`;
+      }
+    }
     function drawIntervals(main) {
       for (const svg of main.querySelectorAll('[data-interval]')) {
         const [lo, point, hi] = svg.dataset.interval.split(' ').map(Number);
@@ -402,6 +492,7 @@
       }
       document.querySelector('#gate').replaceWith(document.querySelector('#answer-content').content.cloneNode(true));
       const main = document.querySelector('#answers-main');
+      drawFormulaProgress(main);
       fillChiExcerpts(main);
       drawIntervals(main);
       main.focus();
