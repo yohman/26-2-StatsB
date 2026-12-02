@@ -97,11 +97,11 @@
 <body class="quiz-questions">
   <nav class="page-nav" aria-label="クイズの移動">
     <a href="../../../agenda.html?p=&amp;activity=w10-quiz#week-10">Week 10</a>
-    <div><a href="#q1">問1</a><a href="#q2">問2</a><a href="#q3">問3</a></div>
+    <div><a href="#q1">問1</a><a href="#q2">問2</a><a href="#q3">問3</a><a href="#q4">問4</a></div>
   </nav>
   <main>
     <header class="quiz-heading">
-      <p class="eyebrow">第10週 · 20分</p>
+      <p class="eyebrow">第10週 · 4問・20分</p>
       <h1>期末試験形式クイズ</h1>
       <p class="intro">同じ手順を、あとでALではExcelで行う。ここでは途中の計算と表で読んだ値を示し、区間の両端は単位つきで小数第2位まで答えよ。</p>
       <div class="table-links" aria-label="分布表">
@@ -166,36 +166,59 @@
       </div>
     </section>
     <section class="question" id="q3">
-      <h2><span>問3</span>3Dプリンターの造形時間<span class="english">母平均と母分散の信頼区間 / Both intervals from one sample</span></h2>
+      <h2><span>問3</span><ruby>母<rt>ぼ</rt></ruby><ruby>平<rt>へい</rt></ruby><ruby>均<rt>きん</rt></ruby>の99%信頼区間<span class="english">3Dプリンターの造形時間 / Population mean</span></h2>
       <div class="question-layout">
         <aside class="question-data" aria-labelledby="q3-givens">
           <h3 id="q3-givens">与えられた条件</h3>
           <div class="sample-heading" id="q3-sample-label">測定値（全6回・単位：分）</div>
           <ol class="given-sample" aria-labelledby="q3-sample-label"><li>49</li><li>54</li><li>47</li><li>53</li><li>48</li><li>49</li></ol>
           <dl class="given-values">
-            <div><dt>母平均の信頼水準</dt><dd>99<small>%</small></dd></div>
-            <div><dt>母分散の信頼水準</dt><dd>95<small>%</small></dd></div>
+            <div><dt>信頼水準</dt><dd>99<small>%</small></dd></div>
           </dl>
           <p class="question-context">同じ部品を1個ずつ作るのにかかった時間を、独立に6回測定した。造形時間は正規分布に従うと仮定し、母分散は未知とする。</p>
         </aside>
         <section class="question-work" aria-labelledby="q3-tasks">
           <h3 id="q3-tasks">求めること</h3>
           <ol class="tasks">
-            <li>表に各回の測定値、<strong>偏差と偏差二乗</strong>を並べ、標本平均・偏差二乗和・自由度・標本不偏分散を求めよ。</li>
-            <li><strong>母平均の99%信頼区間</strong>を求めよ。標準誤差と使った表の値も示せ。</li>
-            <li><strong>母分散の95%信頼区間</strong>を求めよ。使った二つの表の値も示せ。</li>
+            <li><strong>標本平均と標本不偏分散</strong>を求めよ。各回の測定値、偏差、偏差二乗を表に並べること。</li>
+            <li><strong>母平均の99%信頼区間</strong>を求めよ。自由度、標準誤差、分布表から読んだ値も示せ。</li>
           </ol>
         </section>
         <details class="formula">
           <summary>参考公式 <small>Formulas</small></summary>
           <div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div>
           <div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div>
-          <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)},\ \frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}\right]\]</div>
         </details>
-        <p class="book">教科書 p.133〜136 ／ t分布表 p.203・χ²分布表</p>
+        <p class="book">教科書 p.133〜135 ／ t分布表 p.203</p>
       </div>
     </section>
-    <footer><a class="button" href="quiz-answers.html?p&amp;v=study-colors">答え合わせ</a></footer>
+    <section class="question" id="q4">
+      <h2><span>問4</span><ruby>母<rt>ぼ</rt></ruby><ruby>分<rt>ぶん</rt></ruby><ruby>散<rt>さん</rt></ruby>の95%信頼区間<span class="english">3Dプリンターの造形時間 / Population variance</span></h2>
+      <div class="question-layout">
+        <aside class="question-data" aria-labelledby="q4-givens">
+          <h3 id="q4-givens">与えられた条件</h3>
+          <div class="sample-heading" id="q4-sample-label">測定値（全6回・単位：分）</div>
+          <ol class="given-sample" aria-labelledby="q4-sample-label"><li>49</li><li>54</li><li>47</li><li>53</li><li>48</li><li>49</li></ol>
+          <dl class="given-values">
+            <div><dt>信頼水準</dt><dd>95<small>%</small></dd></div>
+          </dl>
+          <p class="question-context">同じ部品を1個ずつ作るのにかかった時間を、独立に6回測定した。造形時間は正規分布に従うと仮定する。</p>
+        </aside>
+        <section class="question-work" aria-labelledby="q4-tasks">
+          <h3 id="q4-tasks">求めること</h3>
+          <ol class="tasks">
+            <li><strong>自由度と偏差二乗和</strong>を求めよ。問3で求めた偏差二乗は再利用してよい。</li>
+            <li><strong>母分散の95%信頼区間</strong>を求めよ。分布表で使った二つの上側確率と、それぞれの値も示せ。</li>
+          </ol>
+        </section>
+        <details class="formula">
+          <summary>参考公式 <small>Formulas</small></summary>
+          <div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{\chi^2_{0.025}(n-1)},\ \frac{\sum(X_i-\bar X)^2}{\chi^2_{0.975}(n-1)}\right]\]</div>
+        </details>
+        <p class="book">教科書 p.135〜136 ／ χ²分布表</p>
+      </div>
+    </section>
+    <footer><a class="button" href="quiz-answers.html?p&amp;v=split-printer">答え合わせ</a></footer>
   </main>
 </body>
 </html>

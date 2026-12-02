@@ -234,10 +234,10 @@ window.completeLecture = (week, review) => {
       title:'20分クイズ',
       items:[{
         title:'期末試験形式クイズ', anchor:'exam-style-quiz',
-        html:'<h2>期末試験形式クイズ</h2><p class="lesson-story">3問・20分</p>' +
-          '<p class="secondary">'+furigana('母平均の区間　→　母分散の区間　→　同じ標本から両方')+'</p>' +
-          '<div class="lesson-controls"><a href="../week10/quiz.html?p&amp;v=al-intervals" target="_blank" rel="noopener">クイズを開く</a></div>',
-        notes:'Give students 20 minutes, open book. They use Z for a known-variance mean, chi-square for variance, then build a t interval and a chi-square interval from the same six observations. Keep the worked answers closed during the quiz. Afterwards, point to the deviation and squared-deviation columns: they will repeat those steps with different data in the Excel AL and submit through UNIPA.'
+        html:'<h2>期末試験形式クイズ</h2><p class="lesson-story">4問・20分</p>' +
+          '<p class="secondary">'+furigana('問1・3：母平均の区間　／　問2・4：母分散の区間')+'</p>' +
+          '<div class="lesson-controls"><a href="../week10/quiz.html?p&amp;v=split-printer" target="_blank" rel="noopener">クイズを開く</a></div>',
+        notes:'Give students 20 minutes, open book. Questions 1 and 2 ask for a known-variance mean interval and a variance interval. Questions 3 and 4 share the same six measurements but ask for one interval each, first for the mean and then for the variance. Students may reuse their squared deviations from Question 3. Keep the worked answers closed during the quiz. Afterwards, point to the deviation and squared-deviation columns: they will repeat those steps with different data in the Excel AL and submit through UNIPA.'
       }]
     });
     sections.unshift({
