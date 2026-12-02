@@ -8,13 +8,17 @@
   <link rel="stylesheet" href="../week08/quiz.css">
   <style>
     .quiz-solution {
-      --paper:#fbfaf7; --ink:#233537; --muted:#526264; --line:#d9dfda;
+      --paper:#fbfaf7; --ink:#233537; --muted:#526264;
       --cool:#20645d; --warm:#a34a22;
+      --given-wash:#eaf0f8; --given-ink:#314c6a;
+      --formula-wash:#f0edf7; --formula-ink:#514273;
+      --lookup-wash:#f7efe2; --lookup-ink:#684b27;
+      --answer-wash:#e8f0e9; --work-wash:#f4f3ef;
       background:var(--paper); color:var(--ink); font-size:clamp(1rem,1.45vw,1.125rem); line-height:1.72;
     }
     .quiz-solution .page-nav {
       align-items:center; padding:.65rem max(1.25rem,calc((100% - 71rem)/2));
-      border-bottom:1px solid var(--line); background:#fbfaf7f5; font-size:.88rem;
+      background:#f2f1ecf7; font-size:.88rem;
     }
     .quiz-solution .page-nav div { gap:clamp(.55rem,2vw,1.4rem) }
     .quiz-solution .page-nav a { color:var(--muted); padding:.15rem 0; border-radius:0; background:none }
@@ -24,16 +28,23 @@
     .answer-heading { margin-bottom:clamp(1.9rem,4vw,3.25rem) }
     .answer-heading p { margin:0; font-size:.82rem; color:var(--muted) }
     .answer-heading h1 { font-size:clamp(2rem,4vw,3.25rem); margin:.25rem 0 0; line-height:1.22 }
-    #answers-main .worked { padding:clamp(1.75rem,4.5vw,3.5rem) 0; border-color:var(--line); scroll-margin-top:0 }
+    #answers-main .worked { padding:clamp(1.75rem,4.5vw,3.5rem) 0; border:0; scroll-margin-top:0 }
     #answers-main .worked:first-of-type { padding-top:0 }
     #answers-main .worked h2 { font-size:clamp(1.5rem,3vw,2.15rem); line-height:1.35; margin:0 0 1.45rem }
     #answers-main .worked h2 > span {
-      display:inline-block; font-size:.85rem; margin-right:1em; color:var(--muted); font-weight:650; vertical-align:.22em;
+      display:inline-block; padding:.2em .62em; border-radius:999px; background:var(--work-wash);
+      font-size:.85rem; margin-right:.85em; color:var(--muted); font-weight:650; vertical-align:.22em;
     }
     .worked-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:1.4rem }
     .problem-setup,.problem-work { min-width:0 }
-    .problem-work { container-type:inline-size }
-    .problem-setup .solution-stage + .solution-stage { margin-top:1.65rem }
+    .problem-setup { display:flex; flex-direction:column; gap:.65rem }
+    .problem-setup .solution-stage,.answer-stage { padding:clamp(.68rem,1.4vw,1.05rem); border-radius:.75rem }
+    .problem-setup [data-stage="given"] { background:var(--given-wash); color:var(--given-ink); flex:none }
+    .problem-setup .solution-formula { background:var(--formula-wash); display:flex; flex-direction:column; min-block-size:0 }
+    .problem-setup .stage-label { flex:none; margin-bottom:.48em }
+    .problem-setup [data-stage="given"] :is(.stage-label,.stage-number,.given-sample) { color:var(--given-ink) }
+    .problem-setup .solution-formula :is(.stage-label,.stage-number) { color:var(--formula-ink) }
+    .formula-reference { min-block-size:0 }
     .stage-label {
       display:flex; align-items:baseline; gap:.52em; color:var(--ink);
       font-size:clamp(1.06rem,1.7vw,1.29rem); font-weight:720; line-height:1.4; margin:0 0 .65em;
@@ -42,56 +53,72 @@
     .solution-stage p { margin:.45rem 0; max-width:62ch }
     .solution-stage strong { font-weight:700; color:var(--ink) }
     .given-values {
-      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem .85rem;
-      margin:.82rem 0; font-variant-numeric:tabular-nums;
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem .7rem;
+      margin:.58rem 0; font-variant-numeric:tabular-nums;
     }
     .given-values dt,.sample-heading { margin:0; color:var(--muted); font-size:.78rem; line-height:1.45; font-weight:500 }
     .given-values dd { margin:.16em 0 0; font-size:clamp(1.65rem,3.5vw,2.4rem); font-weight:740; line-height:1.1; letter-spacing:-.04em }
     .given-values small,.sample-heading small { font-size:.52em; font-weight:560; letter-spacing:0; margin-left:.23em; color:var(--muted) }
     .sample-heading small { font-size:1em }
     .given-sample {
-      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); max-width:23rem; margin:.37rem 0 1.05rem; padding:0;
+      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); max-width:23rem; margin:.37rem 0 .72rem; padding:0;
       list-style:none; font-variant-numeric:tabular-nums; color:var(--ink); font-size:clamp(1.25rem,2.5vw,1.65rem); line-height:1.2; font-weight:740;
     }
-    .solution-stage :is(.given-note,.formula-note) { font-size:.84rem; line-height:1.62; color:var(--muted); margin:.72em 0 }
+    .solution-stage :is(.given-note,.formula-note) { font-size:.84rem; line-height:1.56; color:var(--muted); margin:.48em 0 0 }
     .solution-stage .math { font-size:clamp(.98rem,2vw,1.32rem); padding:.12em .12em }
     .solution-stage mjx-container[display] { margin:.68em 0!important }
     .solution-formula .math { font-size:clamp(.9rem,1.65vw,1.22rem); padding:.08em 0 }
-    .formula-pair { display:grid; gap:.45rem }
-    .formula-summaries mjx-container[display] { margin:.4em 0!important }
-    .steps { margin:0; padding:0; list-style:none; counter-reset:step; display:grid; gap:1.55rem }
+    .formula-pair { display:grid; gap:.18rem }
+    .formula-summaries { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:.65rem }
+    .formula-summaries mjx-container[display] { margin:.33em 0!important }
+    #a3 .formula-reference mjx-container[display] { margin:.27em 0!important }
+    #a3 .variance-reference { font-size:clamp(.83rem,1.45vw,.98rem) }
+    .sample-formulas { margin-top:.5rem }
+    .sample-formulas summary { cursor:pointer; font-size:.78rem; color:var(--formula-ink); padding:.22em 0 }
+    .steps { margin:0; padding:0; list-style:none; counter-reset:step var(--step-start,0); display:grid; gap:1.55rem }
     .steps > li { min-width:0; counter-increment:step }
-    .steps > li + li { padding-top:1.25rem; border-top:1px solid var(--line) }
-    .steps h4 { margin:0 0 .46em; color:var(--muted); font-size:.96rem; line-height:1.5; font-weight:650 }
-    .steps h4::before { content:counter(step) "."; margin-right:.62em; font-weight:500; font-variant-numeric:tabular-nums }
+    .steps > li + li { padding-top:.24rem }
+    .steps > li > :is(h4,h5) { margin:0 0 .46em; color:var(--muted); font-size:.96rem; line-height:1.5; font-weight:650 }
+    .steps > li > :is(h4,h5)::before { content:counter(step) "."; margin-right:.62em; font-weight:500; font-variant-numeric:tabular-nums }
+    .step-group { padding:clamp(.55rem,1.35vw,1rem); border-radius:.75rem; background:var(--work-wash); margin-bottom:.85rem }
+    .step-group h4 {
+      display:inline-block; margin:0 0 .88rem; padding:.25rem .68rem; border-radius:999px;
+      background:#fffdf8; color:var(--ink); font-size:.88rem; line-height:1.4; font-weight:700;
+    }
+    .step-group .steps { gap:1rem }
     .lookup-step { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.5rem 1rem; align-items:center }
     .lookup-step > * { min-width:0 }
-    .table-example,.deviations { --focus:var(--cool); --tint:#e8efea; margin:.7rem 0; max-width:25rem }
+    .table-example,.deviations { margin:.7rem 0; max-width:25rem; border-radius:.55rem; padding:.45rem .55rem }
+    .table-example { --focus:var(--lookup-ink); --tint:#eee1ca; background:var(--lookup-wash) }
+    .deviations { background:var(--given-wash) }
     .table-example table,.deviations table { table-layout:fixed; text-align:center; font-size:clamp(.75rem,1.45vw,.9rem) }
-    .table-example :is(th,td),.deviations :is(th,td) { padding:.34em .15em; text-align:center; font-size:inherit; border-color:var(--line) }
+    .table-example :is(th,td),.deviations :is(th,td) { padding:.34em .15em; text-align:center; font-size:inherit; border:0 }
+    .table-example tbody tr:nth-child(2n + 1),.deviations tbody tr:nth-child(2n + 1) { background:#fff6 }
     .table-example th,.deviations th { background:transparent; font-weight:650 }
-    .table-example caption,.deviations caption { text-align:left; margin-bottom:.3rem; color:var(--muted); font-size:.9em }
+    .table-example caption,.deviations caption { text-align:left; margin-bottom:.3rem; color:var(--lookup-ink); font-size:.9em; font-weight:650 }
+    .deviations caption { color:var(--given-ink) }
     .table-example :is(.row > *, .column) { background:var(--tint) }
     .table-example .row th,.table-example thead .column { color:var(--focus) }
     .table-example .hit { background:var(--focus); color:#fff; font-weight:740 }
-    .chi-excerpt { max-width:31rem }
+    .chi-excerpt { --focus:var(--cool); --tint:#e8efea; max-width:31rem }
     .chi-excerpt .low-col { background:#f5eae0; color:var(--warm) }
     .chi-excerpt .low-hit { background:var(--warm); color:#fff }
     .chi-excerpt :is(th,td) { font-size:clamp(.65rem,1.46vw,.86rem) }
-    .deviations tfoot { background:#eef0eb }
+    .deviations tfoot { background:#dfe8f3 }
     .table-example figcaption,.deviations figcaption { font-size:.76rem; margin-top:.32rem }
-    .formula-progress { margin:.76rem 0 0; padding:.08rem 0 .1rem }
-    .formula-progress .progress-heading { color:var(--muted); font-size:.79rem; margin:0 0 .34em }
+    .formula-progress { margin:.76rem 0 0; padding:.08rem 0 .1rem; container-type:inline-size }
+    .formula-progress .progress-heading { color:var(--formula-ink); font-size:.79rem; margin:0 0 .34em }
     .progress-pair {
       display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem .95rem;
-      padding:.48em .72em .3em; background:#eff1ec;
+      padding:.33em .4em; background:var(--formula-wash); border-radius:.56rem;
     }
-    .progress-pair > div { min-width:0 }
-    .progress-pair > div + div { border-left:1px solid #d5dcd4; padding-left:.9em }
+    .progress-pair > div { min-width:0; padding:.22em .4em }
+    .progress-pair > div + div { background:#fff9; border-radius:.35rem }
     .progress-pair small { display:block; font-size:.7rem; color:var(--muted); font-weight:520 }
+    .progress-pair > div + div small { color:var(--formula-ink) }
     .formula-progress .math { font-size:clamp(.92rem,1.65vw,1.15rem); padding:0 }
     .formula-progress mjx-container[display] { margin:.48em 0!important }
-    .answer-stage { margin-top:1.8rem; padding-top:1.05rem; border-top:1px solid var(--line) }
+    .answer-stage { margin-top:1.65rem; background:var(--answer-wash) }
     .answer-hero { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:.3rem 1.25rem; margin-bottom:.75rem }
     .answer-hero figure { margin:0; min-width:0 }
     .answer-hero svg { background:transparent }
@@ -107,22 +134,22 @@
     }
     @media(min-width:900px) {
       .worked-layout { grid-template-columns:minmax(16.2rem,29%) minmax(0,1fr); gap:clamp(1.45rem,3.6vw,3.05rem); align-items:start }
-      .problem-setup { border-right:1px solid var(--line); padding-right:clamp(.75rem,2.15vw,1.7rem) }
     }
-    @media(min-width:960px) and (min-height:760px) {
-      .problem-setup { position:sticky; top:4.6rem }
-      #a3 .problem-setup { position:static }
+    @media(min-width:900px) and (min-height:540px) {
+      .problem-setup { position:sticky; top:4rem; max-block-size:calc(100dvh - 4.8rem) }
+      .problem-setup .solution-formula { flex:0 1 auto }
+      .formula-reference { overflow:auto; scrollbar-width:thin }
     }
     @media(max-width:679px) {
       .quiz-solution .page-nav div span { display:none }
     }
-    @container (max-width:36.5rem) {
+    @container (max-width:39rem) {
       .progress-pair { grid-template-columns:1fr }
-      .progress-pair > div + div { border-left:0; padding-left:0; border-top:1px solid #d5dcd4; padding-top:.32em }
     }
     @media print {
       #answers-main .worked { break-inside:auto }
-      .problem-setup { position:static }
+      .problem-setup { position:static; max-block-size:none }
+      .formula-reference { overflow:visible }
       .formula-progress,.answer-hero,.given-values { break-inside:avoid }
     }
   </style>
@@ -133,7 +160,7 @@
 </head>
 <body class="quiz-solution">
   <nav class="page-nav" aria-label="解説の移動">
-    <a href="quiz.html?p&amp;v=solution-layout">← 問題に戻る</a>
+    <a href="quiz.html?p&amp;v=study-colors">← 問題に戻る</a>
     <div id="answer-nav" hidden><a href="#a1">問1<span> 母平均</span></a><a href="#a2">問2<span> 母分散</span></a><a href="#a3">問3<span> 両方</span></a></div>
   </nav>
   <main class="gate" id="gate">
@@ -166,8 +193,10 @@
             </div>
             <div class="solution-stage solution-formula" data-stage="formula">
               <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
-              <p class="formula-note">母分散が既知なので、標準正規分布の \(z\) を使う。</p>
-              <div class="math">\[\bar X\pm z_{0.025}\sqrt{\frac{\sigma_x^2}{n}}\]</div>
+              <div class="formula-reference">
+                <p class="formula-note">母分散が既知なので、標準正規分布の \(z\) を使う。</p>
+                <div class="math">\[\bar X\pm z_{0.025}\sqrt{\frac{\sigma_x^2}{n}}\]</div>
+              </div>
             </div>
           </aside>
           <div class="problem-work">
@@ -233,11 +262,13 @@
             </div>
             <div class="solution-stage solution-formula" data-stage="formula">
               <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
-              <p class="formula-note">正規母集団の分散には χ² を使う。</p>
-              <div class="math">\[\begin{aligned}
-                \text{下限}&=\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#a34a22}\chi^2_{0.025}(n-1)}}\\[3pt]
-                \text{上限}&=\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#20645d}\chi^2_{0.975}(n-1)}}
-              \end{aligned}\]</div>
+              <div class="formula-reference">
+                <p class="formula-note">正規母集団の分散には χ² を使う。</p>
+                <div class="math">\[\begin{aligned}
+                  \text{下限}&=\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#a34a22}\chi^2_{0.025}(n-1)}}\\[3pt]
+                  \text{上限}&=\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#20645d}\chi^2_{0.975}(n-1)}}
+                \end{aligned}\]</div>
+              </div>
             </div>
           </aside>
           <div class="problem-work">
@@ -295,86 +326,103 @@
             </div>
             <div class="solution-stage solution-formula" data-stage="formula">
               <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
-              <div class="formula-pair">
-                <div class="formula-summaries"><div class="math">\[\bar X=\frac{\sum X_i}{n}\]</div><div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div></div>
-                <div><p class="formula-note">母分散が未知なので、母平均には \(t\)。</p><div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div></div>
-                <div><p class="formula-note">母分散には χ²。</p><div class="math">\[\begin{aligned}
-                  \text{下限}&=\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}}\\[3pt]
-                  \text{上限}&=\frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}
-                \end{aligned}\]</div></div>
+              <div class="formula-reference" tabindex="0" role="region" aria-label="問3の公式">
+                <div class="formula-pair">
+                  <div><p class="formula-note">母平均の99%区間 · \(t\)（母分散は未知）</p><div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div></div>
+                  <div><p class="formula-note">母分散の95%区間 · χ²</p>
+                    <div class="math variance-reference">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
+                  </div>
+                  <details class="sample-formulas">
+                    <summary>標本平均・標本不偏分散の公式</summary>
+                    <div class="formula-summaries"><div class="math">\[\bar X=\frac{\sum X_i}{n}\]</div><div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div></div>
+                  </details>
+                </div>
               </div>
             </div>
           </aside>
           <div class="problem-work">
             <div class="solution-stage" data-stage="calculation">
               <h3 class="stage-label"><span class="stage-number">③</span>代入と計算</h3>
-              <ol class="steps">
-                <li><h4>同じ標本から、二つの区間で使う値を求める</h4>
-                  <div class="math">\[\begin{aligned}
-                    \bar X&=\frac{49+54+47+53+48+49}{6}\\
-                    &=\frac{300}{6}=50\ \text{分}
-                  \end{aligned}\]</div>
-                  <div class="lookup-step">
-                    <figure class="deviations">
-                      <table><caption>平均50分からの差を、1回ずつ並べる</caption>
-                        <thead><tr><th scope="col">回</th><th scope="col">時間 (分)</th><th scope="col">偏差 (分)</th><th scope="col">偏差² (分²)</th></tr></thead>
-                        <tbody>
-                          <tr><th scope="row">1</th><td>49</td><td>−1</td><td>1</td></tr>
-                          <tr><th scope="row">2</th><td>54</td><td>4</td><td>16</td></tr>
-                          <tr><th scope="row">3</th><td>47</td><td>−3</td><td>9</td></tr>
-                          <tr><th scope="row">4</th><td>53</td><td>3</td><td>9</td></tr>
-                          <tr><th scope="row">5</th><td>48</td><td>−2</td><td>4</td></tr>
-                          <tr><th scope="row">6</th><td>49</td><td>−1</td><td>1</td></tr>
-                        </tbody>
-                        <tfoot><tr><th scope="row">合計</th><td>300</td><td>0</td><td>40</td></tr></tfoot>
-                      </table>
-                    </figure>
-                    <div>
-                      <p>自由度は <strong>6 − 1 = 5</strong>。偏差二乗和は <strong>40 分²</strong>。</p>
-                      <div class="math">\[\widehat{\sigma_x^2}=\frac{40}{6-1}=8\ \text{分}^2\]</div>
-                      <p>平均の区間には不偏分散8を使い、分散の区間には偏差二乗和40を使う。</p>
+              <section class="step-group">
+                <h4>標本の整理</h4>
+                <ol class="steps">
+                  <li><h5>標本平均と不偏分散を求める</h5>
+                    <div class="math">\[\begin{aligned}
+                      \bar X&=\frac{49+54+47+53+48+49}{6}\\
+                      &=\frac{300}{6}=50\ \text{分}
+                    \end{aligned}\]</div>
+                    <div class="lookup-step">
+                      <figure class="deviations">
+                        <table><caption>平均50分からの差を、1回ずつ並べる</caption>
+                          <thead><tr><th scope="col">回</th><th scope="col">時間 (分)</th><th scope="col">偏差 (分)</th><th scope="col">偏差² (分²)</th></tr></thead>
+                          <tbody>
+                            <tr><th scope="row">1</th><td>49</td><td>−1</td><td>1</td></tr>
+                            <tr><th scope="row">2</th><td>54</td><td>4</td><td>16</td></tr>
+                            <tr><th scope="row">3</th><td>47</td><td>−3</td><td>9</td></tr>
+                            <tr><th scope="row">4</th><td>53</td><td>3</td><td>9</td></tr>
+                            <tr><th scope="row">5</th><td>48</td><td>−2</td><td>4</td></tr>
+                            <tr><th scope="row">6</th><td>49</td><td>−1</td><td>1</td></tr>
+                          </tbody>
+                          <tfoot><tr><th scope="row">合計</th><td>300</td><td>0</td><td>40</td></tr></tfoot>
+                        </table>
+                      </figure>
+                      <div>
+                        <p>自由度は <strong>6 − 1 = 5</strong>。偏差二乗和は <strong>40 分²</strong>。</p>
+                        <div class="math">\[\widehat{\sigma_x^2}=\frac{40}{6-1}=8\ \text{分}^2\]</div>
+                        <p>平均の区間には不偏分散8を使い、分散の区間には偏差二乗和40を使う。</p>
+                      </div>
                     </div>
-                  </div>
-                  <div class="formula-progress" data-beat="t-inputs"></div>
-                  <div class="formula-progress" data-beat="chi5-inputs"></div>
-                </li>
-                <li><h4>母平均：t表から境界値を読む</h4>
-                  <div class="lookup-step">
-                    <p>両端に \((1-0.99)/2=0.005\) ずつ。t表の <strong>自由度5 × 上側0.005</strong> で <strong>4.0321</strong>。</p>
-                    <figure class="table-example">
-                      <table><caption>t分布表の抜粋（上側確率）</caption>
-                        <thead><tr><th scope="col">自由度</th><th scope="col">0.025</th><th scope="col">0.01</th><th scope="col" class="column">0.005</th></tr></thead>
-                        <tbody>
-                          <tr><th scope="row">4</th><td>2.7764</td><td>3.7469</td><td class="column">4.6041</td></tr>
-                          <tr class="row"><th scope="row">5</th><td>2.5706</td><td>3.3649</td><td class="hit">4.0321</td></tr>
-                          <tr><th scope="row">6</th><td>2.4469</td><td>3.1427</td><td class="column">3.7074</td></tr>
-                        </tbody>
-                      </table>
-                      <figcaption><a href="../week06/t-table.html?p" target="_blank" rel="noopener">t分布表の全体 ↗</a></figcaption>
+                    <div class="formula-progress" data-beat="t-inputs"></div>
+                    <div class="formula-progress" data-beat="chi5-inputs"></div>
+                  </li>
+                </ol>
+              </section>
+              <section class="step-group">
+                <h4>母平均の99%区間 · t</h4>
+                <ol class="steps" start="2" style="--step-start:1">
+                  <li><h5>t表から境界値を読む</h5>
+                    <div class="lookup-step">
+                      <p>両端に \((1-0.99)/2=0.005\) ずつ。t表の <strong>自由度5 × 上側0.005</strong> で <strong>4.0321</strong>。</p>
+                      <figure class="table-example">
+                        <table><caption>t分布表の抜粋（上側確率）</caption>
+                          <thead><tr><th scope="col">自由度</th><th scope="col">0.025</th><th scope="col">0.01</th><th scope="col" class="column">0.005</th></tr></thead>
+                          <tbody>
+                            <tr><th scope="row">4</th><td>2.7764</td><td>3.7469</td><td class="column">4.6041</td></tr>
+                            <tr class="row"><th scope="row">5</th><td>2.5706</td><td>3.3649</td><td class="hit">4.0321</td></tr>
+                            <tr><th scope="row">6</th><td>2.4469</td><td>3.1427</td><td class="column">3.7074</td></tr>
+                          </tbody>
+                        </table>
+                        <figcaption><a href="../week06/t-table.html?p" target="_blank" rel="noopener">t分布表の全体 ↗</a></figcaption>
+                      </figure>
+                    </div>
+                    <div class="formula-progress" data-beat="t-cutoff"></div>
+                  </li>
+                  <li><h5>標準誤差を求める</h5>
+                    <div class="math">\[\mathrm{SE}=\sqrt{\frac{8}{6}}\approx1.1547\ \text{分}\]</div>
+                    <div class="formula-progress" data-beat="t-se"></div>
+                  </li>
+                  <li><h5>誤差の幅を引く・足す</h5>
+                    <div class="math">\[\begin{aligned}50\pm4.0321\sqrt{\frac{8}{6}}&\approx50\pm4.6559\\50-4.6559&\approx{\color{#a34a22}45.34}\\50+4.6559&\approx{\color{#20645d}54.66}\end{aligned}\]</div>
+                    <div class="formula-progress" data-beat="t-margin"></div>
+                  </li>
+                </ol>
+              </section>
+              <section class="step-group">
+                <h4>母分散の95%区間 · χ²</h4>
+                <ol class="steps" start="5" style="--step-start:4">
+                  <li><h5>χ²表から二つの境界値を読む</h5>
+                    <p>こちらは95%なので、両端は2.5%ずつ。χ²表の自由度5の行で、上側 <strong>0.025</strong> と <strong>0.975</strong> の列を読む。</p>
+                    <figure class="table-example chi-excerpt" data-chi-df="5">
+                      <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
                     </figure>
-                  </div>
-                  <div class="formula-progress" data-beat="t-cutoff"></div>
-                </li>
-                <li><h4>母平均：標準誤差を求める</h4>
-                  <div class="math">\[\mathrm{SE}=\sqrt{\frac{8}{6}}\approx1.1547\ \text{分}\]</div>
-                  <div class="formula-progress" data-beat="t-se"></div>
-                </li>
-                <li><h4>母平均：誤差の幅を引く・足す</h4>
-                  <div class="math">\[\begin{aligned}50\pm4.0321\sqrt{\frac{8}{6}}&\approx50\pm4.6559\\50-4.6559&\approx{\color{#a34a22}45.34}\\50+4.6559&\approx{\color{#20645d}54.66}\end{aligned}\]</div>
-                  <div class="formula-progress" data-beat="t-margin"></div>
-                </li>
-                <li><h4>母分散：χ²表から二つの境界値を読む</h4>
-                  <p>こちらは95%なので、両端は2.5%ずつ。χ²表の自由度5の行で、上側 <strong>0.025</strong> と <strong>0.975</strong> の列を読む。</p>
-                  <figure class="table-example chi-excerpt" data-chi-df="5">
-                    <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
-                  </figure>
-                  <div class="formula-progress" data-beat="chi5-cutoffs"></div>
-                </li>
-                <li><h4>母分散：二つのχ²値で割る</h4>
-                  <div class="math">\[\begin{aligned}\text{下限}&=\frac{40}{{\color{#a34a22}12.8325}}\approx{\color{#a34a22}3.12}\\\text{上限}&=\frac{40}{{\color{#20645d}0.8312}}\approx{\color{#20645d}48.12}\end{aligned}\]</div>
-                  <div class="formula-progress" data-beat="chi5-bounds"></div>
-                </li>
-              </ol>
+                    <div class="formula-progress" data-beat="chi5-cutoffs"></div>
+                  </li>
+                  <li><h5>二つのχ²値で割る</h5>
+                    <div class="math">\[\begin{aligned}\text{下限}&=\frac{40}{{\color{#a34a22}12.8325}}\approx{\color{#a34a22}3.12}\\\text{上限}&=\frac{40}{{\color{#20645d}0.8312}}\approx{\color{#20645d}48.12}\end{aligned}\]</div>
+                    <div class="formula-progress" data-beat="chi5-bounds"></div>
+                  </li>
+                </ol>
+              </section>
             </div>
             <div class="solution-stage answer-stage" data-stage="answer">
               <h3 class="stage-label"><span class="stage-number">④</span>答え</h3>
@@ -401,7 +449,7 @@
   <script>
     function drawFormulaProgress(main) {
       const tex = String.raw;
-      const ink = { dim:'#667b83', active:'#14665b', lower:'#a34a22', upper:'#20645d' };
+      const ink = { dim:'#66757c', active:'#514273', lower:'#a34a22', upper:'#20645d' };
       const paint = (part,tone='dim') => tex`{\color{${ink[tone]}}${part}}`;
       const mean = (shape, values, focus) => {
         const lit = (...terms) => terms.some(term=>focus.includes(term))?'active':'dim';
