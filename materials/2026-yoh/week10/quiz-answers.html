@@ -7,71 +7,123 @@
   <title>Week 10 · クイズの解説</title>
   <link rel="stylesheet" href="../week08/quiz.css">
   <style>
-    #answers-main { --warm:#a34a22; --cool:#20645d; --muted:#51686d; max-width:1120px }
-    .answer-index { display:flex; flex-wrap:wrap; gap:.35em 1.25em; font-size:.77em; margin:0 0 1.5em }
-    .solution-stage { margin:1.05em 0 0 }
-    .stage-label { font-size:clamp(1.25rem,2.8vw,1.72rem); font-weight:750; line-height:1.3; color:#203b43; margin:0 0 .44em }
-    .solution-stage p { font-size:.82em; margin:.35em 0; color:var(--muted) }
-    .solution-stage strong { color:#203b43 }
-    .solution-stage .math { font-size:clamp(.86rem,1.95vw,1.3rem); padding:.2em .1em }
-    .solution-stage mjx-container[display] { margin:.5em 0!important }
-    .solution-formula .math { background:#edf1ed; font-size:clamp(.88rem,2.3vw,1.46rem); padding:.35em .6em }
-    .steps { margin:0; padding:0; list-style:none; counter-reset:step; display:grid; gap:1.2em }
+    .quiz-solution {
+      --paper:#fbfaf7; --ink:#233537; --muted:#526264; --line:#d9dfda;
+      --cool:#20645d; --warm:#a34a22;
+      background:var(--paper); color:var(--ink); font-size:clamp(1rem,1.45vw,1.125rem); line-height:1.72;
+    }
+    .quiz-solution .page-nav {
+      align-items:center; padding:.65rem max(1.25rem,calc((100% - 71rem)/2));
+      border-bottom:1px solid var(--line); background:#fbfaf7f5; font-size:.88rem;
+    }
+    .quiz-solution .page-nav div { gap:clamp(.55rem,2vw,1.4rem) }
+    .quiz-solution .page-nav a { color:var(--muted); padding:.15rem 0; border-radius:0; background:none }
+    .quiz-solution .page-nav a:hover { color:var(--ink); text-decoration:underline }
+    .quiz-solution .page-nav a:focus-visible { outline-offset:3px }
+    #answers-main { max-width:77rem; padding:clamp(2rem,4vw,3.2rem) clamp(1.25rem,4vw,3rem) 5rem }
+    .answer-heading { margin-bottom:clamp(1.9rem,4vw,3.25rem) }
+    .answer-heading p { margin:0; font-size:.82rem; color:var(--muted) }
+    .answer-heading h1 { font-size:clamp(2rem,4vw,3.25rem); margin:.25rem 0 0; line-height:1.22 }
+    #answers-main .worked { padding:clamp(1.75rem,4.5vw,3.5rem) 0; border-color:var(--line); scroll-margin-top:0 }
+    #answers-main .worked:first-of-type { padding-top:0 }
+    #answers-main .worked h2 { font-size:clamp(1.5rem,3vw,2.15rem); line-height:1.35; margin:0 0 1.45rem }
+    #answers-main .worked h2 > span {
+      display:inline-block; font-size:.85rem; margin-right:1em; color:var(--muted); font-weight:650; vertical-align:.22em;
+    }
+    .worked-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:1.4rem }
+    .problem-setup,.problem-work { min-width:0 }
+    .problem-work { container-type:inline-size }
+    .problem-setup .solution-stage + .solution-stage { margin-top:1.65rem }
+    .stage-label {
+      display:flex; align-items:baseline; gap:.52em; color:var(--ink);
+      font-size:clamp(1.06rem,1.7vw,1.29rem); font-weight:720; line-height:1.4; margin:0 0 .65em;
+    }
+    .stage-number { font-size:1.2em; line-height:1; font-weight:650; color:var(--muted) }
+    .solution-stage p { margin:.45rem 0; max-width:62ch }
+    .solution-stage strong { font-weight:700; color:var(--ink) }
+    .given-values {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem .85rem;
+      margin:.82rem 0; font-variant-numeric:tabular-nums;
+    }
+    .given-values dt,.sample-heading { margin:0; color:var(--muted); font-size:.78rem; line-height:1.45; font-weight:500 }
+    .given-values dd { margin:.16em 0 0; font-size:clamp(1.65rem,3.5vw,2.4rem); font-weight:740; line-height:1.1; letter-spacing:-.04em }
+    .given-values small,.sample-heading small { font-size:.52em; font-weight:560; letter-spacing:0; margin-left:.23em; color:var(--muted) }
+    .sample-heading small { font-size:1em }
+    .given-sample {
+      display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); max-width:23rem; margin:.37rem 0 1.05rem; padding:0;
+      list-style:none; font-variant-numeric:tabular-nums; color:var(--ink); font-size:clamp(1.25rem,2.5vw,1.65rem); line-height:1.2; font-weight:740;
+    }
+    .solution-stage :is(.given-note,.formula-note) { font-size:.84rem; line-height:1.62; color:var(--muted); margin:.72em 0 }
+    .solution-stage .math { font-size:clamp(.98rem,2vw,1.32rem); padding:.12em .12em }
+    .solution-stage mjx-container[display] { margin:.68em 0!important }
+    .solution-formula .math { font-size:clamp(.9rem,1.65vw,1.22rem); padding:.08em 0 }
+    .formula-pair { display:grid; gap:.45rem }
+    .formula-summaries mjx-container[display] { margin:.4em 0!important }
+    .steps { margin:0; padding:0; list-style:none; counter-reset:step; display:grid; gap:1.55rem }
     .steps > li { min-width:0; counter-increment:step }
-    .steps h4 { margin:0; color:var(--muted); font-size:clamp(.86rem,1.8vw,1.03rem) }
-    .steps h4::before { content:counter(step) "　"; color:var(--cool); font-variant-numeric:tabular-nums }
-    .lookup-step { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.5em 1em; align-items:center }
+    .steps > li + li { padding-top:1.25rem; border-top:1px solid var(--line) }
+    .steps h4 { margin:0 0 .46em; color:var(--muted); font-size:.96rem; line-height:1.5; font-weight:650 }
+    .steps h4::before { content:counter(step) "."; margin-right:.62em; font-weight:500; font-variant-numeric:tabular-nums }
+    .lookup-step { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.5rem 1rem; align-items:center }
     .lookup-step > * { min-width:0 }
-    .table-example { --focus:var(--cool); --tint:#e2eee8; max-width:26rem; margin:.48em 0 }
-    .table-example table,.deviations table { table-layout:fixed; text-align:center; font-size:clamp(.71rem,1.65vw,1.06rem) }
-    .table-example :is(th,td),.deviations :is(th,td) { padding:.32em .13em; text-align:center; font-size:inherit }
-    .table-example caption,.deviations caption { text-align:left; margin-bottom:.35em; color:var(--muted); font-size:.93em }
+    .table-example,.deviations { --focus:var(--cool); --tint:#e8efea; margin:.7rem 0; max-width:25rem }
+    .table-example table,.deviations table { table-layout:fixed; text-align:center; font-size:clamp(.75rem,1.45vw,.9rem) }
+    .table-example :is(th,td),.deviations :is(th,td) { padding:.34em .15em; text-align:center; font-size:inherit; border-color:var(--line) }
+    .table-example th,.deviations th { background:transparent; font-weight:650 }
+    .table-example caption,.deviations caption { text-align:left; margin-bottom:.3rem; color:var(--muted); font-size:.9em }
     .table-example :is(.row > *, .column) { background:var(--tint) }
     .table-example .row th,.table-example thead .column { color:var(--focus) }
-    .table-example .hit { background:var(--focus); color:#fff; font-weight:750 }
-    .chi-excerpt { max-width:34rem }
-    .chi-excerpt .low-col { background:#f6e8db; color:var(--warm) }
+    .table-example .hit { background:var(--focus); color:#fff; font-weight:740 }
+    .chi-excerpt { max-width:31rem }
+    .chi-excerpt .low-col { background:#f5eae0; color:var(--warm) }
     .chi-excerpt .low-hit { background:var(--warm); color:#fff }
-    .chi-excerpt :is(th,td) { font-size:clamp(.62rem,1.65vw,1.06rem) }
-    .deviations { max-width:31rem; margin:.6em 0 }
-    .deviations tfoot { background:#e2eee8 }
-    .table-example figcaption,.deviations figcaption { font-size:.68em }
-    .formula-pair { display:grid; gap:.45em }
-    .formula-progress { margin:.65em 0 0; padding:.42em .7em .12em; border-left:3px solid var(--cool); background:#eef2ee }
-    .formula-progress .progress-heading { color:var(--cool); font-size:.77em; margin:0 0 .3em; font-weight:750 }
-    .formula-progress .progress-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.18em .85em }
+    .chi-excerpt :is(th,td) { font-size:clamp(.65rem,1.46vw,.86rem) }
+    .deviations tfoot { background:#eef0eb }
+    .table-example figcaption,.deviations figcaption { font-size:.76rem; margin-top:.32rem }
+    .formula-progress { margin:.76rem 0 0; padding:.08rem 0 .1rem }
+    .formula-progress .progress-heading { color:var(--muted); font-size:.79rem; margin:0 0 .34em }
+    .progress-pair {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem .95rem;
+      padding:.48em .72em .3em; background:#eff1ec;
+    }
     .progress-pair > div { min-width:0 }
-    .progress-pair > div + div { border-left:1px solid #cad6d1; padding-left:.85em }
-    .progress-pair small { display:block; font-size:.62em; color:var(--muted); font-weight:650 }
-    .formula-progress .math { font-size:clamp(.87rem,2.1vw,1.28rem); padding:0 }
-    .formula-progress mjx-container[display] { margin:.32em 0!important }
-    .answer-stage { margin-top:1.3em; border-top:1px solid #d3dfda; padding-top:.65em }
-    .answer-hero { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:center; gap:.35em 1.4em; margin-bottom:.65em }
+    .progress-pair > div + div { border-left:1px solid #d5dcd4; padding-left:.9em }
+    .progress-pair small { display:block; font-size:.7rem; color:var(--muted); font-weight:520 }
+    .formula-progress .math { font-size:clamp(.92rem,1.65vw,1.15rem); padding:0 }
+    .formula-progress mjx-container[display] { margin:.48em 0!important }
+    .answer-stage { margin-top:1.8rem; padding-top:1.05rem; border-top:1px solid var(--line) }
+    .answer-hero { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:.3rem 1.25rem; margin-bottom:.75rem }
     .answer-hero figure { margin:0; min-width:0 }
     .answer-hero svg { background:transparent }
-    .answer-metric { margin:0; font-variant-numeric:tabular-nums }
-    .answer-metric dt { color:var(--muted); font-size:.76em }
-    .answer-metric dd { margin:0; font-size:clamp(1.45rem,4.3vw,3.08rem); line-height:1.1; letter-spacing:-.045em; font-weight:750; white-space:nowrap }
-    .answer-metric small { font-size:.46em; letter-spacing:0; margin-left:.3em }
+    .answer-hero figcaption { font-size:.79rem; color:var(--muted); margin-top:.2rem }
+    .answer-metric { margin:0; font-variant-numeric:tabular-nums; grid-row:1 }
+    .answer-metric dt { color:var(--muted); font-size:.82rem }
+    .answer-metric dd { margin:.1em 0; font-size:clamp(1.55rem,3vw,2.15rem); line-height:1.15; letter-spacing:-.035em; font-weight:740; white-space:nowrap }
+    .answer-metric small { font-size:.54em; letter-spacing:0; margin-left:.22em; color:var(--muted) }
     .lower { color:var(--warm) } .upper { color:var(--cool) }
-    .excel-bridge { margin-top:1.45em; border-top:2px solid var(--cool); padding-top:.85em }
-    .excel-bridge h3 { margin:0; color:var(--cool); font-size:clamp(1.25rem,2.8vw,1.72rem) }
-    .excel-bridge h4 { color:var(--muted); font-size:clamp(.86rem,1.8vw,1.03rem); margin:1em 0 .28em }
-    .excel-bridge p { color:var(--muted); font-size:.77em; line-height:1.67; margin:.48em 0 }
-    .excel-bridge code { font-family:ui-monospace,"SF Mono",Consolas,monospace; color:#204e48 }
-    .excel-scroll { overflow-x:auto; max-width:43rem; margin:.7em 0 }
-    .excel-table { font-size:clamp(.71rem,1.65vw,1rem); min-width:18.4rem }
-    .excel-table caption { text-align:left; font-weight:650; color:var(--muted); margin-bottom:.35em }
-    .excel-table :is(th,td) { text-align:left; padding:.36em .46em; font-size:inherit }
-    .excel-table th:first-child,.excel-table td:nth-child(3) { white-space:nowrap }
-    .excel-table :is(th,td):last-child { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap }
-    .excel-table :is(.lower,.upper) { font-weight:750 }
-    @media(max-width:650px) {
-      .answer-hero { grid-template-columns:1fr }
-      .answer-hero .answer-metric { grid-row:1 }
-      .lookup-step { gap:.35em }
-      .formula-progress .progress-pair { grid-template-columns:1fr }
-      .progress-pair > div + div { border-left:0; padding-left:0; border-top:1px solid #cad6d1; padding-top:.24em }
+    @media(min-width:680px) {
+      .answer-hero { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) }
+      .answer-metric { grid-row:auto }
+    }
+    @media(min-width:900px) {
+      .worked-layout { grid-template-columns:minmax(16.2rem,29%) minmax(0,1fr); gap:clamp(1.45rem,3.6vw,3.05rem); align-items:start }
+      .problem-setup { border-right:1px solid var(--line); padding-right:clamp(.75rem,2.15vw,1.7rem) }
+    }
+    @media(min-width:960px) and (min-height:760px) {
+      .problem-setup { position:sticky; top:4.6rem }
+      #a3 .problem-setup { position:static }
+    }
+    @media(max-width:679px) {
+      .quiz-solution .page-nav div span { display:none }
+    }
+    @container (max-width:36.5rem) {
+      .progress-pair { grid-template-columns:1fr }
+      .progress-pair > div + div { border-left:0; padding-left:0; border-top:1px solid #d5dcd4; padding-top:.32em }
+    }
+    @media print {
+      #answers-main .worked { break-inside:auto }
+      .problem-setup { position:static }
+      .formula-progress,.answer-hero,.given-values { break-inside:avoid }
     }
   </style>
   <script src="../../../assets/preview-access.js"></script>
@@ -79,8 +131,11 @@
   <script>window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
 </head>
-<body>
-  <nav class="page-nav"><a href="quiz.html?p&amp;v=al-intervals">問題に戻る</a></nav>
+<body class="quiz-solution">
+  <nav class="page-nav" aria-label="解説の移動">
+    <a href="quiz.html?p&amp;v=solution-layout">← 問題に戻る</a>
+    <div id="answer-nav" hidden><a href="#a1">問1<span> 母平均</span></a><a href="#a2">問2<span> 母分散</span></a><a href="#a3">問3<span> 両方</span></a></div>
+  </nav>
   <main class="gate" id="gate">
     <h1>クイズの解説</h1>
     <form id="unlock-form">
@@ -91,303 +146,255 @@
   </main>
   <template id="answer-content">
     <main id="answers-main" tabindex="-1">
-      <h1>クイズの解説</h1>
-      <nav class="answer-index" aria-label="解説の目次"><a href="#a1">問1　母平均</a><a href="#a2">問2　母分散</a><a href="#a3">問3　両方の区間</a></nav>
+      <header class="answer-heading">
+        <p>第10週 · 区間推定</p>
+        <h1>クイズの解説</h1>
+      </header>
       <section class="worked" id="a1">
         <h2><span>問1</span>カフェの給水機</h2>
-        <div class="solution-stage" data-stage="given">
-          <h3 class="stage-label">① 与えられた条件</h3>
-          <p>独立な測定16回。標本平均502 mL、母分散36 mL²（既知）。求めるのは母平均の95%信頼区間。</p>
-        </div>
-        <div class="solution-stage solution-formula" data-stage="formula">
-          <h3 class="stage-label">② 公式</h3>
-          <p>正規分布の母平均を推定し、母分散が分かっているので、標準正規分布の \(z\) を使う。</p>
-          <div class="math">\[\bar X\pm z_{0.025}\sqrt{\frac{\sigma_x^2}{n}}\]</div>
-        </div>
-        <div class="solution-stage" data-stage="calculation">
-          <h3 class="stage-label">③ 代入と計算</h3>
-          <ol class="steps">
-            <li><h4>標準誤差を求める</h4>
-              <div class="math">\[\sqrt{\frac{\sigma_x^2}{n}}=\sqrt{\frac{36}{16}}=1.50\ \mathrm{mL}\]</div>
-              <div class="formula-progress" data-beat="z-se"></div>
-            </li>
-            <li><h4>右側面積から \(z\) を読む</h4>
-              <div class="lookup-step">
-                <p>中央95%の外側は \((1-0.95)/2=0.025\) ずつ。Z表の中で右側面積 <strong>0.02500</strong> を探す。行1.9と列0.06を足して <strong>1.96</strong>。</p>
-                <figure class="table-example">
-                  <table><caption>標準正規分布表の抜粋（右側確率）</caption>
-                    <thead><tr><th scope="col">z</th><th scope="col">0.05</th><th scope="col" class="column">0.06</th><th scope="col">0.07</th></tr></thead>
-                    <tbody>
-                      <tr><th scope="row">1.8</th><td>0.03216</td><td class="column">0.03144</td><td>0.03074</td></tr>
-                      <tr class="row"><th scope="row">1.9</th><td>0.02559</td><td class="hit">0.02500</td><td>0.02442</td></tr>
-                      <tr><th scope="row">2.0</th><td>0.02018</td><td class="column">0.01970</td><td>0.01923</td></tr>
-                    </tbody>
-                  </table>
-                  <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
+        <div class="worked-layout">
+          <aside class="problem-setup" aria-label="条件と公式">
+            <div class="solution-stage" data-stage="given">
+              <h3 class="stage-label"><span class="stage-number">①</span>与えられた条件</h3>
+              <dl class="given-values">
+                <div><dt>標本数</dt><dd>16<small>回</small></dd></div>
+                <div><dt>標本平均</dt><dd>502<small>mL</small></dd></div>
+                <div><dt>母分散（既知）</dt><dd>36<small>mL²</small></dd></div>
+                <div><dt>信頼水準</dt><dd>95<small>%</small></dd></div>
+              </dl>
+              <p class="given-note">独立な測定から母平均の区間を求める。</p>
+            </div>
+            <div class="solution-stage solution-formula" data-stage="formula">
+              <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
+              <p class="formula-note">母分散が既知なので、標準正規分布の \(z\) を使う。</p>
+              <div class="math">\[\bar X\pm z_{0.025}\sqrt{\frac{\sigma_x^2}{n}}\]</div>
+            </div>
+          </aside>
+          <div class="problem-work">
+            <div class="solution-stage" data-stage="calculation">
+              <h3 class="stage-label"><span class="stage-number">③</span>代入と計算</h3>
+              <ol class="steps">
+                <li><h4>標準誤差を求める</h4>
+                  <div class="math">\[\sqrt{\frac{\sigma_x^2}{n}}=\sqrt{\frac{36}{16}}=1.50\ \mathrm{mL}\]</div>
+                  <div class="formula-progress" data-beat="z-se"></div>
+                </li>
+                <li><h4>右側面積から \(z\) を読む</h4>
+                  <div class="lookup-step">
+                    <p>中央95%の外側は \((1-0.95)/2=0.025\) ずつ。Z表の中で右側面積 <strong>0.02500</strong> を探す。行1.9と列0.06を足して <strong>1.96</strong>。</p>
+                    <figure class="table-example">
+                      <table><caption>標準正規分布表の抜粋（右側確率）</caption>
+                        <thead><tr><th scope="col">z</th><th scope="col">0.05</th><th scope="col" class="column">0.06</th><th scope="col">0.07</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">1.8</th><td>0.03216</td><td class="column">0.03144</td><td>0.03074</td></tr>
+                          <tr class="row"><th scope="row">1.9</th><td>0.02559</td><td class="hit">0.02500</td><td>0.02442</td></tr>
+                          <tr><th scope="row">2.0</th><td>0.02018</td><td class="column">0.01970</td><td>0.01923</td></tr>
+                        </tbody>
+                      </table>
+                      <figcaption><a href="../week05/normal-upper-tail-table.html?p" target="_blank" rel="noopener">標準正規分布表の全体 ↗</a></figcaption>
+                    </figure>
+                  </div>
+                  <div class="formula-progress" data-beat="z-cutoff"></div>
+                </li>
+                <li><h4>標本平均から引く・足す</h4>
+                  <div class="math">\[\begin{aligned}
+                    502\pm1.96\sqrt{\frac{36}{16}}&=502\pm1.96\times1.50\\
+                    &=502\pm2.94
+                  \end{aligned}\]</div>
+                  <div class="math">\[\begin{aligned}502-2.94&=\color{#a34a22}{499.06}\\502+2.94&=\color{#20645d}{504.94}\end{aligned}\]</div>
+                  <div class="formula-progress" data-beat="z-margin"></div>
+                </li>
+              </ol>
+            </div>
+            <div class="solution-stage answer-stage" data-stage="answer">
+              <h3 class="stage-label"><span class="stage-number">④</span>答え</h3>
+              <div class="answer-hero">
+                <figure>
+                  <svg data-interval="499.06 502 504.94" data-axis="497 507" data-point-label="標本平均 502" viewBox="0 0 600 128" role="img" aria-label="区間の下限499.06、標本平均502、上限504.94 mL。"></svg>
+                  <figcaption>標本平均502 mLを中心に、左右へ2.94 mLずつ。</figcaption>
                 </figure>
+                <dl class="answer-metric"><dt>母平均の95%信頼区間</dt><dd><span class="lower">499.06</span>–<span class="upper">504.94</span><small>mL</small></dd></dl>
               </div>
-              <div class="formula-progress" data-beat="z-cutoff"></div>
-            </li>
-            <li><h4>標本平均から引く・足す</h4>
-              <div class="math">\[502\pm1.96\sqrt{\frac{36}{16}}=502\pm1.96\times1.50=502\pm2.94\]</div>
-              <div class="math">\[\begin{aligned}502-2.94&=\color{#a34a22}{499.06}\\502+2.94&=\color{#20645d}{504.94}\end{aligned}\]</div>
-              <div class="formula-progress" data-beat="z-margin"></div>
-            </li>
-          </ol>
-        </div>
-        <div class="solution-stage answer-stage" data-stage="answer">
-          <h3 class="stage-label">④ 答え</h3>
-          <div class="answer-hero">
-            <figure>
-              <svg data-interval="499.06 502 504.94" data-axis="497 507" data-point-label="標本平均 502" viewBox="0 0 600 128" role="img" aria-label="区間の下限499.06、標本平均502、上限504.94 mL。"></svg>
-              <figcaption>標本平均502 mLを中心に、左右へ2.94 mLずつ。</figcaption>
-            </figure>
-            <dl class="answer-metric"><dt>母平均の95%信頼区間</dt><dd><span class="lower">499.06</span>–<span class="upper">504.94</span><small>mL</small></dd></dl>
+            </div>
           </div>
         </div>
-        <section class="excel-bridge" aria-labelledby="excel-q1">
-          <h3 id="excel-q1">⑤ Excelで再現：母平均の95%信頼区間</h3>
-          <p>新しいシートに、このクイズの値を <code>B2:B5</code> に入力する。次に <code>B6</code> から順に数式を入力する。</p>
-          <div class="excel-scroll">
-            <table class="excel-table">
-              <caption>問1：給水量</caption>
-              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
-              <tbody>
-                <tr><th scope="row"><code>B2</code></th><td>標本数</td><td><code>16</code></td><td>16</td></tr>
-                <tr><th scope="row"><code>B3</code></th><td>標本平均 (mL)</td><td><code>502</code></td><td>502</td></tr>
-                <tr><th scope="row"><code>B4</code></th><td>母分散 (mL²)</td><td><code>36</code></td><td>36</td></tr>
-                <tr><th scope="row"><code>B5</code></th><td>信頼水準</td><td><code>95%</code></td><td>95%</td></tr>
-                <tr><th scope="row"><code>B6</code></th><td>片側の面積</td><td><code>=(1-B5)/2</code></td><td>0.025</td></tr>
-                <tr><th scope="row"><code>B7</code></th><td>Zの境界値</td><td><code>=NORM.S.INV(1-B6)</code></td><td>1.9600</td></tr>
-                <tr><th scope="row"><code>B8</code></th><td>標準誤差 (mL)</td><td><code>=SQRT(B4/B2)</code></td><td>1.5000</td></tr>
-                <tr><th scope="row"><code>B9</code></th><td>誤差の幅 (mL)</td><td><code>=B7*B8</code></td><td>2.94</td></tr>
-                <tr><th scope="row"><code>B10</code></th><td>下限 (mL)</td><td><code>=B3-B9</code></td><td class="lower">499.06</td></tr>
-                <tr><th scope="row"><code>B11</code></th><td>上限 (mL)</td><td><code>=B3+B9</code></td><td class="upper">504.94</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p><a href="https://support.microsoft.com/en-us/excel/functions/norm-s-inv-function" target="_blank" rel="noopener"><code>NORM.S.INV</code></a> に入れるのは<strong>左側の面積</strong>。Z表で読んだ右側の <code>0.025</code> を <code>1 − 0.025</code> に変える。</p>
-          <p>「表示結果」は確認用。途中の値は丸めず、下限と上限を小数第2位まで表示する。</p>
-        </section>
       </section>
       <section class="worked" id="a2">
         <h2><span>問2</span>配送ロボットの受け渡し</h2>
-        <div class="solution-stage" data-stage="given">
-          <h3 class="stage-label">① 与えられた条件</h3>
-          <p>正規分布を仮定。独立な測定13回、標本不偏分散9 秒²。求めるのは母分散の95%信頼区間。</p>
-        </div>
-        <div class="solution-stage solution-formula" data-stage="formula">
-          <h3 class="stage-label">② 公式</h3>
-          <p>正規母集団の分散を推定するので、χ²分布を使う。</p>
-          <div class="math">\[\left[\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{(n-1)\widehat{\sigma_x^2}}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div>
-        </div>
-        <div class="solution-stage" data-stage="calculation">
-          <h3 class="stage-label">③ 代入と計算</h3>
-          <ol class="steps">
-            <li><h4>自由度と偏差二乗和を出す</h4>
-              <div class="math">\[\begin{aligned}\nu&=n-1=13-1=12\\\sum(X_i-\bar X)^2&=(n-1)\widehat{\sigma_x^2}=12\times9=108\ \text{秒}^2\end{aligned}\]</div>
-              <div class="formula-progress" data-beat="chi12-inputs"></div>
-            </li>
-            <li><h4>自由度12の行で二つのχ²値を読む</h4>
-              <p>両端に2.5%ずつ残る。表は右側の面積なので、左の境界の列は <strong>0.975</strong>、右の境界の列は <strong>0.025</strong>。</p>
-              <figure class="table-example chi-excerpt" data-chi-df="12">
-                <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
-              </figure>
-              <div class="formula-progress" data-beat="chi12-cutoffs"></div>
-            </li>
-            <li><h4>偏差二乗和を、表から読んだ値で割る</h4>
-              <div class="math">\[\begin{aligned}\text{下限}&=\frac{108}{{\color{#a34a22}23.3367}}\approx{\color{#a34a22}4.63}\\\text{上限}&=\frac{108}{{\color{#20645d}4.4038}}\approx{\color{#20645d}24.52}\end{aligned}\]</div>
-              <p>分子はどちらも108。大きいχ²値23.3367で割る方が、小さい答え（下限）になる。</p>
-              <div class="formula-progress" data-beat="chi12-bounds"></div>
-            </li>
-          </ol>
-        </div>
-        <div class="solution-stage answer-stage" data-stage="answer">
-          <h3 class="stage-label">④ 答え</h3>
-          <div class="answer-hero">
-            <figure>
-              <svg data-interval="4.63 9 24.52" data-axis="0 28" data-point-label="標本不偏分散 9" viewBox="0 0 600 128" role="img" aria-label="区間の下限4.63、標本不偏分散9、上限24.52 秒の二乗。"></svg>
-              <figcaption>点は標本不偏分散。母分散の区間の単位は秒²で、点の左右の幅は異なる。</figcaption>
-            </figure>
-            <dl class="answer-metric"><dt>母分散の95%信頼区間</dt><dd><span class="lower">4.63</span>–<span class="upper">24.52</span><small>秒²</small></dd></dl>
+        <div class="worked-layout">
+          <aside class="problem-setup" aria-label="条件と公式">
+            <div class="solution-stage" data-stage="given">
+              <h3 class="stage-label"><span class="stage-number">①</span>与えられた条件</h3>
+              <dl class="given-values">
+                <div><dt>標本数</dt><dd>13<small>回</small></dd></div>
+                <div><dt>標本不偏分散</dt><dd>9<small>秒²</small></dd></div>
+                <div><dt>信頼水準</dt><dd>95<small>%</small></dd></div>
+              </dl>
+              <p class="given-note">正規分布を仮定。独立な測定から母分散の区間を求める。</p>
+            </div>
+            <div class="solution-stage solution-formula" data-stage="formula">
+              <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
+              <p class="formula-note">正規母集団の分散には χ² を使う。</p>
+              <div class="math">\[\begin{aligned}
+                \text{下限}&=\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#a34a22}\chi^2_{0.025}(n-1)}}\\[3pt]
+                \text{上限}&=\frac{(n-1)\widehat{\sigma_x^2}}{{\color{#20645d}\chi^2_{0.975}(n-1)}}
+              \end{aligned}\]</div>
+            </div>
+          </aside>
+          <div class="problem-work">
+            <div class="solution-stage" data-stage="calculation">
+              <h3 class="stage-label"><span class="stage-number">③</span>代入と計算</h3>
+              <ol class="steps">
+                <li><h4>自由度と偏差二乗和を出す</h4>
+                  <div class="math">\[\begin{aligned}
+                    \nu&=n-1=13-1=12\\
+                    \sum(X_i-\bar X)^2&=(n-1)\widehat{\sigma_x^2}\\
+                    &=12\times9=108\ \text{秒}^2
+                  \end{aligned}\]</div>
+                  <div class="formula-progress" data-beat="chi12-inputs"></div>
+                </li>
+                <li><h4>自由度12の行で二つのχ²値を読む</h4>
+                  <p>両端に2.5%ずつ残る。表は右側の面積なので、左の境界の列は <strong>0.975</strong>、右の境界の列は <strong>0.025</strong>。</p>
+                  <figure class="table-example chi-excerpt" data-chi-df="12">
+                    <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
+                  </figure>
+                  <div class="formula-progress" data-beat="chi12-cutoffs"></div>
+                </li>
+                <li><h4>偏差二乗和を、表から読んだ値で割る</h4>
+                  <div class="math">\[\begin{aligned}\text{下限}&=\frac{108}{{\color{#a34a22}23.3367}}\approx{\color{#a34a22}4.63}\\\text{上限}&=\frac{108}{{\color{#20645d}4.4038}}\approx{\color{#20645d}24.52}\end{aligned}\]</div>
+                  <p>分子はどちらも108。大きいχ²値23.3367で割る方が、小さい答え（下限）になる。</p>
+                  <div class="formula-progress" data-beat="chi12-bounds"></div>
+                </li>
+              </ol>
+            </div>
+            <div class="solution-stage answer-stage" data-stage="answer">
+              <h3 class="stage-label"><span class="stage-number">④</span>答え</h3>
+              <div class="answer-hero">
+                <figure>
+                  <svg data-interval="4.63 9 24.52" data-axis="0 28" data-point-label="標本不偏分散 9" viewBox="0 0 600 128" role="img" aria-label="区間の下限4.63、標本不偏分散9、上限24.52 秒の二乗。"></svg>
+                  <figcaption>点は標本不偏分散。母分散の区間の単位は秒²で、点の左右の幅は異なる。</figcaption>
+                </figure>
+                <dl class="answer-metric"><dt>母分散の95%信頼区間</dt><dd><span class="lower">4.63</span>–<span class="upper">24.52</span><small>秒²</small></dd></dl>
+              </div>
+            </div>
           </div>
         </div>
-        <section class="excel-bridge" aria-labelledby="excel-q2">
-          <h3 id="excel-q2">⑤ Excelで再現：母分散の95%信頼区間</h3>
-          <p>問1とは別のシートに、クイズの値を <code>B2:B4</code> に入力する。次に <code>B5</code> から順に数式を入力する。</p>
-          <div class="excel-scroll">
-            <table class="excel-table">
-              <caption>問2：ロボットの受け渡し時間</caption>
-              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
-              <tbody>
-                <tr><th scope="row"><code>B2</code></th><td>標本数</td><td><code>13</code></td><td>13</td></tr>
-                <tr><th scope="row"><code>B3</code></th><td>標本不偏分散 (秒²)</td><td><code>9</code></td><td>9</td></tr>
-                <tr><th scope="row"><code>B4</code></th><td>信頼水準</td><td><code>95%</code></td><td>95%</td></tr>
-                <tr><th scope="row"><code>B5</code></th><td>自由度</td><td><code>=B2-1</code></td><td>12</td></tr>
-                <tr><th scope="row"><code>B6</code></th><td>偏差二乗和 (秒²)</td><td><code>=B5*B3</code></td><td>108</td></tr>
-                <tr><th scope="row"><code>B7</code></th><td>片側の面積</td><td><code>=(1-B4)/2</code></td><td>0.025</td></tr>
-                <tr><th scope="row"><code>B8</code></th><td>χ²値：右側0.025</td><td><code>=CHISQ.INV.RT(B7,B5)</code></td><td class="lower">23.3367</td></tr>
-                <tr><th scope="row"><code>B9</code></th><td>χ²値：右側0.975</td><td><code>=CHISQ.INV.RT(1-B7,B5)</code></td><td class="upper">4.4038</td></tr>
-                <tr><th scope="row"><code>B10</code></th><td>下限 (秒²)</td><td><code>=B6/B8</code></td><td class="lower">4.63</td></tr>
-                <tr><th scope="row"><code>B11</code></th><td>上限 (秒²)</td><td><code>=B6/B9</code></td><td class="upper">24.52</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p><a href="https://support.microsoft.com/en-us/excel/functions/chisq-inv-rt-function" target="_blank" rel="noopener"><code>CHISQ.INV.RT</code></a> に入れるのは<strong>右側の面積</strong>。同じ偏差二乗和を、大きいχ²値で割ると下限、小さいχ²値で割ると上限になる。</p>
-        </section>
       </section>
       <section class="worked" id="a3">
         <h2><span>問3</span>3Dプリンターの造形時間</h2>
-        <div class="solution-stage" data-stage="given">
-          <h3 class="stage-label">① 与えられた条件</h3>
-          <p>独立な6回の測定：<strong>49、54、47、53、48、49 分</strong>。正規分布を仮定し、母分散は未知。母平均は99%、母分散は95%の信頼区間を求める。</p>
-        </div>
-        <div class="solution-stage solution-formula" data-stage="formula">
-          <h3 class="stage-label">② 公式</h3>
-          <div class="formula-pair">
-            <div class="math">\[\bar X=\frac{\sum X_i}{n},\qquad \widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div>
-            <div><p>母平均は、母分散が未知なので \(t\) を使う。</p><div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div></div>
-            <div><p>母分散は χ² を使う。</p><div class="math">\[\left[\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}},\ \frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}\right]\]</div></div>
-          </div>
-        </div>
-        <div class="solution-stage" data-stage="calculation">
-          <h3 class="stage-label">③ 代入と計算</h3>
-          <ol class="steps">
-            <li><h4>同じ標本から、二つの区間で使う値を求める</h4>
-              <div class="math">\[\bar X=\frac{49+54+47+53+48+49}{6}=\frac{300}{6}=50\ \text{分}\]</div>
-              <div class="lookup-step">
-                <figure class="deviations">
-                  <table><caption>平均50分からの差を、1回ずつ並べる</caption>
-                    <thead><tr><th scope="col">回</th><th scope="col">時間 (分)</th><th scope="col">偏差 (分)</th><th scope="col">偏差² (分²)</th></tr></thead>
-                    <tbody>
-                      <tr><th scope="row">1</th><td>49</td><td>−1</td><td>1</td></tr>
-                      <tr><th scope="row">2</th><td>54</td><td>4</td><td>16</td></tr>
-                      <tr><th scope="row">3</th><td>47</td><td>−3</td><td>9</td></tr>
-                      <tr><th scope="row">4</th><td>53</td><td>3</td><td>9</td></tr>
-                      <tr><th scope="row">5</th><td>48</td><td>−2</td><td>4</td></tr>
-                      <tr><th scope="row">6</th><td>49</td><td>−1</td><td>1</td></tr>
-                    </tbody>
-                    <tfoot><tr><th scope="row">合計</th><td>300</td><td>0</td><td>40</td></tr></tfoot>
-                  </table>
-                </figure>
-                <div>
-                  <p>自由度は <strong>6 − 1 = 5</strong>。偏差二乗和は <strong>40 分²</strong>。</p>
-                  <div class="math">\[\widehat{\sigma_x^2}=\frac{40}{6-1}=8\ \text{分}^2\]</div>
-                  <p>平均の区間には不偏分散8を使い、分散の区間には偏差二乗和40を使う。</p>
-                </div>
+        <div class="worked-layout">
+          <aside class="problem-setup" aria-label="条件と公式">
+            <div class="solution-stage" data-stage="given">
+              <h3 class="stage-label"><span class="stage-number">①</span>与えられた条件</h3>
+              <h4 class="sample-heading" id="sample-heading">測定値 <small>（全6回・単位：分）</small></h4>
+              <ol class="given-sample" aria-labelledby="sample-heading"><li>49</li><li>54</li><li>47</li><li>53</li><li>48</li><li>49</li></ol>
+              <dl class="given-values">
+                <div><dt>母平均の信頼水準</dt><dd>99<small>%</small></dd></div>
+                <div><dt>母分散の信頼水準</dt><dd>95<small>%</small></dd></div>
+              </dl>
+              <p class="given-note">測定は独立。正規分布を仮定し、母分散は未知とする。</p>
+            </div>
+            <div class="solution-stage solution-formula" data-stage="formula">
+              <h3 class="stage-label"><span class="stage-number">②</span>公式</h3>
+              <div class="formula-pair">
+                <div class="formula-summaries"><div class="math">\[\bar X=\frac{\sum X_i}{n}\]</div><div class="math">\[\widehat{\sigma_x^2}=\frac{\sum(X_i-\bar X)^2}{n-1}\]</div></div>
+                <div><p class="formula-note">母分散が未知なので、母平均には \(t\)。</p><div class="math">\[\bar X\pm t_{\alpha/2}(n-1)\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\]</div></div>
+                <div><p class="formula-note">母分散には χ²。</p><div class="math">\[\begin{aligned}
+                  \text{下限}&=\frac{\sum(X_i-\bar X)^2}{{\color{#a34a22}\chi^2_{0.025}(n-1)}}\\[3pt]
+                  \text{上限}&=\frac{\sum(X_i-\bar X)^2}{{\color{#20645d}\chi^2_{0.975}(n-1)}}
+                \end{aligned}\]</div></div>
               </div>
-              <div class="formula-progress" data-beat="t-inputs"></div>
-              <div class="formula-progress" data-beat="chi5-inputs"></div>
-            </li>
-            <li><h4>母平均：t表から境界値を読む</h4>
-              <div class="lookup-step">
-                <p>両端に \((1-0.99)/2=0.005\) ずつ。t表の <strong>自由度5 × 上側0.005</strong> で <strong>4.0321</strong>。</p>
-                <figure class="table-example">
-                  <table><caption>t分布表の抜粋（上側確率）</caption>
-                    <thead><tr><th scope="col">自由度</th><th scope="col">0.025</th><th scope="col">0.01</th><th scope="col" class="column">0.005</th></tr></thead>
-                    <tbody>
-                      <tr><th scope="row">4</th><td>2.7764</td><td>3.7469</td><td class="column">4.6041</td></tr>
-                      <tr class="row"><th scope="row">5</th><td>2.5706</td><td>3.3649</td><td class="hit">4.0321</td></tr>
-                      <tr><th scope="row">6</th><td>2.4469</td><td>3.1427</td><td class="column">3.7074</td></tr>
-                    </tbody>
-                  </table>
-                  <figcaption><a href="../week06/t-table.html?p" target="_blank" rel="noopener">t分布表の全体 ↗</a></figcaption>
+            </div>
+          </aside>
+          <div class="problem-work">
+            <div class="solution-stage" data-stage="calculation">
+              <h3 class="stage-label"><span class="stage-number">③</span>代入と計算</h3>
+              <ol class="steps">
+                <li><h4>同じ標本から、二つの区間で使う値を求める</h4>
+                  <div class="math">\[\begin{aligned}
+                    \bar X&=\frac{49+54+47+53+48+49}{6}\\
+                    &=\frac{300}{6}=50\ \text{分}
+                  \end{aligned}\]</div>
+                  <div class="lookup-step">
+                    <figure class="deviations">
+                      <table><caption>平均50分からの差を、1回ずつ並べる</caption>
+                        <thead><tr><th scope="col">回</th><th scope="col">時間 (分)</th><th scope="col">偏差 (分)</th><th scope="col">偏差² (分²)</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">1</th><td>49</td><td>−1</td><td>1</td></tr>
+                          <tr><th scope="row">2</th><td>54</td><td>4</td><td>16</td></tr>
+                          <tr><th scope="row">3</th><td>47</td><td>−3</td><td>9</td></tr>
+                          <tr><th scope="row">4</th><td>53</td><td>3</td><td>9</td></tr>
+                          <tr><th scope="row">5</th><td>48</td><td>−2</td><td>4</td></tr>
+                          <tr><th scope="row">6</th><td>49</td><td>−1</td><td>1</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row">合計</th><td>300</td><td>0</td><td>40</td></tr></tfoot>
+                      </table>
+                    </figure>
+                    <div>
+                      <p>自由度は <strong>6 − 1 = 5</strong>。偏差二乗和は <strong>40 分²</strong>。</p>
+                      <div class="math">\[\widehat{\sigma_x^2}=\frac{40}{6-1}=8\ \text{分}^2\]</div>
+                      <p>平均の区間には不偏分散8を使い、分散の区間には偏差二乗和40を使う。</p>
+                    </div>
+                  </div>
+                  <div class="formula-progress" data-beat="t-inputs"></div>
+                  <div class="formula-progress" data-beat="chi5-inputs"></div>
+                </li>
+                <li><h4>母平均：t表から境界値を読む</h4>
+                  <div class="lookup-step">
+                    <p>両端に \((1-0.99)/2=0.005\) ずつ。t表の <strong>自由度5 × 上側0.005</strong> で <strong>4.0321</strong>。</p>
+                    <figure class="table-example">
+                      <table><caption>t分布表の抜粋（上側確率）</caption>
+                        <thead><tr><th scope="col">自由度</th><th scope="col">0.025</th><th scope="col">0.01</th><th scope="col" class="column">0.005</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">4</th><td>2.7764</td><td>3.7469</td><td class="column">4.6041</td></tr>
+                          <tr class="row"><th scope="row">5</th><td>2.5706</td><td>3.3649</td><td class="hit">4.0321</td></tr>
+                          <tr><th scope="row">6</th><td>2.4469</td><td>3.1427</td><td class="column">3.7074</td></tr>
+                        </tbody>
+                      </table>
+                      <figcaption><a href="../week06/t-table.html?p" target="_blank" rel="noopener">t分布表の全体 ↗</a></figcaption>
+                    </figure>
+                  </div>
+                  <div class="formula-progress" data-beat="t-cutoff"></div>
+                </li>
+                <li><h4>母平均：標準誤差を求める</h4>
+                  <div class="math">\[\mathrm{SE}=\sqrt{\frac{8}{6}}\approx1.1547\ \text{分}\]</div>
+                  <div class="formula-progress" data-beat="t-se"></div>
+                </li>
+                <li><h4>母平均：誤差の幅を引く・足す</h4>
+                  <div class="math">\[\begin{aligned}50\pm4.0321\sqrt{\frac{8}{6}}&\approx50\pm4.6559\\50-4.6559&\approx{\color{#a34a22}45.34}\\50+4.6559&\approx{\color{#20645d}54.66}\end{aligned}\]</div>
+                  <div class="formula-progress" data-beat="t-margin"></div>
+                </li>
+                <li><h4>母分散：χ²表から二つの境界値を読む</h4>
+                  <p>こちらは95%なので、両端は2.5%ずつ。χ²表の自由度5の行で、上側 <strong>0.025</strong> と <strong>0.975</strong> の列を読む。</p>
+                  <figure class="table-example chi-excerpt" data-chi-df="5">
+                    <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
+                  </figure>
+                  <div class="formula-progress" data-beat="chi5-cutoffs"></div>
+                </li>
+                <li><h4>母分散：二つのχ²値で割る</h4>
+                  <div class="math">\[\begin{aligned}\text{下限}&=\frac{40}{{\color{#a34a22}12.8325}}\approx{\color{#a34a22}3.12}\\\text{上限}&=\frac{40}{{\color{#20645d}0.8312}}\approx{\color{#20645d}48.12}\end{aligned}\]</div>
+                  <div class="formula-progress" data-beat="chi5-bounds"></div>
+                </li>
+              </ol>
+            </div>
+            <div class="solution-stage answer-stage" data-stage="answer">
+              <h3 class="stage-label"><span class="stage-number">④</span>答え</h3>
+              <div class="answer-hero">
+                <figure>
+                  <svg data-interval="45.34 50 54.66" data-axis="42 58" data-point-label="標本平均 50" viewBox="0 0 600 128" role="img" aria-label="母平均の区間。下限45.34、標本平均50、上限54.66 分。"></svg>
+                  <figcaption>平均の区間は標本平均50分を中心に左右対称。</figcaption>
                 </figure>
+                <dl class="answer-metric"><dt>母平均の99%信頼区間</dt><dd><span class="lower">45.34</span>–<span class="upper">54.66</span><small>分</small></dd></dl>
               </div>
-              <div class="formula-progress" data-beat="t-cutoff"></div>
-            </li>
-            <li><h4>母平均：標準誤差を求める</h4>
-              <div class="math">\[\mathrm{SE}=\sqrt{\frac{8}{6}}\approx1.1547\ \text{分}\]</div>
-              <div class="formula-progress" data-beat="t-se"></div>
-            </li>
-            <li><h4>母平均：誤差の幅を引く・足す</h4>
-              <div class="math">\[\begin{aligned}50\pm4.0321\sqrt{\frac{8}{6}}&\approx50\pm4.6559\\50-4.6559&\approx{\color{#a34a22}45.34}\\50+4.6559&\approx{\color{#20645d}54.66}\end{aligned}\]</div>
-              <div class="formula-progress" data-beat="t-margin"></div>
-            </li>
-            <li><h4>母分散：χ²表から二つの境界値を読む</h4>
-              <p>こちらは95%なので、両端は2.5%ずつ。χ²表の自由度5の行で、上側 <strong>0.025</strong> と <strong>0.975</strong> の列を読む。</p>
-              <figure class="table-example chi-excerpt" data-chi-df="5">
-                <figcaption><a href="../shared/chi-table.html?p" target="_blank" rel="noopener">χ²分布表の全体 ↗</a></figcaption>
-              </figure>
-              <div class="formula-progress" data-beat="chi5-cutoffs"></div>
-            </li>
-            <li><h4>母分散：二つのχ²値で割る</h4>
-              <div class="math">\[\begin{aligned}\text{下限}&=\frac{40}{{\color{#a34a22}12.8325}}\approx{\color{#a34a22}3.12}\\\text{上限}&=\frac{40}{{\color{#20645d}0.8312}}\approx{\color{#20645d}48.12}\end{aligned}\]</div>
-              <div class="formula-progress" data-beat="chi5-bounds"></div>
-            </li>
-          </ol>
-        </div>
-        <div class="solution-stage answer-stage" data-stage="answer">
-          <h3 class="stage-label">④ 答え</h3>
-          <div class="answer-hero">
-            <figure>
-              <svg data-interval="45.34 50 54.66" data-axis="42 58" data-point-label="標本平均 50" viewBox="0 0 600 128" role="img" aria-label="母平均の区間。下限45.34、標本平均50、上限54.66 分。"></svg>
-              <figcaption>平均の区間は標本平均50分を中心に左右対称。</figcaption>
-            </figure>
-            <dl class="answer-metric"><dt>母平均の99%信頼区間</dt><dd><span class="lower">45.34</span>–<span class="upper">54.66</span><small>分</small></dd></dl>
-          </div>
-          <div class="answer-hero">
-            <figure>
-              <svg data-interval="3.12 8 48.12" data-axis="0 55" data-point-label="標本不偏分散 8" viewBox="0 0 600 128" role="img" aria-label="母分散の区間。下限3.12、標本不偏分散8、上限48.12 分の二乗。"></svg>
-              <figcaption>分散の区間は左右非対称で、単位は分²。</figcaption>
-            </figure>
-            <dl class="answer-metric"><dt>母分散の95%信頼区間</dt><dd><span class="lower">3.12</span>–<span class="upper">48.12</span><small>分²</small></dd></dl>
+              <div class="answer-hero">
+                <figure>
+                  <svg data-interval="3.12 8 48.12" data-axis="0 55" data-point-label="標本不偏分散 8" viewBox="0 0 600 128" role="img" aria-label="母分散の区間。下限3.12、標本不偏分散8、上限48.12 分の二乗。"></svg>
+                  <figcaption>分散の区間は左右非対称で、単位は分²。</figcaption>
+                </figure>
+                <dl class="answer-metric"><dt>母分散の95%信頼区間</dt><dd><span class="lower">3.12</span>–<span class="upper">48.12</span><small>分²</small></dd></dl>
+              </div>
+            </div>
           </div>
         </div>
-        <section class="excel-bridge" aria-labelledby="excel-q3">
-          <h3 id="excel-q3">⑤ Excelで再現：同じ標本から二つの区間</h3>
-          <h4>1　測定値・偏差・偏差二乗を縦に並べる</h4>
-          <p>新しいシートの <code>A1</code> に「時間（分）」、<code>B1</code> に「偏差」、<code>C1</code> に「偏差二乗」と書く。<code>A2:A7</code> に <strong>49、54、47、53、48、49</strong> を上から1行ずつ入力する。</p>
-          <p><code>F2</code> と <code>F3</code> を先に計算し、<code>B2</code> と <code>C2</code> に数式を入れたら、両方を7行目までコピーする。その後 <code>F4:F6</code> を計算する。</p>
-          <div class="excel-scroll">
-            <table class="excel-table">
-              <caption>二つの区間で共通に使う計算</caption>
-              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
-              <tbody>
-                <tr><th scope="row"><code>F2</code></th><td>標本数</td><td><code>=COUNT(A2:A7)</code></td><td>6</td></tr>
-                <tr><th scope="row"><code>F3</code></th><td>標本平均 (分)</td><td><code>=AVERAGE(A2:A7)</code></td><td>50</td></tr>
-                <tr><th scope="row"><code>B2</code></th><td>偏差 (分)</td><td><code>=A2-$F$3</code></td><td>−1</td></tr>
-                <tr><th scope="row"><code>C2</code></th><td>偏差二乗 (分²)</td><td><code>=B2^2</code></td><td>1</td></tr>
-                <tr><th scope="row"><code>F4</code></th><td>偏差二乗和 (分²)</td><td><code>=SUM(C2:C7)</code></td><td>40</td></tr>
-                <tr><th scope="row"><code>F5</code></th><td>自由度</td><td><code>=F2-1</code></td><td>5</td></tr>
-                <tr><th scope="row"><code>F6</code></th><td>標本不偏分散 (分²)</td><td><code>=F4/F5</code></td><td>8</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p><code>$F$3</code> はコピーしても標本平均のセルを固定する。<code>=VAR.S(A2:A7)</code> でも、標本不偏分散が <strong>8</strong> になることを確認できる。</p>
-          <h4>2　母平均の99%信頼区間（t）</h4>
-          <div class="excel-scroll">
-            <table class="excel-table">
-              <caption>母平均：標本平均から誤差の幅を引く・足す</caption>
-              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
-              <tbody>
-                <tr><th scope="row"><code>F7</code></th><td>信頼水準</td><td><code>99%</code></td><td>99%</td></tr>
-                <tr><th scope="row"><code>F8</code></th><td>tの境界値</td><td><code>=T.INV.2T(1-F7,F5)</code></td><td>4.0321</td></tr>
-                <tr><th scope="row"><code>F9</code></th><td>標準誤差 (分)</td><td><code>=SQRT(F6/F2)</code></td><td>1.1547</td></tr>
-                <tr><th scope="row"><code>F10</code></th><td>誤差の幅 (分)</td><td><code>=F8*F9</code></td><td>4.6559</td></tr>
-                <tr><th scope="row"><code>F11</code></th><td>母平均の下限 (分)</td><td><code>=F3-F10</code></td><td class="lower">45.34</td></tr>
-                <tr><th scope="row"><code>F12</code></th><td>母平均の上限 (分)</td><td><code>=F3+F10</code></td><td class="upper">54.66</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p><a href="https://support.microsoft.com/en-us/excel/functions/t-inv-2t-function" target="_blank" rel="noopener"><code>T.INV.2T</code></a> は<strong>両端を合わせた面積</strong>を取る。99%区間なら <code>1 − 99% = 1%</code>。t表の片側 <code>0.005</code> をそのまま入力しない。</p>
-          <h4>3　母分散の95%信頼区間（χ²）</h4>
-          <div class="excel-scroll">
-            <table class="excel-table">
-              <caption>母分散：同じ偏差二乗和を二つのχ²値で割る</caption>
-              <thead><tr><th scope="col">セル</th><th scope="col">項目</th><th scope="col">入力する値・数式</th><th scope="col">表示結果</th></tr></thead>
-              <tbody>
-                <tr><th scope="row"><code>F13</code></th><td>信頼水準</td><td><code>95%</code></td><td>95%</td></tr>
-                <tr><th scope="row"><code>F14</code></th><td>片側の面積</td><td><code>=(1-F13)/2</code></td><td>0.025</td></tr>
-                <tr><th scope="row"><code>F15</code></th><td>χ²値：右側0.025</td><td><code>=CHISQ.INV.RT(F14,F5)</code></td><td class="lower">12.8325</td></tr>
-                <tr><th scope="row"><code>F16</code></th><td>χ²値：右側0.975</td><td><code>=CHISQ.INV.RT(1-F14,F5)</code></td><td class="upper">0.8312</td></tr>
-                <tr><th scope="row"><code>F17</code></th><td>母分散の下限 (分²)</td><td><code>=F4/F15</code></td><td class="lower">3.12</td></tr>
-                <tr><th scope="row"><code>F18</code></th><td>母分散の上限 (分²)</td><td><code>=F4/F16</code></td><td class="upper">48.12</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p><code>CHISQ.INV.RT</code> に入れるのは右側の面積。<strong>ここまでの数値はクイズ用。</strong> ALでは、ワークシートにある別のデータと指定の信頼水準で同じ手順を行う。</p>
-        </section>
       </section>
     </main>
   </template>
@@ -492,10 +499,13 @@
       }
       document.querySelector('#gate').replaceWith(document.querySelector('#answer-content').content.cloneNode(true));
       const main = document.querySelector('#answers-main');
+      document.querySelector('#answer-nav').hidden = false;
       drawFormulaProgress(main);
       fillChiExcerpts(main);
       drawIntervals(main);
-      main.focus();
+      main.focus({preventScroll:true});
+      const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      target?.scrollIntoView({block:'start', behavior:'instant'});
       window.MathJax?.typesetPromise?.([main]);
     });
   </script>
