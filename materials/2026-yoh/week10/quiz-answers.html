@@ -147,24 +147,15 @@
   </style>
   <script src="../../../assets/preview-access.js"></script>
   <script defer src="../../../assets/future-stats-math.js"></script>
-  <script>window.MathJax = {tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}};</script>
+  <script>window.MathJax = {startup:{typeset:false}, tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
 </head>
 <body class="quiz-solution">
   <nav class="page-nav" aria-label="解説の移動">
     <a href="quiz.html?p&amp;v=three-questions">← 問題に戻る</a>
-    <div id="answer-nav" hidden><a href="#a1">問1<span> 母平均</span></a><a href="#a2">問2<span> 母平均</span></a><a href="#a3">問3<span> 母分散</span></a></div>
+    <div id="answer-nav"><a href="#a1">問1<span> 母平均</span></a><a href="#a2">問2<span> 母平均</span></a><a href="#a3">問3<span> 母分散</span></a></div>
   </nav>
-  <main class="gate" id="gate">
-    <h1>クイズの解説</h1>
-    <form id="unlock-form">
-      <label for="unlock-word">授業で伝えた合言葉</label>
-      <div class="unlock-row"><input id="unlock-word" type="password" required autocomplete="off"><button type="submit">解説を見る</button></div>
-      <p id="unlock-error" role="status"></p>
-    </form>
-  </main>
-  <template id="answer-content">
-    <main id="answers-main" tabindex="-1">
+    <main id="answers-main">
       <header class="answer-heading">
         <p>第10週 · 区間推定</p>
         <h1>クイズの解説</h1>
@@ -401,7 +392,6 @@
         </div>
       </section>
     </main>
-  </template>
   <script>
     function drawFormulaProgress(main) {
       const tex = String.raw;
@@ -491,22 +481,19 @@
         figure.prepend(table);
       }
     }
-    document.querySelector('#unlock-form').addEventListener('submit', event => {
-      event.preventDefault();
-      if (document.querySelector('#unlock-word').value.trim().toLowerCase() !== 'stats') {
-        document.querySelector('#unlock-error').textContent = '合言葉を確認してください。';
-        return;
-      }
-      document.querySelector('#gate').replaceWith(document.querySelector('#answer-content').content.cloneNode(true));
+    document.addEventListener('DOMContentLoaded', async () => {
       const main = document.querySelector('#answers-main');
-      document.querySelector('#answer-nav').hidden = false;
       drawFormulaProgress(main);
       fillChiExcerpts(main);
       drawIntervals(main);
-      main.focus({preventScroll:true});
+      try {
+        await window.MathJax?.startup?.promise;
+        await window.MathJax?.typesetPromise?.([main]);
+      } catch (error) {
+        console.error('Quiz formula rendering:', error);
+      }
       const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
       target?.scrollIntoView({block:'start', behavior:'instant'});
-      window.MathJax?.typesetPromise?.([main]);
     });
   </script>
 </body>
