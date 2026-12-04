@@ -46,7 +46,7 @@
     function pick(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));callback(i);}
     buttons.forEach((b,i)=>b.onclick=()=>pick(i));pick(first);
   }
-  const sample = [180,185,190,195,200];
+  const sample = [180,187,188,194,201];
   const hoops = [26,28,32,33,36];
   const stadium = [20,50,30,50];
   const secondSurvey = [44,80,48,80];
