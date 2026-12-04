@@ -16,7 +16,8 @@ prepare_en: Review the different purposes of confidence intervals and hypothesis
 ## In class
 
 - 仮説検定の7段階、帰無仮説・対立仮説、有意水準、棄却域 (seven-step testing procedure, null/alternative hypotheses, significance level, and rejection region)
-- ポテト重量と2社の満足度を使った検定 (tests using potato weight and two-company satisfaction examples)
+- 飲料の充填量と2会場の回答率を使って検定を練習する (in-class practice using bottle fills and survey responses)
+- ALではポテトの重量と2社の満足度をExcelで検定する (the two independent AL tasks)
 - 仮説検定とp値 (hypothesis testing and p values)
 
 ## Textbook
@@ -39,3 +40,4 @@ prepare_en: Review the different purposes of confidence intervals and hypothesis
 - [Tsumura 2026 lecture slides (PDF)](materials/2026-tsumura/26_11_統計的仮説検定v3.pdf) {supplementary}
 - [AL用ワークシート](weeks/11-hypothesis-testing/11_AL用ワークシート.xlsx) {worksheet}
 - [Practice](weeks/11-hypothesis-testing/11_Hypothesis-Testing_Practice_Yoh.pdf) {worksheet}
+- [期末試験形式クイズ / Exam-style quiz](materials/2026-yoh/week11/quiz.html) {quiz}

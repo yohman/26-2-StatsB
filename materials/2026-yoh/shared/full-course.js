@@ -67,6 +67,7 @@ window.fullLecturePlans = {
 };
 
 window.completeLecture = (week, review) => {
+  if (week === 11 && window.StatsWeek11) return window.StatsWeek11.lecture();
   const plan = window.fullLecturePlans[week];
   if (!plan) return review;
   const nativeSlides = review.sections.flatMap(section => section.items);

@@ -30,7 +30,7 @@
   const slides = [];
   const originalPages = new Map();
   let scenes = [];
-  if (plan && !reviewMode) {
+  if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
       const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
