@@ -16,7 +16,7 @@ prepare_en: Review the different purposes of confidence intervals and hypothesis
 ## In class
 
 - 仮説検定の7段階、帰無仮説・対立仮説、有意水準、棄却域 (seven-step testing procedure, null/alternative hypotheses, significance level, and rejection region)
-- 飲料の充填量と2会場の回答率を使って検定を練習する (in-class practice using bottle fills and survey responses)
+- 柏・王道家の行列を題材に、平均待ち時間と「20分以内に座れる割合」を検定する（授業用の仮想データ） (practice testing mean wait times and the share seated within 20 minutes)
 - ALではポテトの重量と2社の満足度をExcelで検定する (the two independent AL tasks)
 - 仮説検定とp値 (hypothesis testing and p values)
 

@@ -60,6 +60,15 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 .w11-shot-cups { --shot-position:50% 58%;--shot-shade:linear-gradient(305deg,#18110ef9,transparent 69%);justify-content:end; }
 .w11-shot-cups figcaption { text-align:right; }
 .w11-shot-cups figcaption small { justify-content:end; }
+.w11-shot-ramen-line { --shot-position:50% 49%;--shot-shade:linear-gradient(293deg,#150f0af5,transparent 61%);justify-content:end; }
+.w11-shot-ramen-bowl { --shot-position:50% 52%;--shot-shade:linear-gradient(315deg,#190e09f4,transparent 70%);justify-content:end; }
+.w11-story-shot:is(.w11-shot-ramen-line,.w11-shot-ramen-bowl) figcaption { text-align:right; }
+.w11-story-shot:is(.w11-shot-ramen-line,.w11-shot-ramen-bowl) figcaption small { justify-content:end; }
+.w11-line-people { display:flex;justify-content:center;gap:clamp(.24rem,1.6cqw,1.15rem); }
+.w11-line-people i { display:block;width:clamp(.66rem,3cqw,2.25rem);aspect-ratio:1;border-radius:50%;background:var(--w11-given-ink); }
+.w11-queue-reveal { display:grid;align-content:center;gap:.26em;min-height:3.4em; }
+.w11-queue-reveal small { color:var(--w11-muted); }
+.w11-wait-compare { fill:var(--w11-ink); }
 #stage.w11-lesson.w11-night { background:#1e3331;color:#faf4df; }
 #stage.w11-lesson.w11-night :is(.english,.w11-small,.book) { color:#c4d6c8; }
 #stage.w11-lesson.w11-night .w11-heading h2 { color:#faf4df; }
