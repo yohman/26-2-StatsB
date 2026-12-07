@@ -7,6 +7,7 @@
   const sampleFormula = T`\widehat{\sigma_x^2}=\frac{\sum (x_i-\bar{x})^2}{n-1}`;
   const poolFormula = T`p=\frac{n_1p_1+n_2p_2}{n_1+n_2}`;
   const bookFisher = 'https://sites.ifi.unicamp.br/brum/files/2014/01/Teste-1-TheLadyTastingTea-fromRFisher-cap2.pdf';
+  const historyBristol = 'https://doi.org/10.1111/1740-9713.01572';
   const tTable = '../week06/t-table.html?p';
   const zTable = '../week05/normal-upper-tail-table.html?p';
   const f = (x,n=2) => (Math.abs(x)<0.5*10**-n?0:x).toFixed(n);
@@ -20,7 +21,7 @@
     '母比率':'ぼ ひ りつ','標本比率':'ひょう ほん ひ りつ','母平均':'ぼ へい きん','母分散':'ぼ ぶん さん',
     '標本平均':'ひょう ほん へい きん','標準誤差':'ひょう じゅん ご さ','偏差二乗和':'へん さ に じょう わ',
     '自由度':'じ ゆう ど','無作為':'む さく い','正規分布':'せい き ぶん ぷ','信頼区間':'しん らい く かん',
-    '紅茶':'こう ちゃ','満足度':'まん ぞく ど','重量':'じゅう りょう','組合せ':'くみ あわ _'
+    '紅茶':'こう ちゃ','藻類':'そう るい','満足度':'まん ぞく ど','重量':'じゅう りょう','組合せ':'くみ あわ _'
   };
   const pattern = new RegExp(Object.keys(readings).sort((a,b)=>b.length-a.length).join('|'),'g');
   const ruby = str => esc(str).replace(pattern,word=>[...word].map((c,i)=>{
@@ -35,6 +36,19 @@
   const reveal = (i,html,cls='') => `<div class="reveal w11-reveal ${cls}" data-step="${i}">${html}</div>`;
   const slide = (anchor,title,en,book,html,notes,{theme='',mount,challenge=false,head=true}={}) =>
     ({anchor,title,book,html:(head?heading(title,en):'')+html,notes,mount,challenge,theme:('w11-lesson '+theme).trim()});
+  const photoCredit = (href,label) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+  function photoBeat(anchor, title, {scene,file,next,alt,lines,detail,credits}, notes){
+    return slide(anchor,title,'','',`<figure class="w11-story-shot ${scene}">
+      <img src="../week11/images/${file}" alt="${esc(alt)}">
+      <figcaption>
+        <h2>${lines.map(ruby).join('<br>')}</h2>
+        <p>${ruby(detail)}</p>
+        <small>${credits.map(([href,label])=>photoCredit(href,label)).join(' <span aria-hidden="true">/</span> ')}</small>
+      </figcaption>
+    </figure>`,notes,{theme:'w11-photo',head:false,mount:next?()=>{
+      const following=new Image(); following.src='../week11/images/'+next;
+    }:undefined});
+  }
   const section = (title,...items) => ({title,items});
   const given = text => `<p class="w11-given">${ruby(text)}</p>`;
   const tasks = (...items) => `<ol class="w11-tasks">${items.map(text=>`<li>${ruby(text)}</li>`).join('')}</ol>`;
@@ -116,8 +130,10 @@
   const counts=[1,16,36,16,1];
   const tailsFrom = threshold => counts.reduce((sum,count,i)=>sum+(chanceScores[i]>=threshold?count:0),0);
   function teaBars(threshold){
-    return `<div class="w11-tea-bars" role="img" aria-label="偶然で当てた数と組合せ数。0杯は1通り、2杯は16通り、4杯は36通り、6杯は16通り、8杯は1通り。">
-      ${counts.map((n,i)=>`<div class="${chanceScores[i]>=threshold?'tail':''}"><b>${n}</b><span style="--bar-height:${n/36*100}%"></span><small>${chanceScores[i]}杯</small></div>`).join('')}</div>`;
+    const pending=threshold===null;
+    const label=pending?'偶然で当てた数の分布。ボタンを選ぶと組合せ数が表示されます。':'偶然で当てた数と組合せ数。0杯は1通り、2杯は16通り、4杯は36通り、6杯は16通り、8杯は1通り。';
+    return `<div class="w11-tea-bars" role="img" aria-label="${label}">
+      ${counts.map((n,i)=>`<div class="${!pending&&chanceScores[i]>=threshold?'tail':''}"><b>${pending?'&nbsp;':n}</b><span style="--bar-height:${n/36*100}%"></span><small>${chanceScores[i]}杯</small></div>`).join('')}</div>`;
   }
   function teaMount(el){
     const cups=[...el.querySelectorAll('[data-cup]')],out=el.querySelector('[data-tea-result]'), check=el.querySelector('[data-check-tea]');
@@ -142,7 +158,7 @@
       if(picked.size!==4||done)return;
       done=true;
       const hits=2*[...picked].filter(i=>actual.has(i)).length;
-      out.textContent=`${hits} / 8 杯正解 · 偶然でこれ以上当たる：${tailsFrom(hits)} / 70`;draw();
+      out.textContent=`${hits} / 8 杯正解`;draw();
     };
     el.querySelector('[data-reset-tea]').onclick=reset;
     reset();
@@ -170,16 +186,34 @@
     <button type="button" class="w11-clock" data-timer="${minutes}"><b>${minutes}:00</b></button><button type="button" data-clock-reset title="タイマーをリセット" aria-label="タイマーをリセット">↺</button></div>`;
   function story(){
     return section('紅茶8杯',
-      slide('tea-photo','紅茶が先？ ミルクが先？','','',`<a class="w11-cover-photo" href="${bookFisher}" target="_blank" rel="noopener" aria-label="Fisherの原典（1935）を開く"><span>紅茶が先？<br>ミルクが先？<small>R. A. Fisher, 1935</small></span></a>`,
-        'Start with the order of pouring. Would a friend really taste the difference? Don’t open with statistics vocabulary. Fisher described a woman making this claim and designed a test. The photo is illustrative, not a historical photo. Ask students what would count as convincing evidence.',{theme:'w11-photo',head:false}),
+      photoBeat('tea-photo','ミルクが先だと、味は変わる？',{
+        scene:'w11-shot-pour',file:'tea-pour.webp',next:'rothamsted-postcard.webp',alt:'紅茶のカップにミルクが注がれ、白く広がる。参考写真。',
+        lines:['ミルクが先だと、','味は変わる？'],detail:'紅茶を先に入れたときと、飲んで区別できる？',
+        credits:[['https://commons.wikimedia.org/wiki/File:Milk_in_Irish_Breakfast_tea.jpg','参考写真：Lexane Sirac（部分表示）'],['https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0']]
+      },'Start with the picture. Ask what went into this cup first, and how they know. Then ask what happens if they do not see it being made. Take a quick vote: can you tell by taste? The photograph is modern and illustrative.'),
+      photoBeat('tea-rothamsted','1920年代の英国、研究所の午後',{
+        scene:'w11-shot-place',file:'rothamsted-postcard.webp',next:'bristol-algae-1920.webp',alt:'英国ハーペンデンにあるロザムステッド農業試験場の建物を写した古い絵はがき。',
+        lines:['研究所の午後'],detail:'1920年代の英国、ロザムステッド農業試験場',
+        credits:[['https://commons.wikimedia.org/wiki/File:ROTHAMSTED_EXPERIMENTAL_STATION,HARPENDEN,vintage_postcard_(50560352176).jpg','試験場の絵はがき（撮影年不詳）']]
+      },'Set the scene: early 1920s, the Rothamsted Experimental Station in Harpenden, England. Afternoon tea was a routine break there. In Joan Fisher Box’s account, Fisher offered a colleague a cup and she turned it down; she preferred milk poured first. Let the refusal sit for a beat. The postcard shows the research station but is undated; it does not document the tea break. Historical account: '+historyBristol),
+      photoBeat('tea-bristol','ミュリエル・ブリストル',{
+        scene:'w11-shot-bristol',file:'bristol-algae-1920.webp',next:'tea-tasting-table.webp',alt:'ミュリエル・ブリストルが1920年の論文に描いた土壌藻類の細胞と枝分かれの図。',
+        lines:['ミュリエル・','ブリストル'],detail:'土の中の藻類を研究した科学者。',
+        credits:[['https://archive.org/details/annalsofbotany341920balf/page/n109/mode/1up','本人の図版：Annals of Botany, 1920']]
+      },'The colleague was Dr. Muriel Bristol. She earned a doctorate in science in 1919 and studied algae that live in soil. This is her own illustration of a species she described, not a reconstruction. Give students a moment to look at what she drew. She maintained she could tell which came first; Fisher doubted that pouring order could matter. An often-reproduced portrait of Bristol came from a group photo taken after she left Rothamsted and is almost certainly misidentified. Historical account: '+historyBristol),
+      photoBeat('tea-challenge','味だけで4杯を選べる？',{
+        scene:'w11-shot-cups',file:'tea-tasting-table.webp',alt:'番号を付けた白い試飲用の器が並ぶ、現代の茶の試飲台。参考写真。',
+        lines:['味だけで、','4杯を選べる？'],detail:'順番がわかるというブリストル。フィッシャーは疑った。',
+        credits:[['https://commons.wikimedia.org/wiki/File:Tea_tasting_set.jpg','参考写真：Marcangela（部分表示）'],['https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'],[bookFisher,'Fisherの原典（1935）']]
+      },'According to Box’s account, their colleague William Roach suggested putting the claim to a test. Pause and ask students how to stop the person pouring from giving the answer away. Fisher’s published design mixes four milk-first and four tea-first cups in random order, without telling Bristol which is which. Ask: how many right would persuade you? No odds yet. The photograph shows a modern tasting setup, not the historical experiment; the exact historical score is disputed.'),
       slide('tea-pick','8杯から4杯を選ぶ','A blind tasting','119',given('ミルクが先：4杯。紅茶が先：4杯。順番は無作為。')+
         `<div class="w11-cups" aria-label="ミルクを先に入れたと思う4杯を選ぶ">${Array.from({length:8},(_,i)=>`<button type="button" data-cup aria-label="カップ ${i+1}" aria-pressed="false"><b>${i+1}</b><small></small></button>`).join('')}</div>
         <p class="w11-tea-result" data-tea-result role="status"></p><div class="w11-switches"><button type="button" data-check-tea disabled>答えを開く</button><button type="button" data-reset-tea>混ぜ直す</button></div>`,
-        'Take four cup numbers from the room. This screen has no tasting cues: it deliberately models pure guessing. Reveal after the class has committed. Count correct classifications out of eight, not just the milk-first selections.',{mount:teaMount,theme:'w11-tea'}),
-      slide('tea-odds','偶然なら、8杯正解はどれくらい？','A result under the null','119・148–149',
+        'Take four cup numbers from the room. This screen has no tasting cues: it deliberately models pure guessing. Reveal the class score after they commit, then ask whether a score of six would convince them. Count correct classifications out of eight, not just the milk-first selections. The next slide keeps the odds hidden until you choose a threshold.',{mount:teaMount,theme:'w11-tea'}),
+      slide('tea-odds','偶然なら、6杯でも珍しい？','A result under the null','119・148–149',
         `<div data-tea-bars></div>${chips(['6杯以上','8杯すべて'],-1)}<output class="w11-hero-number" data-tail-out></output>${note('4杯の選び方は70通り。ヒントがなければ、どの選び方も同じ確率。')}`,
-        'Before showing 8/8, ask whether 6/8 sounds impressive. Under random guessing, 6/8 or better occurs 17 times in 70, but a perfect classification occurs once in 70. The different bars count sets rather than people. That is the leap to hypothesis testing: assess the observation in a world where the claim gives no advantage.',
-        {mount:el=>choices(el,i=>{const q=[6,8][i],n=tailsFrom(q);el.querySelector('[data-tea-bars]').innerHTML=teaBars(i<0?Infinity:q);el.querySelector('[data-tail-out]').textContent=i<0?'':`${n} / 70 ≈ ${f(100*n/70,2)}%`;},-1)}),
+        'Take a vote before you touch either button. Show six or more first: 17 times in 70, almost one in four. Then show all eight: once in 70. The bars count possible selections, not people. These are results under guessing, not a report of Bristol’s score. That is the leap to hypothesis testing: assess the observation in a world where the claim gives no advantage.',
+        {mount:el=>choices(el,i=>{const q=i<0?null:[6,8][i];el.querySelector('[data-tea-bars]').innerHTML=teaBars(q);const n=q===null?0:tailsFrom(q);el.querySelector('[data-tail-out]').textContent=q===null?'':`${n} / 70 ≈ ${f(100*n/70,2)}%`;},-1)}),
       slide('hypothesis','仮説検定','Hypothesis testing','138–139',`<p class="w11-say">その仮説が正しいなら、<br>この結果はどれくらい珍しい？</p>${note('先週：母平均はどの範囲？　今週：ある値を仮定すると、データと合う？')}`,
         'Contrast last week’s plausible range with this week’s question about a specific claim. Statistical testing asks whether the evidence is unusually far from what that claim predicts.',{theme:'w11-night'})
     );

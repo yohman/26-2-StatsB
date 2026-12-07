@@ -28,14 +28,38 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 #stage.w11-lesson rt { font-size:.40em; font-weight:500; letter-spacing:0; }
 #stage.w11-lesson .w11-heading rt { font-size:.3em; }
 .w11-say { font-size:clamp(1.3rem,4cqw,3.25rem); line-height:1.38; margin:0; font-weight:650; letter-spacing:-.045em; }
-.w11-cover-photo { position:absolute;inset:0;display:block;background:#2c2922 url('../shared/tea-story.png') center 42%/cover no-repeat; }
-#stage.w11-lesson.w11-photo > .slide-body { position:relative;padding:0;overflow:hidden;scrollbar-gutter:auto; }
-.w11-cover-photo span {
-  position:absolute;right:0;bottom:0;color:white;text-align:right;padding:clamp(.8rem,3cqw,2.5rem) clamp(1rem,4cqw,3.3rem);
-  font-size:clamp(1.55rem,4.65cqw,4.2rem);font-weight:650;line-height:1.16;
-  background:linear-gradient(122deg,transparent,#1b1917e8);
+#stage.w11-lesson.w11-photo > .slide-body { position:absolute;inset:0;height:auto;padding:0;overflow:hidden;scrollbar-gutter:auto; }
+.w11-story-shot {
+  --shot-position:50% 50%;--shot-ink:#fff7e9;
+  --shot-shade:linear-gradient(0deg,#17130fe8,transparent 72%);
+  position:absolute;inset:0;margin:0;isolation:isolate;
+  display:flex;align-items:end;justify-content:start;text-align:left;color:var(--shot-ink);
+  background:#26211c;
 }
-.w11-cover-photo small { display:block;font:450 .33em/1.6 system-ui,sans-serif; margin-top:.65em; }
+.w11-story-shot img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--shot-position);z-index:-2; }
+.w11-story-shot::before { content:"";position:absolute;inset:0;background:var(--shot-shade);z-index:-1; }
+.w11-story-shot figcaption { padding:3.5cqw 5cqw;max-width:100%; }
+#stage.w11-photo .w11-story-shot h2 {
+  margin:0;font:650 clamp(1.58rem,5.7cqw,5.35rem)/1.12 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  letter-spacing:-.035em;color:inherit;
+}
+.w11-story-shot figcaption p { margin:.7em 0 .88em;font-size:clamp(.77rem,1.75cqw,1.38rem);line-height:1.35; }
+.w11-story-shot figcaption small { display:flex;align-items:baseline;flex-wrap:wrap;gap:.15em .5em;font:500 clamp(.64rem,1.04cqw,.86rem)/1.45 system-ui,sans-serif; }
+#stage.w11-photo .w11-story-shot a { color:inherit;font-size:inherit;text-underline-offset:.2em;text-decoration-color:currentColor; }
+.w11-shot-pour { --shot-position:50% 60%;--shot-shade:linear-gradient(105deg,#150e0ceb,transparent 74%);align-items:center; }
+.w11-shot-place { --shot-position:50% 48%;--shot-shade:linear-gradient(0deg,#1a160eea,transparent 73%); }
+.w11-shot-bristol {
+  --shot-position:50% 31%;--shot-ink:#211b13;
+  --shot-shade:transparent;
+  justify-content:end;background:#e7d8a6;
+}
+.w11-shot-bristol figcaption {
+  padding-inline-start:9cqw;
+  background:linear-gradient(90deg,#e9dfb800,#e9dfb8f5 24%,#e9dfb8 58%);
+}
+.w11-shot-cups { --shot-position:50% 58%;--shot-shade:linear-gradient(305deg,#18110ef9,transparent 69%);justify-content:end; }
+.w11-shot-cups figcaption { text-align:right; }
+.w11-shot-cups figcaption small { justify-content:end; }
 #stage.w11-lesson.w11-night { background:#1e3331;color:#faf4df; }
 #stage.w11-lesson.w11-night :is(.english,.w11-small,.book) { color:#c4d6c8; }
 #stage.w11-lesson.w11-night .w11-heading h2 { color:#faf4df; }
@@ -180,6 +204,8 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 .w11-recap dt { font-weight:700; }
 .w11-recap dd { margin:0;color:var(--w11-muted); }
 @media(max-width:650px) {
+  .w11-shot-pour { align-items:start;--shot-shade:linear-gradient(170deg,#150e0ceb,transparent 62%); }
+  .w11-shot-place { --shot-position:60% 50%; }
   .w11-cups { grid-template-columns:repeat(4,minmax(0,1fr));gap:.34em; }
   .w11-lookup-layout,.w11-prep-split,.w11-reveal-grid { grid-template-columns:1fr; }
   .w11-hint-grid { grid-template-columns:1fr; }
