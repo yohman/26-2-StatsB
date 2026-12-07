@@ -68,8 +68,8 @@
   const waitLimit = 20, peopleAhead = 10;
   const sample = [21,22,24,26,27];
   const variableWaits = [12,18,25,30,35];
-  const ramenVisits = [20,50,30,50];
-  const pilotVisits = [8,20,12,20];
+  const ramenVisits = [42,100,58,100];
+  const pilotVisits = [21,50,29,50];
   const observationNote = '前に10人。火〜金の16時台、別々の日に1回ずつ。並び始めから着席まで。';
   const quizT = [242,246,247,248,251,254];
   const quizZ = [55,90,75,96];
@@ -280,8 +280,19 @@
           el.querySelector('[data-tea-bars]').innerHTML=teaBars(q);
           el.querySelector('[data-tail-out]').textContent=q===null?'':`${q===6?'(16 + 1)':'1'} / ${teaTotal} ≈ ${f(100*n/teaTotal,2)}%`;
         },-1)}),
-      slide('hypothesis','仮説検定','Hypothesis testing','138–139',`<p class="w11-say">その仮説が正しいなら、<br>この結果はどれくらい珍しい？</p>${note('先週：母平均はどの範囲？　今週：ある値を仮定すると、データと合う？')}`,
-        "Last week we asked what values could reasonably fit our data. Today we start with one specific assumption and see how unusual the result would be if it were true. In the tea story, we start by assuming she’s guessing. In Kashiwa, we’ll start with a 20-minute wait.",{theme:'w11-night'})
+      slide('tea-conclusion','ブリストルが8杯すべて正解したなら','Evidence beyond guessing','148–150',
+        note('帰無仮説（Null hypothesis）：味では区別できず、偶然に当てている。')+
+        math(T`p=\frac{${tailsFrom(8)}}{${teaTotal}}\approx${f(100*tailsFrom(8)/teaTotal,2)}\%<5\%=\alpha`,'hero wide')+
+        `<p class="w11-say">${ruby('「偶然に当てた」という仮説を棄却')}</p>`+
+        note('味で、ミルクと紅茶を入れた順番を見分けられたという証拠。')+
+        note('当時の得点には異説がある。ここでは8杯すべて正解した場合を判定。'),
+        'Let’s finish the story using the version where Bristol got all eight right. If she were guessing, there would be only one perfect pick out of 70, about 1.43 percent. That’s below our five percent cutoff, so we reject the guessing explanation. A perfect score is evidence that she could taste the difference in this test. Six out of eight gives about 24.29 percent, so that would not be enough. This is the p-value decision rule on textbook p.149. The historical accounts disagree about her score. Fisher’s original setup: '+bookFisher+' · Historical accounts: '+historyBristol),
+      slide('hypothesis','統計的仮説検定','Statistical hypothesis testing','138–139',
+        note('第2章 第4節の導入：公平なコインを100回投げる')+
+        `<p class="w11-say">表が35回以下になる確率</p>`+
+        math(T`\Pr(X\leq35)\approx0.18\%`,'hero wide')+
+        note('紅茶でもコインでも、まず仮定し、そのもとで結果がどれほど珍しいかを調べる。'),
+        'Open Chapter 2, Section 4, p.138. The book opens with a coin instead of tea. It assumes the coin is fair and asks how often a hundred tosses would produce 35 heads or fewer. About 0.18 percent. This is the lower-tail probability used to introduce the idea. The book’s later formal coin test considers both tails. The same reasoning got us from eight cups to evidence. Now we’ll put it to work at the ramen shop.'),
     );
   }
   function waitComparison(){
@@ -319,13 +330,13 @@
         `<table class="w11-methods"><thead><tr><th></th><th scope="col">1群と基準値</th><th scope="col">独立な2群</th></tr></thead>
         <tbody><tr><th scope="row">数値</th><td><b>1群のt検定</b><small>平均待ち時間と20分</small></td><td>2群のt検定<small>2つの時間帯の平均待ち時間</small></td></tr>
         <tr><th scope="row">はい／いいえ</th><td>母比率の検定<small>コインの表と50%</small></td><td><b>母比率の差の検定</b><small>20分以内に座れた割合</small></td></tr></tbody></table>`,
-        "There are two decisions here. If I’m already looking at the line, I can ask whether the average wait with ten ahead is different from 20 minutes. That’s one group of measurements, so we’ll use a t test. If I haven’t left campus, I can compare how often I’d get a seat within 20 minutes at lunch and after class. Those are two proportions."),
-      slide('workflow','検定の7つの手順','Seven steps','138–142',`<div class="w11-road"><ol><li>検定方式を選ぶ</li><li>仮説を設定する</li><li>有意水準を決める</li></ol>
-        ${reveal(1,'<ol start="4"><li>データを集める</li><li>臨界値を表から読む</li><li>検定統計量を計算する</li><li>判断する</li></ol>')}</div>`,
-        "Before I look at the waits, I decide what I’m testing, state the hypotheses, and set the significance level. [Reveal the remaining steps.] Then I collect comparable data, get the cutoff from a table, calculate the test statistic, and see where it lands. We’ll use this same order twice, and you’ll use it again in Excel."),
+        "Page 140, Table 1, asks two things: what did we measure, and what are we comparing? A wait is a number, and I’m comparing one group with 20 minutes, so we’ll use the one-sample t test. A visit that made the deadline is a yes/no answer. Lunch and after class give me two groups, so I’ll test the difference in proportions."),
+      slide('workflow','仮説検定の手順','The seven textbook steps','139–142',`<div class="w11-road"><ol><li>検定方式の決定</li><li>帰無仮説と対立仮説の設定</li><li>有意水準の設定</li></ol>
+        ${reveal(1,'<ol start="4"><li>データの収集</li><li>棄却域の計算</li><li>検定統計量の計算</li><li>判断</li></ol>')}</div>`,
+        "These are the seven headings on pp.139–142. Before I look at the waits, I choose the test, state the hypotheses, and set the significance level. [Reveal the remaining steps.] I collect the data, find the rejection region, calculate the test statistic, and make the decision. Follow the same order for each ramen question and in Excel."),
       slide('bottle-claim','待てるのは20分','One-sample t test','143–145',
-        `<div class="w11-stamp"><b>${waitLimit}</b><span>分</span></div><p class="w11-say">前に10人いるとき、<br>平均の待ち時間は20分と違う？</p>${note(observationNote+' 授業用の仮想データ。待ち時間は正規分布に従うと仮定し、母分散は未知。')}`,
-        "Let’s make the first question fair: ten people ahead, between four and five in the afternoon, one visit per day on different Tuesdays through Fridays. Start the clock when I join the line. Stop it when I sit down, even if some waiting happens indoors. I’ll treat these simulated visits as independent and normally distributed, with unknown population variance. My benchmark is 20 minutes.",{theme:'w11-bottle'}),
+        `<div class="w11-stamp"><b>${waitLimit}</b><span>分</span></div><p class="w11-say">前に10人いるとき、<br>平均の待ち時間は20分と違う？</p>${note('教科書の例はポテトの母平均と150 g（p.143）。ここでは待ち時間と20分。')}${note(observationNote+' 授業用の仮想データ。待ち時間は正規分布に従うと仮定し、母分散は未知。')}`,
+        "The book’s first worked test on p.143 asks whether the average portion of fries differs from 150 grams. Same setup here, except I’m testing an average wait against 20 minutes. We’ll use simulated visits between four and five, on different Tuesdays through Fridays, with ten people ahead. Start the clock at the end of the line, stop it at seating. We assume independent, normally distributed waits and unknown population variance.",{theme:'w11-bottle'}),
       slide('hypotheses','帰無仮説と対立仮説','Null and alternative hypotheses','139–141',
         `<div class="w11-two-statements"><div><small>帰無仮説 · Null hypothesis</small>${math(T`H_0:\ \mu=${waitLimit}`)}<p>平均20分</p></div>
         ${reveal(1,`<small>対立仮説 · Alternative hypothesis</small>${math(T`H_1:\ \mu\ne${waitLimit}`)}<p>平均20分と異なる</p>`)}</div>${note('μ（ミュー）は、この条件で並ぶときの母平均。今回の5回だけの平均とは別。')}`,
@@ -357,7 +368,7 @@
       slide('p-value','同じ図で、p値を読む','P-value versus significance level','148–150',
         `<div class="w11-question-line" data-area-title></div><div data-area-chart></div>${chips(['α：先に決めた面積','p値：観測値より外側'])}
         ${note('両側検定なので、観測値とその鏡像の外側を足す。p値は「帰無仮説が正しい確率」ではない。')}`,
-        "[Show α, then switch to the p-value.] The first shaded area is the 5% rule I set before looking at the data. The second shows how often I’d get a t at least as far from zero as this one, in either direction, if the true mean were 20. That’s about 2.47%. It’s below 5%, which gives us the same decision. It doesn’t tell me the chance the null is true.",
+        "[Show α, then switch to the p-value.] Compare this with Figure 5 on p.149. The book draws a normal curve for a z test. We’re using a t curve here, but reading the tails in the same way. The first area is the 5% rule we chose earlier. The second is the probability of a t at least this extreme in either direction under the null. About 2.47%, below 5%, gives the same decision as the rejection-region test.",
         {mount:el=>choices(el,i=>{el.querySelector('[data-area-chart]').innerHTML=curve({df:s.df,stat:s.stat,mode:i?'p':'critical'});el.querySelector('[data-area-title]').textContent=i?'p ≈ '+f(s.p,4)+'　観測値を基準にする':'α = 0.05　臨界値を基準にする';})}),
       slide('ci-bridge','先週の信頼区間に戻る','The matching 95% confidence interval','133・144–145',
         `<svg class="w11-curve" viewBox="0 0 800 172" role="img" aria-label="95%信頼区間は${f(low)}〜${f(high)}分。基準20分は外側。">
@@ -377,7 +388,7 @@
         "The sample mean is 24 again. [Reveal the variance calculation.] This time the waits are spread much farther apart. The squared differences add to 338, and dividing by four gives 84.5. [Reveal t.] The top is still 24 minus 20. The standard error is now about 4.11, so t drops to about 0.973."),
       slide('t-challenge-decision','境界の内側なら？','Challenge 1 · Decision','142・145・203',
         `<div class="w11-large-plot">${curve({df:h.df,stat:h.stat})}</div>${reveal(1,finding(`|${f(h.stat,3)}| < ${f(h.crit,4)}`,'5%では棄却できない。母平均が20分と異なると結論づけるには、証拠が足りない。'))}`,
-        "Our t of 0.973 is between minus and plus 2.7764. [Reveal the decision.] This time we don’t have enough evidence that the average differs from 20 minutes. That’s different from proving the average is 20. Look back at what changed: the two sample means were identical."),
+        "Our t of 0.973 is between minus and plus 2.7764. [Reveal the decision.] This is step seven on pp.142–143. I haven’t shown that the average differs from 20. I also haven’t shown that it equals 20. Look back at what changed: the two sample means were identical."),
       slide('ramen-spread','同じ平均24分。違うばらつき。','Same mean, different evidence','145',
         waitComparison()+note('どちらも基準20分との差は4分。ばらつきが大きいと、同じ差でも t は小さくなる。'),
         "Both rows average 24 minutes. The orange line marks my 20-minute budget. The dots in the top row sit close together, so four minutes stands out. The second row is much more spread out, so the very same gap tells us less. Now let’s change the decision: when should I go in the first place?")
@@ -386,6 +397,9 @@
   const proportionValues = ([x1,n1,x2,n2]) => `<div class="w11-side-samples"><div><small>1｜12:00–13:00</small><b>${x1}<small> / ${n1}</small></b></div><div><small>2｜16:00–17:00</small><b>${x2}<small> / ${n2}</small></b></div></div>`;
   function proportionsBlock(){
     const s=twoZ(...ramenVisits),h=twoZ(...pilotVisits);
+    const [x1,n1,x2,n2]=ramenVisits,[hx1,hn1,hx2,hn2]=pilotVisits;
+    const gap=f(s.p2-s.p1),rate1=Math.round(100*s.p1),rate2=Math.round(100*s.p2);
+    const visitTotals=[hn1,n1,2*n1];
     return section('昼と夕方：母比率の差の検定',
       photoBeat('ramen-bowl','20分しかないなら、いつ行く？',{
         scene:'w11-shot-ramen-bowl',file:bowlPhoto,
@@ -393,54 +407,55 @@
         lines:['並ぶ前に、','何時に行く？'],detail:'昼休みか、授業のあとか。',credits:[[oudouya,'王道家の公式店舗情報']]
       },"I still want the ramen. But suppose I’m on campus and haven’t seen the line. I could go at lunch or after class. What I really want to know is which time gives me a better chance of taking a seat within 20 minutes. For that question, a count of visits that made the deadline is more useful than an average wait."),
       slide('proportion-question','20分以内に座れた？','Comparing two population proportions','145–146',
-        `<p class="w11-say">昼と夕方。<br>間に合う割合は違う？</p>${note('12:00〜13:00 と 16:00〜17:00。火〜金の別々の日から、各時間帯の来店を独立に抽出したと仮定。列の長さは問わない。授業用の仮想データ。')}`,
-        "Let’s compare noon to one with four to five in the afternoon. Keep the same stopwatch rule: from joining the line to taking a seat. Twenty minutes or less is a yes. Anything longer is a no. Here we include all line lengths because I don’t know what line I’ll find. We’ll treat these simulated visits on separate, comparable weekdays as independent.",{theme:'w11-night'}),
+        `<p class="w11-say">昼と夕方。<br>間に合う割合は違う？</p>${note('教科書の例は2社の満足度（pp.145–146）。ここでは2つの時間帯で20分以内に座れた割合。')}${note('12:00〜13:00 と 16:00〜17:00。火〜金の別々の日から、各時間帯の来店を独立に抽出したと仮定。列の長さは問わない。授業用の仮想データ。')}`,
+        "On pp.145–146 the book compares two companies. Their yes/no answer is whether each customer is satisfied. Ours is whether we sat down within 20 minutes. Compare noon to one with four to five. We include all line lengths and treat the visits on separate comparable weekdays as independent.",{theme:'w11-night'}),
       slide('proportion-givens','20分以内に座れた回数','Two independent samples','146–147',
         proportionValues(ramenVisits)+reveal(1,math(T`H_0:\ \pi_2-\pi_1=0\qquad H_1:\ \pi_2-\pi_1\ne0`))+
-        reveal(2,note('両側5%。π（パイ）は母比率、p₁ と p₂ は標本比率。大きさが十分な独立標本として正規近似する。')),
-        "At lunch, 20 of 50 visits made the deadline. Later in the day, 30 of 50 did. [Reveal the hypotheses.] π, pronounced “pi,” is the true proportion. We start by assuming the two time windows have the same true proportion and test for a difference either way. [Reveal the assumptions.] We have enough successes and misses in each group to use the normal approximation."),
+        reveal(2,note('両側5%。独立な2群を正規近似する。p.147 脚注1：比率が0や1に近くなければ、各群の標本数は50程度以上が目安。')),
+        `At lunch, ${x1} of ${n1} visits made the deadline. Later in the day, ${x2} of ${n2} did. [Reveal the hypotheses.] π means the population proportion. The null says the gap between those proportions is zero, as on p.146. [Reveal the assumptions.] The footnote on p.147 uses roughly 50 per group as a guide when the proportions aren’t near zero or one. We have 100 in each.`),
       slide('proportion-formula','検定統計量 z','Two-proportion z statistic','147',math(zFormula,'hero wide'),
         "At the top, subtract the lunch proportion from the late-afternoon proportion. At the bottom, we need to know how much a gap could bounce around if the two time windows really had the same rate. See the plain p with no subscript? That’s our estimate of the shared rate under that assumption.",{theme:'w11-formula'}),
       slide('pool','差を測る前に、全体の比率 p','Pooled sample proportion','147–148',
         proportionValues(ramenVisits)+math(poolFormula,'w11-original')+
-        reveal(1,math(T`p=\frac{20+30}{50+50}=0.50`,'w11-substitution'))+
+        reveal(1,math(T`p=\frac{${x1}+${x2}}{${n1}+${n2}}=${f(s.pooled)}`,'w11-substitution'))+
         reveal(2,note('帰無仮説では、2つの時間帯の母比率は同じ。両方のデータを合わせて共通の比率を推定する。')),
-        "[Reveal the calculation.] Add the visits that made the deadline: 20 plus 30. Then divide by all 100 visits. The pooled estimate is 0.50. We add the counts because each visit should count once, even if one group is bigger. The two individual rates still go at the top of the z formula."),
-      slide('z-insert','0.20 の差は、標準誤差の何個分？','Work the numerator and denominator','147',
-        given('p₁＝0.40 ／ p₂＝0.60 ／ p＝0.50 ／ n₁＝50、n₂＝50')+
+        `This p is the total row of Table 3 on p.147. [Reveal the calculation.] Add successes from both windows: ${x1} plus ${x2}. Then divide by all ${n1+n2} visits to get ${f(s.pooled)}. That’s the shared estimate under the null. The two separate rates still go on top of the z formula.`),
+      slide('z-insert',`${gap} の差は、標準誤差の何個分？`,'Work the numerator and denominator','147',
+        given(`p₁＝${f(s.p1)} ／ p₂＝${f(s.p2)} ／ p＝${f(s.pooled)} ／ n₁＝${n1}、n₂＝${n2}`)+
         `<div class="w11-original"><span>公式</span>${math(tracked('z','p_2-p_1',T`\sqrt{p(1-p)(1/n_1+1/n_2)}`))}</div><div class="w11-reveal-grid">
-        ${reveal(1,`<div><b>分子｜比率の差</b>${math(T`p_2-p_1=0.60-0.40=0.20`)}</div>`)}
-        ${reveal(2,`<div><b>分母｜全体の p を使う</b>${math(T`\sqrt{0.50(1-0.50)(1/50+1/50)}=0.10`)}</div>`)}</div>
-        ${reveal(3,`<div class="w11-substitution"><span>代入</span>${math(tracked('z','0.60-0.40',T`\sqrt{0.50(1-0.50)(1/50+1/50)}`,'=2.00'))}</div>`)}`,
-        "[Reveal the numerator.] Sixty percent minus 40 percent is 20 percentage points. [Reveal the denominator.] Using the pooled p of 0.50 and 50 visits per time window gives a standard error of 0.10. [Reveal the substitution.] Dividing 0.20 by 0.10 gives z of 2. The observed gap is two standard errors from zero.",{theme:'w11-work'}),
-      slide('z-decision','2.00 は境界の外？','Use the z table, then decide','147–148・202',
-        `<div class="w11-lookup-layout">${curve({stat:s.stat})}${zExcerpt()}</div>${note('上側面積0.02500 → 行 1.9 と列 .06 → 1.96。')}${reveal(1,finding('2.00 > 1.96','両側5%で帰無仮説を棄却。この仮想例では、20分以内に座れる割合が時間帯によって異なるという証拠がある。'))}`,
-        "Look inside the z table for 0.02500, the area in the right tail. Row 1.9 and column .06 give 1.96. [Reveal the decision.] Our 2.00 just crosses that boundary. The simulated data support a difference, but even in the better-looking afternoon sample, 20 of 50 still missed the deadline. I wouldn’t promise anyone a quick seat."),
+        ${reveal(1,`<div><b>分子｜比率の差</b>${math(T`p_2-p_1=${f(s.p2)}-${f(s.p1)}=${gap}`)}</div>`)}
+        ${reveal(2,`<div><b>分母｜全体の p を使う</b>${math(T`\sqrt{${f(s.pooled)}(1-${f(s.pooled)})(1/${n1}+1/${n2})}\approx${f(s.se,4)}`)}</div>`)}</div>
+        ${reveal(3,`<div class="w11-substitution"><span>代入</span>${math(tracked('z',f(s.p2)+'-'+f(s.p1),T`\sqrt{${f(s.pooled)}(1-${f(s.pooled)})(1/${n1}+1/${n2})}`,T`\approx${f(s.stat,3)}`))}</div>`)}`,
+        `[Reveal the numerator.] The gap is ${rate2-rate1} percentage points. [Reveal the denominator.] With a pooled p of ${f(s.pooled)} and ${n1} visits per group, the standard error is about ${f(s.se,4)}. [Reveal the substitution.] We use the whole expression before rounding. That puts z at about ${f(s.stat,3)}, using the formula on p.147.`,{theme:'w11-work'}),
+      slide('z-decision',`${f(s.stat,3)} は境界の外？`,'Use the z table, then decide','147–148・202',
+        `<div class="w11-lookup-layout">${curve({stat:s.stat})}${zExcerpt()}</div>${note('上側面積0.02500 → 行 1.9 と列 .06 → 1.96。')}${reveal(1,finding(`${f(s.stat,3)} > 1.96`,'両側5%で帰無仮説を棄却。この仮想例では、20分以内に座れる割合が時間帯によって異なるという証拠がある。'))}`,
+        `Look inside the z table on p.202 for 0.02500. Row 1.9 and column .06 give 1.96, the same cutoff as Figure 4 on p.147. [Reveal the decision.] Our z of ${f(s.stat,3)} crosses that boundary. The simulated data support a difference, but ${n2-x2} of the ${n2} afternoon visits still missed the deadline.`),
       slide('z-challenge','少ないデータでも、差は見える？','Challenge 2','145–148・202',
-        clock(2,8)+proportionValues(pilotVisits)+given('別の練習用データ。時間帯ごとに、異なる日から独立に抽出した20回。20分以内に着席した母比率の差を両側5%で検定。')+
+        clock(2,8)+proportionValues(pilotVisits)+given('別の練習用データ。時間帯ごとに、異なる日から独立に抽出した'+hn1+'回。20分以内に着席した母比率の差を両側5%で検定。')+
         tasks('仮説を立て、臨界値を読む。','p₁、p₂、全体のpを求め、zを計算する。','20分以内に座れる割合について結論を書く。')+hint(zFormula,poolFormula)+link(zTable,'標準正規分布表を開く'),
         "Here’s a smaller set of visits. Give yourself eight minutes and work on your own. Test whether the rates differ at the 5% level. Show the two rates, the pooled rate, and z, then write what the result says about getting seated within 20 minutes. [Start the timer. Keep the hint closed unless needed.]",{challenge:true,theme:'w11-challenge',mount:timerMount}),
       slide('z-challenge-work','標本比率に差があっても','Challenge 2 · Worked solution','147–148',
-        given('昼 8 / 20、夕方 12 / 20。')+`<div class="w11-original">${math(zFormula)}</div>${reveal(1,math(T`p_1=0.40,\quad p_2=0.60,\quad p=\frac{8+12}{20+20}=0.50`))}${reveal(2,math(T`z=\frac{0.60-0.40}{\sqrt{0.50(1-0.50)(1/20+1/20)}}\approx${f(h.stat,3)}`,'w11-substitution'))}`,
-        "[Reveal the rates.] Eight of 20 is still 40%, and 12 of 20 is still 60%. Together that’s 20 of 40, so the pooled rate is still 0.50. [Reveal z.] With fewer visits, the standard error grows to about 0.158. The same 20-point gap now gives a z of only 1.265."),
+        given(`昼 ${hx1} / ${hn1}、夕方 ${hx2} / ${hn2}。`)+`<div class="w11-original">${math(zFormula)}</div>${reveal(1,math(T`p_1=${f(h.p1)},\quad p_2=${f(h.p2)},\quad p=\frac{${hx1}+${hx2}}{${hn1}+${hn2}}=${f(h.pooled)}`))}${reveal(2,math(T`z=\frac{${f(h.p2)}-${f(h.p1)}}{\sqrt{${f(h.pooled)}(1-${f(h.pooled)})(1/${hn1}+1/${hn2})}}=${f(h.stat)}`,'w11-substitution'))}`,
+        `[Reveal the rates.] ${hx1} out of ${hn1} is still ${rate1}%. ${hx2} out of ${hn2} is still ${rate2}%. Pool the counts to get ${f(h.pooled)}. [Reveal z.] With fewer visits, the standard error grows to ${f(h.se)}. The same gap of ${rate2-rate1} percentage points now gives a z of only ${f(h.stat)}.`),
       slide('z-challenge-decision',`${f(h.stat,3)} は境界の内側`,'Challenge 2 · Decision','148・202',
         `<div class="w11-large-plot">${curve({stat:h.stat})}</div>${reveal(1,finding(`|${f(h.stat,3)}| < 1.96`,'5%では棄却できない。このデータだけでは、20分以内に座れる割合に差があるとは結論づけられない。'))}`,
-        "Put 1.265 on the curve. [Reveal the decision.] It’s inside the two cutoffs, so this smaller sample doesn’t give us enough evidence that the two rates differ. We haven’t established that the two times are equally good. Keep your eye on those rates as I change the number of visits."),
-      slide('size-and-p','差はずっと20ポイント','Same gap, different sample sizes','149–150',
-        `<div data-size-summary></div><div data-size-plot></div>${chips(['各20回','各50回','各100回'])}
-        ${note('昼40%、夕方60%は固定。標本数だけ増えると、標準誤差が小さくなる。')}`,
-        "[Click 20, 50, then 100 visits per time window.] Watch what stays still: lunch at 40%, afternoon at 60%. The gap is always 20 points. With more visits, we estimate that same gap more precisely and the p-value gets smaller. A smaller p-value doesn’t make it any easier to get a seat.",
-        {mount:el=>choices(el,i=>{const n=[20,50,100][i],r=twoZ(.4*n,n,.6*n,n);el.querySelector('[data-size-summary]').innerHTML=`<p class="w11-question-line">昼40% → 夕方60% <small>各 ${n} 回</small></p>`;el.querySelector('[data-size-plot]').innerHTML=curve({stat:r.stat,mode:'p'})+`<output class="w11-hero-number">p ≈ ${f(r.p,4)}</output>`;})})
+        `Put ${f(h.stat)} on the curve. [Reveal the decision.] It’s inside the two cutoffs, the same kind of decision as the book’s company example on p.148. There’s not enough evidence of a difference. That doesn’t prove the two time windows are equally good.`),
+      slide('size-and-p',`差はずっと${rate2-rate1}ポイント`,'Same gap, different sample sizes','149–150',
+        `<div data-size-summary></div><div data-size-plot></div>${chips(visitTotals.map(n=>`各${n}回`))}
+        ${note(`昼${rate1}%、夕方${rate2}%は固定。標本数だけ増えると、標準誤差が小さくなる。`)}`,
+        `[Click ${visitTotals.join(', ')} visits per time window.] The rates stay at ${rate1}% and ${rate2}%. Table 5 and p.150 point out why a small p-value needn’t mean a big difference. We can see that directly here: the p-value changes because the number of visits changes, even though the gap stays the same.`,
+        {mount:el=>choices(el,i=>{const n=visitTotals[i],r=twoZ(Math.round(s.p1*n),n,Math.round(s.p2*n),n);el.querySelector('[data-size-summary]').innerHTML=`<p class="w11-question-line">昼${rate1}% → 夕方${rate2}% <small>各 ${n} 回</small></p>`;el.querySelector('[data-size-plot]').innerHTML=curve({stat:r.stat,mode:'p'})+`<output class="w11-hero-number">p ≈ ${f(r.p,4)}</output>`;})})
     );
   }
   function lecture(){
     return {title:'統計的仮説検定',challenges:[],sections:[story(),tBlock(),proportionsBlock(),
       section('クイズとAL',
         slide('decision-recap','どこで、何を決めた？','From setup to decision','138–142・145・147・148–150',
-          `<dl class="w11-recap"><div><dt>データを見る前</dt><dd>母数、仮説、片側・両側、α。</dd></div>
-          <div><dt>計算する</dt><dd>平均が20分と違う？ → t。20分以内に座れる割合は昼と夕方で違う？ → z。</dd></div>
-          <div><dt>判断する</dt><dd>棄却域に入るか、p値がα以下か。</dd></div></dl>${note('棄却できないときは、証拠が足りないと述べる。')}`,
-          "I’m at the line and want to test the average wait against 20 minutes: one-sample t. I’m still on campus and want to compare the chance of getting seated by my deadline: two-proportion z. In either case I name the population quantity first, then finish with what the evidence lets me say about it."),
+          `<dl class="w11-recap"><div><dt>手順</dt><dd>検定方式・仮説・有意水準から判断まで（pp.139–142）</dd></div>
+          <div><dt>母平均の検定</dt><dd>待ち時間と20分。教科書ではポテトの重量（pp.143–145）</dd></div>
+          <div><dt>母比率の差の検定</dt><dd>昼と夕方に間に合う割合。教科書では2社の満足度（pp.145–148）</dd></div>
+          <div><dt>p値と判断</dt><dd>棄却域に入るか、p値が有意水準を下回るか（pp.148–150）</dd></div></dl>${link('../textbook-guide.html?p#week-11','教科書ページ対応表')}`,
+          "The tea gave us the decision rule. At the ramen shop, average waits used the same t test as the fries example. Getting seated in time used the same z test as the company survey. The numbers and settings change. For the quiz and AL, start by finding the matching textbook example, then follow its steps and write what the result means in the new setting."),
         slide('exam-style-quiz','期末試験形式クイズ','Three questions · 20 minutes','',
           clock(null,20)+`<p class="w11-say">3問・20分</p>${note('教科書・ノート・分布表を使ってよい。答えだけでなく、途中の計算と判断を書く。')}${link('../week11/quiz.html?p','クイズを開く')}`,
           "You have 20 minutes for three exam-style questions. Work on your own. You can use your textbook, notes, and tables. Show how you got there, and write the decision in the words of the problem. [Open the quiz in a new tab and start the timer. Keep the answers closed while students work.]",{theme:'w11-challenge',mount:timerMount}),
