@@ -133,14 +133,55 @@
     return `<table class="w11-data-table"><thead><tr><th scope="col">回</th><th scope="col">測定値 (${unit})</th><th scope="col">偏差</th><th scope="col">偏差²</th></tr></thead>
       <tbody>${rows}</tbody><tfoot><tr><th scope="row">合計</th><td>${f(s.mean*s.n,2)}</td><td>0</td><td>${f(s.ss,2)}</td></tr></tfoot></table>`;
   }
-  const chanceScores=[0,2,4,6,8];
-  const counts=[1,16,36,16,1];
-  const tailsFrom = threshold => counts.reduce((sum,count,i)=>sum+(chanceScores[i]>=threshold?count:0),0);
+  const teaCases=Array.from({length:5},(_,milk)=>{
+    const tea=4-milk, milkWays=M.choose(4,milk), teaWays=M.choose(4,tea);
+    return {milk,tea,score:2*milk,milkWays,teaWays,count:milkWays*teaWays};
+  });
+  const teaTotal=M.choose(8,4), teaMax=Math.max(...teaCases.map(c=>c.count));
+  const tailsFrom = threshold => teaCases.reduce((sum,c)=>sum+(c.score>=threshold?c.count:0),0);
   function teaBars(threshold){
-    const pending=threshold===null;
-    const label=pending?'偶然で当てた数の分布。ボタンを選ぶと組合せ数が表示されます。':'偶然で当てた数と組合せ数。0杯は1通り、2杯は16通り、4杯は36通り、6杯は16通り、8杯は1通り。';
-    return `<div class="w11-tea-bars" role="img" aria-label="${label}">
-      ${counts.map((n,i)=>`<div class="${!pending&&chanceScores[i]>=threshold?'tail':''}"><b>${pending?'&nbsp;':n}</b><span style="--bar-height:${n/36*100}%"></span><small>${chanceScores[i]}杯</small></div>`).join('')}</div>`;
+    const label='当てた杯数と組合せ数。'+teaCases.map(c=>`${c.score}杯は${c.count}通り。`).join('')+
+      (threshold===null?'':`${threshold}杯以上を強調。`);
+    return `<figure class="w11-tea-plot" role="img" aria-label="${label}">
+      <figcaption>選び方の数（通り）</figcaption>
+      <div class="w11-tea-bars">
+        ${teaCases.map(c=>`<div class="w11-bar-column${threshold!==null&&c.score>=threshold?' tail':''}" data-score="${c.score}" style="--bar-height:${c.count/teaMax*100}%">
+          <div class="w11-bar-track"><b>${c.count}</b><span></span></div><small>${c.score}杯</small>
+        </div>`).join('')}
+      </div><div class="w11-tea-axis">正解した杯数</div></figure>`;
+  }
+  const teaIds=[1,2,3,4];
+  const cupMark=(group,id,cls='')=>`<span class="w11-cup-mark ${group==='M'?'milk':'tea'} ${cls}">${group}${id}</span>`;
+  function sixRight(){
+    const exampleRow=(group,copy,isPicked,isRight)=>`<div class="w11-example-group">
+      <p>実際：${copy} <b>3杯正解</b></p>
+      <div class="w11-example-cups">${teaIds.map(i=>`<div>${cupMark(group,i,isPicked(i)?'picked':'')}<small class="${isRight(i)?'right':'wrong'}">${isRight(i)?'✓':'×'}</small></div>`).join('')}</div>
+    </div>`;
+    const grid=`<table class="w11-tea-matrix" aria-label="6杯正解となる16通り。行は選び忘れたミルク先、列は代わりに選んだ紅茶先。">
+      <thead><tr><td></td><th colspan="4" scope="colgroup">間違えて選んだ紅茶先</th></tr>
+      <tr><th class="w11-matrix-row-label" scope="col">外した<br>ミルク先</th>${teaIds.map(i=>`<th scope="col">${cupMark('T',i)}</th>`).join('')}</tr></thead>
+      <tbody>${teaIds.map(m=>`<tr><th scope="row">${cupMark('M',m)}</th>${teaIds.map(t=>`<td class="${m===1&&t===1?'is-example':''}"><span class="w11-choice-mark" aria-label="${teaIds.filter(i=>i!==m).map(i=>'M'+i).join('、')}、T${t}">
+        ${teaIds.filter(i=>i!==m).map(i=>`<i class="milk">M${i}</i>`).join('')}<i class="tea">T${t}</i></span></td>`).join('')}</tr>`).join('')}</tbody>
+    </table>`;
+    return `<div class="w11-tea-six">
+      <div class="w11-tea-example">
+        <small>枠で囲んだ4杯を「ミルク先」と回答</small>
+        ${exampleRow('M','ミルク先',i=>i!==1,i=>i!==1)}
+        ${exampleRow('T','紅茶先',i=>i===1,i=>i!==1)}
+      </div>
+      <div class="w11-tea-matrix-wrap">
+        ${grid}
+        ${math(T`{}_4C_3\times{}_4C_1=4\times4=16`)}
+      </div>
+    </div>`;
+  }
+  function teaBarWork(){
+    return `<p class="w11-tea-axis">選んだ4杯の内訳：<strong class="w11-milk-text">ミルク先</strong>＋<strong class="w11-tea-text">紅茶先</strong></p>
+      <div class="w11-bar-work">${teaCases.map(c=>`<div class="w11-count-col">
+        <small><b class="w11-milk-text">${c.milk}杯</b> ＋ <b class="w11-tea-text">${c.tea}杯</b></small>
+        <div class="w11-bar-combos"><b class="w11-milk-text"><sub>4</sub>C<sub>${c.milk}</sub></b> × <b class="w11-tea-text"><sub>4</sub>C<sub>${c.tea}</sub></b></div>
+        <div class="w11-bar-product">${c.milkWays} × ${c.teaWays}</div>
+      </div>`).join('')}</div>`;
   }
   function teaMount(el){
     const cups=[...el.querySelectorAll('[data-cup]')],out=el.querySelector('[data-tea-result]'), check=el.querySelector('[data-check-tea]');
@@ -217,10 +258,28 @@
         `<div class="w11-cups" aria-label="ミルクを先に入れたと思う4杯を選ぶ">${Array.from({length:8},(_,i)=>`<button type="button" data-cup aria-label="カップ ${i+1}" aria-pressed="false"><b>${i+1}</b><small></small></button>`).join('')}</div>
         <p class="w11-tea-result" data-tea-result role="status"></p><div class="w11-switches"><button type="button" data-check-tea disabled>答えを開く</button><button type="button" data-reset-tea>混ぜ直す</button></div>`,
         "I’ll pick four cups myself. I can’t taste anything on this screen, so my choices are pure guesses. [Select four, then reveal the score.] The score counts all eight cups I classified correctly. If I got six right, that would sound pretty good. Let’s see how often a guesser could do that.",{mount:teaMount,theme:'w11-tea'}),
+      slide('tea-total','8杯から4杯を選ぶと、何通り？','Combinations','119',
+        `<div class="w11-tea-allcups" aria-label="ミルク先が4杯、紅茶先が4杯">
+          <div><small>ミルク先</small><div>${teaIds.map(i=>cupMark('M',i)).join('')}</div></div>
+          <div><small>紅茶先</small><div>${teaIds.map(i=>cupMark('T',i)).join('')}</div></div>
+        </div>`+math(T`{}_8C_4=\frac{8\times7\times6\times5}{4\times3\times2\times1}=${teaTotal}`,'hero wide')+
+        note('同じ4杯なら、選ぶ順番を変えても1通り。'),
+        'For counting, I’ll show the true groups now: four milk-first cups and four tea-first cups. If I picked in order, there would be eight choices, then seven, then six, then five. But each set of four appears 24 times in that count, once for every ordering of those four cups. Divide by 24. With no clues, all 70 sets are equally likely.'),
+      slide('tea-six','ちょうど6杯正解するのは、何通り？','Exactly six right','119',
+        sixRight()+note('ミルク先を3杯当てると、紅茶先も3杯当たる。'),
+        'On the left, I marked M2, M3, M4, and T1 as milk-first. I got three milk-first cups right. Of the four I left unmarked, three really were tea-first, so I got six classifications right in all. For this score, I must leave out one of the four milk-first cups and wrongly pick one of the four tea-first cups. Each square shows one different set of four. Four rows by four columns gives 16 sets.'),
+      slide('tea-bar-counts','棒の高さは、選び方の数','How the bars are counted','119',
+        teaBars(null)+teaBarWork()+note(`1 ＋ 16 ＋ 36 ＋ 16 ＋ 1 ＝ ${teaTotal} 通り`),
+        'Read across the five columns. If I pick two real milk-first cups, I also leave two real tea-first cups unmarked, so I get four right. There are six ways to pick two from each group. Six times six gives the tallest bar, 36. The other bars use the same rule: multiply the choices from the two groups. At either extreme there’s only one way. All five bars add to 70.',
+        {theme:'w11-tea-chart-slide'}),
       slide('tea-odds','偶然なら、6杯でも珍しい？','A result under the null','119・148–149',
-        `<div data-tea-bars></div>${chips(['6杯以上','8杯すべて'],-1)}<output class="w11-hero-number" data-tail-out></output>${note('4杯の選び方は70通り。ヒントがなければ、どの選び方も同じ確率。')}`,
-        "[Click “6 or more,” then “all 8.”] With no clues, 17 of the 70 equally likely selections get at least six right. That’s almost one in four. Only one selection gets all eight right. These are the odds under guessing. The real question is how well guessing can explain the result.",
-        {mount:el=>choices(el,i=>{const q=i<0?null:[6,8][i];el.querySelector('[data-tea-bars]').innerHTML=teaBars(q);const n=q===null?0:tailsFrom(q);el.querySelector('[data-tail-out]').textContent=q===null?'':`${n} / 70 ≈ ${f(100*n/70,2)}%`;},-1)}),
+        `<div class="w11-tea-liveplot" data-tea-bars></div>${chips(['6杯以上','8杯すべて'],-1)}<output class="w11-hero-number w11-tea-tail-out" data-tail-out aria-live="polite"></output>${note('ヒントがなければ、70通りのどの選び方も同じ確率。')}`,
+        '[Click “6 or more.”] We count the 16 ways to get exactly six and the one way to get all eight. That is 17 out of 70, about one in four. [Click “all 8.”] Now only the single perfect selection counts. These probabilities describe pure guessing. The question is how well guessing explains what we observed.',
+        {theme:'w11-tea-chart-slide',mount:el=>choices(el,i=>{
+          const q=i<0?null:[6,8][i], n=q===null?0:tailsFrom(q);
+          el.querySelector('[data-tea-bars]').innerHTML=teaBars(q);
+          el.querySelector('[data-tail-out]').textContent=q===null?'':`${q===6?'(16 + 1)':'1'} / ${teaTotal} ≈ ${f(100*n/teaTotal,2)}%`;
+        },-1)}),
       slide('hypothesis','仮説検定','Hypothesis testing','138–139',`<p class="w11-say">その仮説が正しいなら、<br>この結果はどれくらい珍しい？</p>${note('先週：母平均はどの範囲？　今週：ある値を仮定すると、データと合う？')}`,
         "Last week we asked what values could reasonably fit our data. Today we start with one specific assumption and see how unusual the result would be if it were true. In the tea story, we start by assuming she’s guessing. In Kashiwa, we’ll start with a 20-minute wait.",{theme:'w11-night'})
     );
