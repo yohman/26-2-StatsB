@@ -167,18 +167,17 @@
   }
   const teaIds=[1,2,3,4];
   const cupMark=(group,id,cls='')=>`<span class="w11-cup-mark ${group==='M'?'milk':'tea'} ${cls}">${group}${id}</span>`;
-  function sixRight(stage){
+  function sixRight(showAll){
     const exampleRow=(group,copy,isPicked,isRight)=>`<div class="w11-example-group">
       <p>実際：${copy} <b>3杯正解</b></p>
       <div class="w11-example-cups">${teaIds.map(i=>`<div>${cupMark(group,i,isPicked(i)?'picked':'')}<small class="${isRight(i)?'right':'wrong'}">${isRight(i)?'✓':'×'}</small></div>`).join('')}</div>
     </div>`;
-    const visibleCell = (milk,tea) => (stage===2||milk===1) && (stage>0||tea===1);
     const show = visible => visible ? '' : ' class="is-pending" aria-hidden="true"';
-    const count=[1,4,16][stage];
+    const count=showAll ? 16 : 1;
     const grid=`<table class="w11-tea-matrix" aria-label="6杯正解となる選び方のうち、${count}通りを表示。行は外したミルク先、列は代わりに選んだ紅茶先。">
       <thead><tr><td></td><th colspan="4" scope="colgroup">間違えて選んだ紅茶先</th></tr>
-      <tr><th class="w11-matrix-row-label" scope="col">外した<br>ミルク先</th>${teaIds.map(i=>`<th scope="col"${show(stage>0||i===1)}>${cupMark('T',i)}</th>`).join('')}</tr></thead>
-      <tbody>${teaIds.map(m=>`<tr${show(stage===2||m===1)}><th scope="row">${cupMark('M',m)}</th>${teaIds.map(t=>`<td${m===1&&t===1?' class="is-example"':show(visibleCell(m,t))}><span class="w11-choice-mark" aria-label="${teaIds.filter(i=>i!==m).map(i=>'M'+i).join('、')}、T${t}">
+      <tr><th class="w11-matrix-row-label" scope="col">外した<br>ミルク先</th>${teaIds.map(i=>`<th scope="col"${show(showAll||i===1)}>${cupMark('T',i)}</th>`).join('')}</tr></thead>
+      <tbody>${teaIds.map(m=>`<tr${show(showAll||m===1)}><th scope="row">${cupMark('M',m)}</th>${teaIds.map(t=>`<td${m===1&&t===1?' class="is-example"':show(showAll)}><span class="w11-choice-mark" aria-label="${teaIds.filter(i=>i!==m).map(i=>'M'+i).join('、')}、T${t}">
         ${teaIds.filter(i=>i!==m).map(i=>`<i class="milk">M${i}</i>`).join('')}<i class="tea">T${t}</i></span></td>`).join('')}</tr>`).join('')}</tbody>
     </table>`;
     return `<div class="w11-tea-six">
@@ -189,7 +188,7 @@
       </div>
       <div class="w11-tea-matrix-wrap">
         ${grid}
-        ${math([T`1\ \text{通り}`,T`1\times4=4\ \text{通り}`,T`{}_4C_3\times{}_4C_1=4\times4=16\ \text{通り}`][stage],'w11-six-count')}
+        ${math(showAll ? T`{}_4C_3\times{}_4C_1=4\times4=16\ \text{通り}` : T`1\ \text{通り}`,'w11-six-count')}
       </div>
     </div>`;
   }
@@ -341,15 +340,22 @@
         note('同じ4杯なら、選ぶ順番を変えても1通り。'),
         'For counting, I’ll show the true groups now: four milk-first cups and four tea-first cups. If I picked in order, there would be eight choices, then seven, then six, then five. But each set of four appears 24 times in that count, once for every ordering of those four cups. Divide by 24. With no clues, all 70 sets are equally likely.'),
       slide('tea-six','ちょうど6杯正解する選び方','One selection','119',
-        sixRight(0)+note('M1を外してT1を選ぶ。正解はミルク先3杯と紅茶先3杯。'),
+        sixRight(false)+note('M1を外してT1を選ぶ。正解はミルク先3杯と紅茶先3杯。'),
         'Start with the outlined pick: M2, M3, M4, and T1. I missed M1 and picked T1 by mistake. I got three milk-first cups right and correctly left three tea-first cups unpicked. That is six correct. The highlighted square records this one selection.',
         {theme:'w11-tea-counting'}),
-      slide('tea-six-row','ちょうど6杯正解する選び方','Four choices in the first row','119',
-        sixRight(1)+note('M1を外したまま、代わりに選ぶ紅茶先を変える。'),
-        'Leave M1 out for now. I can replace it with T1, T2, T3, or T4. Each choice produces six correct answers, so this first row gives four selections.',
-        {theme:'w11-tea-counting'}),
-      slide('tea-six-grid','ちょうど6杯正解する選び方','Four rows, sixteen selections','119',
-        sixRight(2)+note('外すミルク先が4通り。どの行にも、代わりに選ぶ紅茶先が4通り。'),
+      slide('tea-six-row','M1を外すと、何通り？','One fixed group, four possible fourth cups','119',
+        `<div class="w11-tea-swap">
+          <div><h3>この3杯は固定</h3><p>本当にミルク先</p>
+            <div class="w11-swap-cups">${teaIds.slice(1).map(i=>cupMark('M',i)).join('')}</div></div>
+          <b class="w11-swap-plus" aria-label="と">＋</b>
+          <div><h3>この中から1杯</h3><p>${ruby('本当は紅茶先')}</p>
+            <div class="w11-swap-cups">${teaIds.map(i=>cupMark('T',i)).join('')}</div></div>
+        </div>`+math(T`1\times4=4\ \text{通り}`,'w11-swap-count')+
+        note('どれを選んでも、ミルク先を3杯、紅茶先を3杯、正しく分類できる。合計6杯正解。'),
+        'Keep M1 out. Point to M2, M3, and M4. These three picks are fixed. To make four picks, I add just one of the four tea-first cups. If I add T1, I classify the other three tea-first cups correctly by leaving them out. Picking T2, T3, or T4 gives the same score of six. That is four selections while M1 is out. On the next slide we’ll let a different milk-first cup be the one we miss.',
+        {theme:'w11-tea-swap-slide'}),
+      slide('tea-six-grid','外すミルク先も、4通り','Four rows, sixteen selections','119',
+        sixRight(true)+note('外すミルク先が4通り。どの行にも、代わりに選ぶ紅茶先が4通り。'),
         'Now I can leave out any of the four milk-first cups. Each row has the same four tea-first choices. Four rows times four columns gives 16 possible selections with exactly six classifications right.',
         {theme:'w11-tea-counting'}),
       slide('tea-bar-six','棒の高さは、選び方の数','From the grid to the six-correct bar','119',

@@ -158,6 +158,12 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 .w11-example-cups small { font-weight:750;font-size:.9em; }
 .w11-example-cups .right { color:#245e4c; }
 .w11-example-cups .wrong { color:#a34929; }
+.w11-tea-swap { display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr);align-items:center;gap:clamp(.45rem,3cqw,2.5rem);width:min(100%,47rem); }
+.w11-tea-swap h3 { font-size:clamp(.92rem,2.5cqw,1.8rem);margin:0;line-height:1.4; }
+.w11-tea-swap p { margin:.23em 0 .55em;color:var(--w11-muted);font-size:.76em; }
+.w11-swap-cups { display:flex;gap:.3em;justify-content:center;font-size:clamp(.74rem,2.5cqw,1.75rem); }
+.w11-swap-plus { color:var(--w11-muted);font-size:clamp(1.2rem,4cqw,2.7rem); }
+#stage.w11-tea-swap-slide .w11-swap-count { color:var(--w11-warm);font-size:clamp(1.5rem,5.5cqw,4.1rem); }
 .w11-tea-matrix-wrap { min-width:0; }
 #stage.w11-tea-counting > .slide-body { justify-content:flex-start; }
 .w11-six-count { min-height:2.7em; }
