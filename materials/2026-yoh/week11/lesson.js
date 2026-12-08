@@ -139,28 +139,32 @@
   });
   const teaTotal=M.choose(8,4), teaMax=Math.max(...teaCases.map(c=>c.count));
   const tailsFrom = threshold => teaCases.reduce((sum,c)=>sum+(c.score>=threshold?c.count:0),0);
-  function teaBars(threshold){
-    const label='当てた杯数と組合せ数。'+teaCases.map(c=>`${c.score}杯は${c.count}通り。`).join('')+
+  function teaBars(threshold,visibleScores=null){
+    const visible = score => visibleScores===null || visibleScores.includes(score);
+    const label='当てた杯数と組合せ数。'+teaCases.filter(c=>visible(c.score)).map(c=>`${c.score}杯は${c.count}通り。`).join('')+
       (threshold===null?'':`${threshold}杯以上を強調。`);
     return `<figure class="w11-tea-plot" role="img" aria-label="${label}">
       <figcaption>選び方の数（通り）</figcaption>
       <div class="w11-tea-bars">
         ${teaCases.map(c=>`<div class="w11-bar-column${threshold!==null&&c.score>=threshold?' tail':''}" data-score="${c.score}" style="--bar-height:${c.count/teaMax*100}%">
-          <div class="w11-bar-track"><b>${c.count}</b><span></span></div><small>${c.score}杯</small>
+          <div class="w11-bar-track${visible(c.score)?'':' is-pending'}"><b>${c.count}</b><span></span></div><small>${c.score}杯</small>
         </div>`).join('')}
       </div><div class="w11-tea-axis">正解した杯数</div></figure>`;
   }
   const teaIds=[1,2,3,4];
   const cupMark=(group,id,cls='')=>`<span class="w11-cup-mark ${group==='M'?'milk':'tea'} ${cls}">${group}${id}</span>`;
-  function sixRight(){
+  function sixRight(stage){
     const exampleRow=(group,copy,isPicked,isRight)=>`<div class="w11-example-group">
       <p>実際：${copy} <b>3杯正解</b></p>
       <div class="w11-example-cups">${teaIds.map(i=>`<div>${cupMark(group,i,isPicked(i)?'picked':'')}<small class="${isRight(i)?'right':'wrong'}">${isRight(i)?'✓':'×'}</small></div>`).join('')}</div>
     </div>`;
-    const grid=`<table class="w11-tea-matrix" aria-label="6杯正解となる16通り。行は選び忘れたミルク先、列は代わりに選んだ紅茶先。">
+    const visibleCell = (milk,tea) => (stage===2||milk===1) && (stage>0||tea===1);
+    const show = visible => visible ? '' : ' class="is-pending" aria-hidden="true"';
+    const count=[1,4,16][stage];
+    const grid=`<table class="w11-tea-matrix" aria-label="6杯正解となる選び方のうち、${count}通りを表示。行は外したミルク先、列は代わりに選んだ紅茶先。">
       <thead><tr><td></td><th colspan="4" scope="colgroup">間違えて選んだ紅茶先</th></tr>
-      <tr><th class="w11-matrix-row-label" scope="col">外した<br>ミルク先</th>${teaIds.map(i=>`<th scope="col">${cupMark('T',i)}</th>`).join('')}</tr></thead>
-      <tbody>${teaIds.map(m=>`<tr><th scope="row">${cupMark('M',m)}</th>${teaIds.map(t=>`<td class="${m===1&&t===1?'is-example':''}"><span class="w11-choice-mark" aria-label="${teaIds.filter(i=>i!==m).map(i=>'M'+i).join('、')}、T${t}">
+      <tr><th class="w11-matrix-row-label" scope="col">外した<br>ミルク先</th>${teaIds.map(i=>`<th scope="col"${show(stage>0||i===1)}>${cupMark('T',i)}</th>`).join('')}</tr></thead>
+      <tbody>${teaIds.map(m=>`<tr${show(stage===2||m===1)}><th scope="row">${cupMark('M',m)}</th>${teaIds.map(t=>`<td${m===1&&t===1?' class="is-example"':show(visibleCell(m,t))}><span class="w11-choice-mark" aria-label="${teaIds.filter(i=>i!==m).map(i=>'M'+i).join('、')}、T${t}">
         ${teaIds.filter(i=>i!==m).map(i=>`<i class="milk">M${i}</i>`).join('')}<i class="tea">T${t}</i></span></td>`).join('')}</tr>`).join('')}</tbody>
     </table>`;
     return `<div class="w11-tea-six">
@@ -171,31 +175,49 @@
       </div>
       <div class="w11-tea-matrix-wrap">
         ${grid}
-        ${math(T`{}_4C_3\times{}_4C_1=4\times4=16`)}
+        ${math([T`1\ \text{通り}`,T`1\times4=4\ \text{通り}`,T`{}_4C_3\times{}_4C_1=4\times4=16\ \text{通り}`][stage],'w11-six-count')}
       </div>
     </div>`;
   }
-  function teaBarWork(){
+  function teaBarWork(visibleScores=null){
     return `<p class="w11-tea-axis">選んだ4杯の内訳：<strong class="w11-milk-text">ミルク先</strong>＋<strong class="w11-tea-text">紅茶先</strong></p>
-      <div class="w11-bar-work">${teaCases.map(c=>`<div class="w11-count-col">
+      <div class="w11-bar-work">${teaCases.map(c=>`<div class="w11-count-col${visibleScores===null||visibleScores.includes(c.score)?'':' is-pending'}">
         <small><b class="w11-milk-text">${c.milk}杯</b> ＋ <b class="w11-tea-text">${c.tea}杯</b></small>
         <div class="w11-bar-combos"><b class="w11-milk-text"><sub>4</sub>C<sub>${c.milk}</sub></b> × <b class="w11-tea-text"><sub>4</sub>C<sub>${c.tea}</sub></b></div>
         <div class="w11-bar-product">${c.milkWays} × ${c.teaWays}</div>
       </div>`).join('')}</div>`;
   }
   function teaMount(el){
-    const cups=[...el.querySelectorAll('[data-cup]')],out=el.querySelector('[data-tea-result]'), check=el.querySelector('[data-check-tea]');
+    const tray=el.querySelector('.w11-cups');
+    const cups=[...tray.querySelectorAll('[data-cup]')];
+    const out=el.querySelector('[data-tea-result]');
+    const check=el.querySelector('[data-check-tea]');
+    const key=el.querySelector('[data-cup-key]');
     let picked=new Set(), actual=new Set(), done=false;
     const randomFour=()=>new Set([0,1,2,3,4,5,6,7].reduce((a,_,i)=>{
       const j=i+Math.floor(Math.random()*(8-i));[a[i],a[j]]=[a[j],a[i]];return a;
     },[0,1,2,3,4,5,6,7]).slice(0,4));
     function draw(){
-      cups.forEach((b,i)=>{
+      tray.classList.toggle('is-revealed',done);
+      key.hidden=!done;
+      cups.forEach((button,i)=>{
         const selected=picked.has(i);
-        b.setAttribute('aria-pressed',String(selected));
-        b.setAttribute('aria-disabled',String(done||(!selected&&picked.size===4)));
-        b.classList.toggle('milk',done&&actual.has(i));
-        b.querySelector('small').textContent=done?(actual.has(i)?'ミルク先':'紅茶先'):'';
+        const milkFirst=actual.has(i);
+        const correct=selected===milkFirst;
+        const order=milkFirst?'ミルク先':'紅茶先';
+        const verdict=correct?'正解':'不正解';
+        button.setAttribute('aria-pressed',String(selected));
+        button.setAttribute('aria-disabled',String(done||(!selected&&picked.size===4)));
+        button.setAttribute('aria-label',done?`カップ ${i+1}。実際は${order}。${verdict}。`:`カップ ${i+1}`);
+        button.dataset.order=done?(milkFirst?'milk':'tea'):'';
+        button.dataset.verdict=done?(correct?'correct':'wrong'):'';
+        const orderLabel=button.querySelector('.w11-cup-order');
+        orderLabel.hidden=!done;
+        orderLabel.textContent=done?order:'';
+        const verdictLabel=button.querySelector('.w11-cup-verdict');
+        verdictLabel.hidden=!done;
+        verdictLabel.querySelector('b').textContent=done?(correct?'✓':'×'):'';
+        verdictLabel.querySelector('span').textContent=done?verdict:'';
       });
       check.disabled=done||picked.size!==4;
       if(!done)out.textContent=`${picked.size} / 4 杯を選択`;
@@ -254,10 +276,15 @@
         lines:['味だけで、','4杯を選べる？'],detail:'順番がわかるというブリストル。フィッシャーは疑った。',
         credits:[['https://commons.wikimedia.org/wiki/File:Tea_tasting_set.jpg','参考写真：Marcangela（部分表示）'],['https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'],[bookFisher,'Fisherの原典（1935）']]
       },"Their colleague William Roach suggested a test. In the design Fisher published, there are eight cups: four with milk first and four with tea first. Mix them up and don’t tell Bristol which is which. She has to pick the four milk-first cups. Before we see any score, think about what would convince us. [The photo illustrates the setup. The exact historical score is disputed.]"),
-      slide('tea-pick','8杯から4杯を選ぶ','A blind tasting','119',given('ミルクが先：4杯。紅茶が先：4杯。順番は無作為。')+
-        `<div class="w11-cups" aria-label="ミルクを先に入れたと思う4杯を選ぶ">${Array.from({length:8},(_,i)=>`<button type="button" data-cup aria-label="カップ ${i+1}" aria-pressed="false"><b>${i+1}</b><small></small></button>`).join('')}</div>
+      slide('tea-pick','8杯から4杯を選ぶ','A blind tasting','119',given('ミルクを先に入れたと思う4杯を選ぶ。')+
+        `<div class="w11-cups" role="group" aria-label="ミルクを先に入れたと思う4杯を選ぶ">${Array.from({length:8},(_,i)=>`<button type="button" data-cup aria-label="カップ ${i+1}" aria-pressed="false">
+          <span class="w11-cup-picture" aria-hidden="true"><b>${i+1}</b></span>
+          <strong class="w11-cup-order" hidden></strong>
+          <span class="w11-cup-verdict" hidden><b aria-hidden="true"></b><span></span></span>
+        </button>`).join('')}</div>
+        <p class="w11-small" data-cup-key hidden>図の下の層が先。太い枠は「ミルク先」と選んだ4杯。</p>
         <p class="w11-tea-result" data-tea-result role="status"></p><div class="w11-switches"><button type="button" data-check-tea disabled>答えを開く</button><button type="button" data-reset-tea>混ぜ直す</button></div>`,
-        "I’ll pick four cups myself. I can’t taste anything on this screen, so my choices are pure guesses. [Select four, then reveal the score.] The score counts all eight cups I classified correctly. If I got six right, that would sound pretty good. Let’s see how often a guesser could do that.",{mount:teaMount,theme:'w11-tea'}),
+        "I’ll pick four cups myself. [Select four, then reveal.] The heavy outlines show my picks. In each diagram the bottom layer went in first: white is milk, brown is tea. Read the check marks and crosses across all eight cups. If I got six right, that would sound pretty good. Let’s see how often a guesser could do that.",{mount:teaMount,theme:'w11-tea'}),
       slide('tea-total','8杯から4杯を選ぶと、何通り？','Combinations','119',
         `<div class="w11-tea-allcups" aria-label="ミルク先が4杯、紅茶先が4杯">
           <div><small>ミルク先</small><div>${teaIds.map(i=>cupMark('M',i)).join('')}</div></div>
@@ -265,10 +292,27 @@
         </div>`+math(T`{}_8C_4=\frac{8\times7\times6\times5}{4\times3\times2\times1}=${teaTotal}`,'hero wide')+
         note('同じ4杯なら、選ぶ順番を変えても1通り。'),
         'For counting, I’ll show the true groups now: four milk-first cups and four tea-first cups. If I picked in order, there would be eight choices, then seven, then six, then five. But each set of four appears 24 times in that count, once for every ordering of those four cups. Divide by 24. With no clues, all 70 sets are equally likely.'),
-      slide('tea-six','ちょうど6杯正解するのは、何通り？','Exactly six right','119',
-        sixRight()+note('ミルク先を3杯当てると、紅茶先も3杯当たる。'),
-        'On the left, I marked M2, M3, M4, and T1 as milk-first. I got three milk-first cups right. Of the four I left unmarked, three really were tea-first, so I got six classifications right in all. For this score, I must leave out one of the four milk-first cups and wrongly pick one of the four tea-first cups. Each square shows one different set of four. Four rows by four columns gives 16 sets.'),
-      slide('tea-bar-counts','棒の高さは、選び方の数','How the bars are counted','119',
+      slide('tea-six','ちょうど6杯正解する選び方','One selection','119',
+        sixRight(0)+note('M1を外してT1を選ぶ。正解はミルク先3杯と紅茶先3杯。'),
+        'Start with the outlined pick: M2, M3, M4, and T1. I missed M1 and picked T1 by mistake. I got three milk-first cups right and correctly left three tea-first cups unpicked. That is six correct. The highlighted square records this one selection.',
+        {theme:'w11-tea-counting'}),
+      slide('tea-six-row','ちょうど6杯正解する選び方','Four choices in the first row','119',
+        sixRight(1)+note('M1を外したまま、代わりに選ぶ紅茶先を変える。'),
+        'Leave M1 out for now. I can replace it with T1, T2, T3, or T4. Each choice produces six correct answers, so this first row gives four selections.',
+        {theme:'w11-tea-counting'}),
+      slide('tea-six-grid','ちょうど6杯正解する選び方','Four rows, sixteen selections','119',
+        sixRight(2)+note('外すミルク先が4通り。どの行にも、代わりに選ぶ紅茶先が4通り。'),
+        'Now I can leave out any of the four milk-first cups. Each row has the same four tea-first choices. Four rows times four columns gives 16 possible selections with exactly six classifications right.',
+        {theme:'w11-tea-counting'}),
+      slide('tea-bar-six','棒の高さは、選び方の数','From the grid to the six-correct bar','119',
+        teaBars(null,[6])+teaBarWork([6])+note('4 × 4 で数えた16通りが、6杯正解の棒になる。'),
+        'Carry the 16 selections from the grid to the bar above six correct. Under the bar, the green three means three actual milk-first cups were picked. The brown one means one actual tea-first cup was picked.',
+        {theme:'w11-tea-chart-slide'}),
+      slide('tea-bar-four','棒の高さは、選び方の数','Counting the middle bar','119',
+        teaBars(null,[4,6])+teaBarWork([4,6])+note('ミルク先を2杯、紅茶先を2杯選ぶと、4杯正解。'),
+        'Now pick two cups from each actual group. Two selected milk-first cups and two unselected tea-first cups are correct. There are six ways to pick two of the four cups in each group. Six times six gives 36 selections.',
+        {theme:'w11-tea-chart-slide'}),
+      slide('tea-bar-counts','棒の高さは、選び方の数','All five bars','119',
         teaBars(null)+teaBarWork()+note(`1 ＋ 16 ＋ 36 ＋ 16 ＋ 1 ＝ ${teaTotal} 通り`),
         'Read across the five columns. If I pick two real milk-first cups, I also leave two real tea-first cups unmarked, so I get four right. There are six ways to pick two from each group. Six times six gives the tallest bar, 36. The other bars use the same rule: multiply the choices from the two groups. At either extreme there’s only one way. All five bars add to 70.',
         {theme:'w11-tea-chart-slide'}),
