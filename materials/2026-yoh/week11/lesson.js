@@ -167,37 +167,32 @@
   }
   const teaIds=[1,2,3,4];
   const cupMark=(group,id,cls='')=>`<span class="w11-cup-mark ${group==='M'?'milk':'tea'} ${cls}">${group}${id}</span>`;
-  function sixRight(){
-    const exampleRow=(group,copy,isPicked,isRight)=>`<div class="w11-example-group">
-      <p>実際：${copy} <b>3杯正解</b></p>
-      <div class="w11-example-cups">${teaIds.map(i=>`<div>${cupMark(group,i,isPicked(i)?'picked':'')}<small class="${isRight(i)?'right':'wrong'}">${isRight(i)?'✓':'×'}</small></div>`).join('')}</div>
+  function teaScoreExample(){
+    const scoreRow = (label,answer,cups,step) => `<div class="w11-score-row">
+      <div><h3>${label}</h3><small>${ruby(answer==='M'?'「ミルク先」と回答':'「紅茶先」と回答')}</small></div>
+      <div class="w11-score-cups">${cups.map(cup=>{
+        const actual=cup[0],correct=answer===actual;
+        return `<div>${cupMark(actual,cup.slice(1))}
+          ${reveal(step,`<span class="${correct?'right':'wrong'}" aria-label="${correct?'正解':'不正解'}">${correct?'✓':'×'}</span>`)}</div>`;
+      }).join('')}</div>
+      ${reveal(step,'<b>3杯正解</b>','w11-score-subtotal')}
     </div>`;
-    const show = visible => visible ? '' : ' class="is-pending" aria-hidden="true"';
-    const grid=`<table class="w11-tea-matrix" aria-label="6杯正解の例。M1を外し、代わりにT1を選ぶ。">
-      <thead><tr><td></td><th colspan="4" scope="colgroup">間違えて選んだ紅茶先</th></tr>
-      <tr><th class="w11-matrix-row-label" scope="col">外した<br>ミルク先</th>${teaIds.map(i=>`<th scope="col"${show(i===1)}>${cupMark('T',i)}</th>`).join('')}</tr></thead>
-      <tbody>${teaIds.map(m=>`<tr${show(m===1)}><th scope="row">${cupMark('M',m)}</th>${teaIds.map(t=>`<td${m===1&&t===1?' class="is-example"':show(false)}><span class="w11-choice-mark" aria-label="${teaIds.filter(i=>i!==m).map(i=>'M'+i).join('、')}、T${t}">
-        ${teaIds.filter(i=>i!==m).map(i=>`<i class="milk">M${i}</i>`).join('')}<i class="tea">T${t}</i></span></td>`).join('')}</tr>`).join('')}</tbody>
-    </table>`;
-    return `<div class="w11-tea-six">
-      <div class="w11-tea-example">
-        <small>枠で囲んだ4杯を「ミルク先」と回答</small>
-        ${exampleRow('M','ミルク先',i=>i!==1,i=>i!==1)}
-        ${exampleRow('T','紅茶先',i=>i===1,i=>i!==1)}
-      </div>
-      <div class="w11-tea-matrix-wrap">
-        ${grid}
-        ${math(T`1\ \text{通り}`,'w11-six-count')}
-      </div>
-    </div>`;
+    return `<p class="w11-score-legend"><b class="w11-milk-text">M：実際にミルク先</b>
+      <b class="w11-tea-text">${ruby('T：実際に紅茶先')}</b></p>
+      <div class="w11-score-demo">
+      ${scoreRow('ミルク先の組','M',['M2','M3','M4','T1'],1)}
+      ${scoreRow('紅茶先の組','T',['M1','T2','T3','T4'],2)}
+      </div>`+
+      reveal(2,math(T`3+3=6\ \text{杯正解}`,'w11-swap-count')+
+        note('M1を紅茶先、T1をミルク先と答えたので、間違いは2杯。'));
   }
   function teaSelections(){
     const cups = ['M','T'].flatMap(group=>teaIds.map(i=>group+i));
     const selections = Array.from({length:2**cups.length},(_,mask)=>
       cups.filter((_,i)=>mask & (1<<i))).filter(selected=>selected.length===4);
     return `<div class="w11-tea-mini-legend">
-      <span class="w11-milk-text">上段 ミルク先</span><span class="w11-tea-text">${ruby('下段 紅茶先')}</span>
-      <span>● が選んだ4杯</span></div>
+      <span class="w11-milk-text">上段 実際はミルク先</span><span class="w11-tea-text">${ruby('下段 実際は紅茶先')}</span>
+      <span>${ruby('● ミルク先と回答　○ 紅茶先と回答')}</span></div>
       <ol class="w11-tea-atlas" aria-label="8杯から選ぶ4杯の組合せ、全70通り">
       ${selections.map(selected=>`<li aria-label="${selected.join('、')}" title="${selected.join('、')}">
         ${cups.map(cup=>`<span aria-hidden="true" class="w11-tea-mini-cup ${cup[0]==='M'?'milk':'tea'}${selected.includes(cup)?' picked':''}"></span>`).join('')}
@@ -205,8 +200,8 @@
   }
   function omittedMilkRows(){
     return `<table class="w11-omission-table" aria-label="ミルク先1杯を外すたび、代わりに選ぶ紅茶先が4通り">
-      <thead><tr><th scope="col">外す<br>ミルク先</th><th scope="col">残りの3杯は固定</th>
-        <th scope="col">${ruby('紅茶先から1杯')}</th><th scope="col">組合せ</th></tr></thead>
+      <thead><tr><th scope="col">実際はミルク先<br>紅茶先と回答</th><th scope="col">正しく選んだ3杯</th>
+        <th scope="col">${ruby('紅茶先をミルク先と回答')}</th><th scope="col">組合せ</th></tr></thead>
       <tbody>${teaIds.map(omitted=>{
         const fixed=teaIds.filter(i=>i!==omitted);
         return `<tr${omitted===1?'':` class="reveal" data-step="${omitted-1}"`}>
@@ -231,11 +226,30 @@
     const out=el.querySelector('[data-tea-result]');
     const check=el.querySelector('[data-check-tea]');
     const key=el.querySelector('[data-cup-key]');
-    let picked=new Set(), actual=new Set(), done=false;
+    const unsorted=tray.querySelector('[data-unsorted]');
+    const sortedGroups=tray.querySelector('[data-sorted]');
+    const milkGroup=tray.querySelector('[data-sort-milk]');
+    const teaGroup=tray.querySelector('[data-sort-tea]');
+    const demo=el.querySelector('[data-demo-tea]');
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    let picked=new Set(), actual=new Set(), done=false, demoTimer=0;
     const randomFour=()=>new Set([0,1,2,3,4,5,6,7].reduce((a,_,i)=>{
       const j=i+Math.floor(Math.random()*(8-i));[a[i],a[j]]=[a[j],a[i]];return a;
     },[0,1,2,3,4,5,6,7]).slice(0,4));
     function draw(){
+      const sorted=picked.size===4;
+      const move=sorted===sortedGroups.hidden;
+      const before=move&&!reducedMotion.matches?cups.map(cup=>cup.getBoundingClientRect()):null;
+      if(move){
+        const focused=document.activeElement;
+        unsorted.hidden=sorted;
+        sortedGroups.hidden=!sorted;
+        if(sorted){
+          milkGroup.append(...cups.filter((_,i)=>picked.has(i)));
+          teaGroup.append(...cups.filter((_,i)=>!picked.has(i)));
+        }else unsorted.append(...cups);
+        if(cups.includes(focused)) focused.focus({preventScroll:true});
+      }
       tray.classList.toggle('is-revealed',done);
       key.hidden=!done;
       cups.forEach((button,i)=>{
@@ -245,8 +259,9 @@
         const order=milkFirst?'ミルク先':'紅茶先';
         const verdict=correct?'正解':'不正解';
         button.setAttribute('aria-pressed',String(selected));
-        button.setAttribute('aria-disabled',String(done||(!selected&&picked.size===4)));
-        button.setAttribute('aria-label',done?`カップ ${i+1}。実際は${order}。${verdict}。`:`カップ ${i+1}`);
+        button.setAttribute('aria-disabled',String(done||!!demoTimer||(!selected&&sorted)));
+        const answer=selected?'ミルク先と回答':sorted?'紅茶先と回答':'未分類';
+        button.setAttribute('aria-label',`カップ ${i+1}。${answer}。${done?` 実際は${order}。${verdict}。`:''}`);
         button.dataset.order=done?(milkFirst?'milk':'tea'):'';
         button.dataset.verdict=done?(correct?'correct':'wrong'):'';
         const orderLabel=button.querySelector('.w11-cup-order');
@@ -257,19 +272,43 @@
         verdictLabel.querySelector('b').textContent=done?(correct?'✓':'×'):'';
         verdictLabel.querySelector('span').textContent=done?verdict:'';
       });
-      check.disabled=done||picked.size!==4;
-      if(!done)out.textContent=`${picked.size} / 4 杯を選択`;
+      check.disabled=done||!sorted||!!demoTimer;
+      demo.disabled=!!demoTimer;
+      if(!done)out.textContent=sorted?'ミルク先 4杯 ＋ 紅茶先 4杯 ＝ 8杯の回答':
+        `ミルク先の組：${picked.size} / 4杯`;
+      if(before) cups.forEach((cup,i)=>{
+        cup.getAnimations().forEach(anim=>anim.cancel());
+        const after=cup.getBoundingClientRect();
+        cup.animate([{transform:`translate(${before[i].left-after.left}px,${before[i].top-after.top}px)`},
+          {transform:'translate(0,0)'}],{duration:460,easing:'cubic-bezier(.2,.7,.2,1)'});
+      });
     }
-    function reset(){done=false;actual=randomFour();picked.clear();draw();}
-    cups.forEach((b,i)=>b.onclick=()=>{if(done)return;if(picked.has(i))picked.delete(i);else if(picked.size<4)picked.add(i);draw();});
+    function stopDemo(){clearTimeout(demoTimer);demoTimer=0;}
+    function reset(){stopDemo();done=false;actual=randomFour();picked.clear();draw();}
+    cups.forEach((b,i)=>b.onclick=()=>{if(done||demoTimer)return;if(picked.has(i))picked.delete(i);else if(picked.size<4)picked.add(i);draw();});
     check.onclick=()=>{
-      if(picked.size!==4||done)return;
+      if(picked.size!==4||done||demoTimer)return;
       done=true;
-      const hits=2*[...picked].filter(i=>actual.has(i)).length;
-      out.textContent=`${hits} / 8 杯正解`;draw();
+      const milkHits=[...picked].filter(i=>actual.has(i)).length;
+      const teaHits=cups.filter((_,i)=>!picked.has(i)&&!actual.has(i)).length;
+      out.textContent=`ミルク先の組で${milkHits}杯 ＋ 紅茶先の組で${teaHits}杯 ＝ ${milkHits+teaHits}杯正解（全8杯）`;
+      draw();
+    };
+    demo.onclick=()=>{
+      if(demoTimer)return;
+      done=false;actual=new Set([0,1,2,3]);picked.clear();
+      const example=[1,2,3,4];
+      function nextPick(){
+        picked.add(example[picked.size]);
+        demoTimer=picked.size<4?setTimeout(nextPick,240):0;
+        draw();
+      }
+      if(reducedMotion.matches){example.forEach(i=>picked.add(i));draw();}
+      else {demoTimer=setTimeout(nextPick,240);draw();}
     };
     el.querySelector('[data-reset-tea]').onclick=reset;
     reset();
+    return stopDemo;
   }
   function timerMount(el){
     const btn=el.querySelector('[data-timer]'), reset=el.querySelector('[data-clock-reset]');
@@ -335,44 +374,52 @@
         lines:['ミュリエル・','ブリストル'],detail:'土の中の藻類を研究した科学者。',
         credits:[['https://archive.org/details/annalsofbotany341920balf/page/n109/mode/1up','本人の図版：Annals of Botany, 1920']]
       },"That colleague was Dr. Muriel Bristol. She studied algae in soil, and this is a drawing from her own 1920 paper. Look at the detail she was trained to notice. She said she could tell whether the milk or the tea went in first. Fisher doubted her. How could they settle it without simply taking either person’s word for it?"+historyBristol),
-      photoBeat('tea-challenge','味だけで4杯を選べる？',{
+      photoBeat('tea-challenge','味だけで8杯を分けられる？',{
         scene:'w11-shot-cups',file:'tea-tasting-table.webp',alt:'番号を付けた白い試飲用の器が並ぶ、現代の茶の試飲台。参考写真。',
-        lines:['味だけで、','4杯を選べる？'],detail:'順番がわかるというブリストル。フィッシャーは疑った。',
+        lines:['味だけで、','8杯を分けられる？'],detail:'ミルク先4杯、紅茶先4杯。',
         credits:[['https://commons.wikimedia.org/wiki/File:Tea_tasting_set.jpg','参考写真：Marcangela（部分表示）'],['https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'],[bookFisher,'Fisherの原典（1935）']]
-      },"Their colleague William Roach suggested a test. In the design Fisher published, there are eight cups: four with milk first and four with tea first. Mix them up and don’t tell Bristol which is which. She has to pick the four milk-first cups. Before we see any score, think about what would convince us. [The photo illustrates the setup. The exact historical score is disputed.]"),
+      },"Their colleague William Roach suggested a test. In the design Fisher published, there are eight cups: four with milk first and four with tea first. Mix them up and don’t tell Bristol which is which. Tell her in advance there are four of each. She tastes all eight and assigns each cup to one of two groups of four. Before we see any score, think about what would convince us. [The photo illustrates the setup. The exact historical score is disputed.]"),
       slide('tea-rule','有意水準','Significance level','139–141・148–150',
         `<p class="w11-alpha-definition">${ruby('当てずっぽうなのに「味で分かる」と誤って判断する確率の上限。実験の前に決める。')}</p>`+
-        hypothesisPair(`<p>${ruby('味では区別できず、4杯を無作為に選ぶ。')}</p>`,
+        hypothesisPair(`<p>${ruby('味では区別できず、8杯を4杯ずつ無作為に分ける。')}</p>`,
           '<p>味で区別でき、偶然より多く当てられる。</p>')+
         reveal(2,math(T`\alpha=5\%`,'hero'),'w11-alpha')+
         reveal(3,note('偶然で「同じか、それ以上の正解数」が出る確率が5%以下なら、H₀を棄却。')),
-        "Suppose Bristol really is guessing. There is still a chance we might get fooled by a good score and say she can taste the difference. The significance level is the most risk of that mistake we’re willing to allow. We set it before seeing her score. H₀ says she’s guessing which four cups had milk first. [Reveal H₁.] H₁ says she can taste the difference and do better than guessing. [Reveal α.] We’ll use 5% as the ceiling on that risk. [Reveal the rule.] If someone guessing would get her score or higher at most 5% of the time, we reject H₀.",
+        "Suppose Bristol really is guessing. There is still a chance we might get fooled by a good score and say she can taste the difference. The significance level is the most risk of that mistake we’re willing to allow. We set it before seeing her score. H₀ says she assigns the eight cups to two groups of four by guessing. [Reveal H₁.] H₁ says she can taste the difference and do better than guessing. [Reveal α.] We’ll use 5% as the ceiling on that risk. [Reveal the rule.] If someone guessing would get her score or higher at most 5% of the time, we reject H₀.",
         {theme:'w11-rule'}),
-      slide('tea-pick','8杯から4杯を選ぶ','A blind tasting','119',given('ミルクを先に入れたと思う4杯を選ぶ。')+
-        `<div class="w11-cups" role="group" aria-label="ミルクを先に入れたと思う4杯を選ぶ">${Array.from({length:8},(_,i)=>`<button type="button" data-cup aria-label="カップ ${i+1}" aria-pressed="false">
+      slide('tea-pick','8杯を、4杯ずつに分ける','Sort all eight cups','',given('4杯をタップして「ミルク先」と回答。残り4杯は「紅茶先」と回答。')+
+        `<div class="w11-cups" role="group" aria-label="8杯をミルク先4杯と紅茶先4杯に分ける">
+        <div class="w11-cup-grid" data-unsorted>${Array.from({length:8},(_,i)=>`<button type="button" data-cup style="--cup-index:${i}" aria-label="カップ ${i+1}" aria-pressed="false">
           <span class="w11-cup-picture" aria-hidden="true"><b>${i+1}</b></span>
           <strong class="w11-cup-order" hidden></strong>
           <span class="w11-cup-verdict" hidden><b aria-hidden="true"></b><span></span></span>
         </button>`).join('')}</div>
-        <p class="w11-small" data-cup-key hidden>図の下の層が先。太い枠は「ミルク先」と選んだ4杯。</p>
-        <p class="w11-tea-result" data-tea-result role="status"></p><div class="w11-switches"><button type="button" data-check-tea disabled>答えを開く</button><button type="button" data-reset-tea>混ぜ直す</button></div>`,
-        "I’ll pick four cups myself. [Select four, then reveal.] The heavy outlines show my picks. In each diagram the bottom layer went in first: white is milk, brown is tea. Read the check marks and crosses across all eight cups. If I got six right, that would sound pretty good. Let’s see how often a guesser could do that.",{mount:teaMount,theme:'w11-tea'}),
-      slide('tea-total','8杯から4杯を選ぶと、何通り？','Combinations','119',
-        `<div class="w11-tea-allcups" aria-label="ミルク先が4杯、紅茶先が4杯">
-          <div><small>ミルク先</small><div>${teaIds.map(i=>cupMark('M',i)).join('')}</div></div>
-          <div><small>紅茶先</small><div>${teaIds.map(i=>cupMark('T',i)).join('')}</div></div>
-        </div>`+math(T`{}_8C_4=\frac{8\times7\times6\times5}{4\times3\times2\times1}=${teaTotal}`,'hero wide')+
-        note('同じ4杯なら、選ぶ順番を変えても1通り。'),
-        'For counting, I’ll show the true groups now: four milk-first cups and four tea-first cups. If I picked in order, there would be eight choices, then seven, then six, then five. But each set of four appears 24 times in that count, once for every ordering of those four cups. Divide by 24. With no clues, all 70 sets are equally likely.'),
-      slide('tea-all-combinations','70通り、全部並べる','All 70 ways to pick four cups','119',
+        <div class="w11-sorted-cups" data-sorted hidden>
+          <div class="w11-sort-bin tea"><h3>${ruby('紅茶先と回答')}<small>奥に残った4杯</small></h3><div class="w11-cup-grid" data-sort-tea></div></div>
+          <div class="w11-sort-bin milk"><h3>ミルク先と回答<small>手前に出した4杯</small></h3><div class="w11-cup-grid" data-sort-milk></div></div>
+        </div></div>
+        <p class="w11-small" data-cup-key hidden>各カップの下に実際の順番を表示。カップの下の層が先。</p>
+        <p class="w11-tea-result" data-tea-result role="status"></p><div class="w11-switches"><button type="button" data-demo-tea>例を再生</button><button type="button" data-check-tea disabled>実際の順番を開く</button><button type="button" data-reset-tea>混ぜ直す</button></div>`,
+        "Bristol tastes every cup, then sorts them into two groups of four. [Play the example or tap four cups.] Move the four I call milk-first to the front. The four still at the back are my tea-first answers. I have now answered for all eight. [Reveal the actual order.] Each cup shows what went in first and whether I was right. Read the two subtotals. In the example, three are right in each group, for six out of eight. Next we’ll count the possible ways to make the two groups.",{mount:teaMount,theme:'w11-tea'}),
+      slide('tea-total','4杯ずつ、何通りに分けられる？','Counting the two groups','119',
+        `<div class="w11-combo-sort">
+          ${['milk','tea'].map((group,j)=>`<div class="w11-combo-bin ${group}">
+            ${reveal(1,`<strong>${ruby(j?'残り4杯は紅茶先と回答':'4杯をミルク先と回答')}</strong>`)}
+            <div class="w11-combo-cups">${teaIds.map(i=>`<b>${i+4*j}</b>`).join('')}</div>
+          </div>`).join('')}
+        </div>`+reveal(1,note('「ミルク先」と答える4杯を決めるだけで、8杯すべての答えが決まる。'))+
+        reveal(2,math(T`{}_8C_4=\frac{8\times7\times6\times5}{4\times3\times2\times1}=${teaTotal}`,'hero wide')+
+          note('同じ4杯なら、並べる順番を変えても1通り。')),
+        "We have two labeled groups of four. [Reveal the split.] Label these four cups milk-first. That automatically labels the other four tea-first. This determines all eight answers before we know how many are right. [Reveal the formula.] There are eight choices for the first cup, then seven, six, and five. Each set appears 24 times in that count because there are 24 orders for the same four cups. Divide by 24 to get 70 complete answers. Under pure guessing each is equally likely."),
+      slide('tea-all-combinations','70通り、全部並べる','All 70 ways to sort the eight cups','119',
         teaSelections(),
-        'Each miniature is the same eight cups. The four filled circles show the four cups called milk-first. No two miniatures have the same four filled circles. There are seventy different selections, and now we can ask how many give exactly six correct.',
+        'Each miniature is the same eight cups. Filled circles are the four cups called milk-first. The other four circles are the cups called tea-first. Each miniature is one complete answer. There are seventy different selections, and now we can ask how many give exactly six correct.',
         {theme:'w11-tea-atlas-slide'}),
-      slide('tea-six','ちょうど6杯正解する選び方','One selection','119',
-        sixRight()+note('M1を外してT1を選ぶ。正解はミルク先3杯と紅茶先3杯。'),
-        'Start with the outlined pick: M2, M3, M4, and T1. I missed M1 and picked T1 by mistake. I got three milk-first cups right and correctly left three tea-first cups unpicked. That is six correct. The highlighted square records this one selection.',
-        {theme:'w11-tea-counting'}),
-      slide('tea-six-row','M1を外すと、何通り？','One fixed group, four possible fourth cups','119',
+      slide('tea-six','8杯すべてを採点する','How the two groups score six','',
+        teaScoreExample(),
+        'I call M2, M3, M4 and T1 milk-first. The four I don’t pick are my tea-first answers. M and T show the actual order, now that I can see it. [First reveal.] Three of my milk-first picks really were milk-first. T1 is wrong. [Second reveal.] Three of my tea-first answers are right too. M1 is wrong because it really was milk-first and I didn’t pick it. That’s six right out of eight. Now count how many different picks can give that score.',
+        {theme:'w11-tea-swap-slide w11-tea-scoring'}),
+      slide('tea-six-row','M1を「紅茶先」と答えた場合','One missed milk-first cup, four possible picks','119',
         `<div class="w11-tea-swap">
           <div><h3>この3杯は固定</h3><p>本当にミルク先</p>
             <div class="w11-swap-cups">${teaIds.slice(1).map(i=>cupMark('M',i)).join('')}</div></div>
@@ -380,13 +427,13 @@
           <div><h3>この中から1杯</h3><p>${ruby('本当は紅茶先')}</p>
             <div class="w11-swap-cups">${teaIds.map(i=>cupMark('T',i)).join('')}</div></div>
         </div>`+math(T`1\times4=4\ \text{通り}`,'w11-swap-count')+
-        note('ミルク先を3杯選び、紅茶先を3杯残す。どの組も6杯正解。'),
-        'Keep M1 out. Point to M2, M3, and M4. These three picks are fixed. To make four picks, I add just one of the four tea-first cups. If I add T1, I classify the other three tea-first cups correctly by leaving them out. Picking T2, T3, or T4 gives the same score of six. That is four selections while M1 is out. On the next slide we’ll let a different milk-first cup be the one we miss.',
+        note('M1は「紅茶先」と答えたことになる。T1〜T4のどれを選んでも、間違いは2杯。'),
+        'Suppose I answer tea-first for M1, which really was milk-first. I correctly call M2, M3, and M4 milk-first. I must fill the fourth spot in that group with one tea-first cup. I can mislabel T1, T2, T3, or T4. Each choice gives exactly two wrong answers: M1 and the one T cup I called milk-first. That’s four complete answers with six correct.',
         {theme:'w11-tea-swap-slide'}),
-      slide('tea-six-grid','外すミルク先を、1杯ずつ変える','Four choices in each row','119',
+      slide('tea-six-grid','どのミルク先を「紅茶先」と答えた？','Four ways to miss one milk-first cup','119',
         omittedMilkRows()+
         reveal(3,math(T`4\times4=16\ \text{通り}`,'w11-swap-count')+note('4行 × 各4通り。どの組も6杯正解。')),
-        'The first row is the slide we just saw. We leave out M1, keep M2, M3, and M4, and have four choices for the fourth cup. [Advance once for each row.] Next leave out M2. Then leave out M3. Then leave out M4. In each row three milk-first cups are fixed and one of four tea-first cups fills the last spot. Four rows times four choices is sixteen selections that score exactly six.',
+        'The first row is the case where I mislabeled M1 as tea-first. I have four ways to fill the last milk-first spot with a tea-first cup. [Advance once for each row.] Try mislabeling M2, then M3, then M4. Every row gives four complete answers, each with exactly two cups swapped across the groups. Four rows times four choices is sixteen ways to score exactly six.',
         {theme:'w11-tea-swap-slide w11-tea-omissions'}),
       slide('tea-bar-six','棒の高さは、選び方の数','From the grid to the six-correct bar','119',
         teaBars(null,[6])+teaBarWork([6])+note('4 × 4 で数えた16通りが、6杯正解の棒になる。'),
