@@ -36,6 +36,7 @@
     });
     return `<div class="w11-math ${cls}">${markup}</div>`;
   };
+  const keyFormula = (formula,variant='') => math(formula,`w11-key-formula ${variant}`.trim());
   const tracked = (symbol,num,den,equals='') => T`\class{w11-eq-symbol}{${symbol}=}\frac{\class{w11-eq-num}{${num}}}{\class{w11-eq-den}{${den}}}${equals}`;
   const link = (href,label) => `<a class="w11-link" href="${href}" target="_blank" rel="noopener">${label}</a>`;
   const labLink = (mode,label) => link(`../../../agenda.html?p&activity=w11-${mode}#week-11`,label+' ↗');
@@ -635,12 +636,10 @@
   function statWork(facts,formula,steps,start=0){
     return `<div class="w11-stat-work">
       ${statFacts(facts)}
-      <div class="w11-stat-equations">
-        ${statEquation('公式',formula)}
-        <div class="w11-stat-replace">${steps.map(([focus,filled,caption],i)=>
-          reveal(start+i+1,`<div data-focus="${focus}">${statEquation(focus==='result'?'計算':'代入',filled)}<p>${caption}</p></div>`,
-            'w11-stat-calc')).join('')}</div>
-      </div>
+      ${keyFormula(formula)}
+      <div class="w11-stat-replace">${steps.map(([focus,filled,caption],i)=>
+        reveal(start+i+1,`<div data-focus="${focus}">${statEquation(focus==='result'?'計算':'代入',filled)}<p>${caption}</p></div>`,
+          'w11-stat-calc')).join('')}</div>
     </div>`;
   }
   function tSubstitution(s,start=0){
@@ -659,7 +658,7 @@
     return weighIns(sample)+`<div class="w11-prep-split w11-prep-stack">
       ${reveal(start+2,deviations(sample,s,'g'))}<div>
       ${reveal(start+1,math(T`\bar{x}=\frac{${s.mean*s.n}}{${s.n}}=${s.mean}\;\mathrm{g}`))}
-      ${reveal(start+2,math(sampleFormula,'w11-original'))}
+      ${reveal(start+2,keyFormula(sampleFormula,'w11-key-inline'))}
       ${reveal(start+3,math(T`\widehat{\sigma_x^2}=\frac{${s.ss}}{${s.n}-1}\approx${f(s.s2,4)}\;\mathrm{g}^2`,'w11-substitution'))}
       </div></div>`;
   }
@@ -677,7 +676,7 @@
     const m=f(margin,4), a=f(low), b=f(high);
     return statFacts([
       ['標本平均',s.mean,'g'],['t分布表',f(s.crit,4),''],['標準誤差','約 '+f(s.se,4),'g']
-    ])+math(T`\bar{x}\pm t_{0.025}(n-1)\sqrt{\widehat{\sigma_x^2}/n}`,'w11-ci-formula')+
+    ])+keyFormula(T`\bar{x}\pm t_{0.025}(n-1)\sqrt{\widehat{\sigma_x^2}/n}`,'w11-key-inline')+
       reveal(1,math(T`t_{0.025}(${s.df})\times \mathrm{SE}\approx ${f(s.crit,4)}\times ${f(s.se,4)}\approx ${m}\;\mathrm{g}`,'w11-ci-margin'))+
       reveal(2,`<div class="w11-ci-bounds">${[-1,1].map((side,i)=>`<div><small>${i?'上限':'下限'}</small>
         ${math(T`${s.mean}${side<0?'-':'+'}${m}\approx${i?b:a}\;\mathrm{g}`)}</div>`).join('')}</div>`)+
@@ -766,7 +765,7 @@
         `[Reveal the mean.] Add the eight weights and divide by eight. The average is ${s.mean} grams. [Reveal the table.] Subtract ${s.mean} from each weight, square the differences, and add them. [Reveal the variance.] Divide ${s.ss} by seven, giving about ${f(s.s2,2)} grams squared.`,
         {theme:'w11-weight-table'}),
       worked(6,'t-formula','検定統計量 t','One-sample t statistic','145',
-        math(tFormula,'hero')+note('母分散は未知。標本不偏分散を使い、t 分布で判断する。'),
+        keyFormula(tFormula,'w11-key-intro')+note('母分散は未知。標本不偏分散を使い、t 分布で判断する。'),
         "The numerator is our sample average minus the claimed average. The denominator puts the gap in standard-error units. We estimate the standard error from these eight weights because the population variance is unknown.",{theme:'w11-formula'}),
       worked(6,'t-insert',`${s.mean} g と ${s.mu} g を、t に入れる`,'From sample to test statistic','145',
         tSubstitution(s),
@@ -859,14 +858,17 @@
   }
   function zPrep(data,s,start=0){
     const [x1,n1,x2,n2]=data;
-    return proportionValues(data)+`<div class="w11-proportion-prep">
-      ${reveal(start+1,`<div class="w11-two-rates">${[[x1,n1,s.p1],[x2,n2,s.p2]].map(([yes,n,rate],i)=>
-        `<div><small>${surveyLabels[i]}</small>${math(T`p_${i+1}=\frac{${yes}}{${n}}=${f(rate)}`)}</div>`).join('')}</div>`)}
-      <div class="w11-pooled-work">
-        ${reveal(start+2,note('帰無仮説では2社に共通の比率 p を使う。')+statEquation('公式',poolFormula))}
-        ${reveal(start+3,statEquation('代入',T`p=\frac{${x1}+${x2}}{${n1}+${n2}}=\frac{${x1+x2}}{${n1+n2}}=${f(s.pooled)}`))}
-      </div>
-    </div>`;
+    return keyFormula(poolFormula)+note('帰無仮説のもとでは、2社に共通する比率 p を使う。')+
+      statFacts([[`${surveyLabels[0]}（満足 / 回答）`,`${x1} / ${n1}`,'人'],
+        [`${surveyLabels[1]}（満足 / 回答）`,`${x2} / ${n2}`,'人']])+
+      `<div class="w11-proportion-prep">
+        ${reveal(start+1,`<div class="w11-two-rates">${[[x1,n1,s.p1],[x2,n2,s.p2]].map(([yes,n,rate],i)=>
+          `<div><small>${surveyLabels[i]}</small>${math(T`p_${i+1}=\frac{${yes}}{${n}}=${f(rate)}`)}</div>`).join('')}</div>`)}
+        <div class="w11-pool-replace">
+          ${reveal(start+2,statEquation('代入',T`p=\frac{${n1}\times${f(s.p1)}+${n2}\times${f(s.p2)}}{${n1}+${n2}}`),'w11-stat-calc')}
+          ${reveal(start+3,statEquation('計算',T`p=\frac{${x1}+${x2}}{${n1}+${n2}}=\frac{${x1+x2}}{${n1+n2}}=${f(s.pooled)}`),'w11-stat-calc')}
+        </div>
+      </div>`;
   }
   function zSubstitution(data,s,start=0){
     const [,n1,,n2]=data, num='p_2-p_1', rates=f(s.p2)+'-'+f(s.p1), p=f(s.pooled), gap=f(s.p2-s.p1);
@@ -928,12 +930,12 @@
       worked(5,'proportion-formula','z の臨界値を表で探す','Critical values and rejection region','147–148・202',
         zCutoffs(1),
         "Find 0.02500 inside the standard normal table. Row 1.9 and column .06 give 1.96. Because we’re testing for a difference in either direction, the two cutoffs are −1.96 and +1.96. [Reveal the table and cutoffs.] Now we can compute the observed z for the survey."),
-      worked(6,'pool','2社それぞれの比率と、全体の p','Sample proportions and pooled proportion','147–148',
+      worked(6,'pool','2社を合わせた比率 p','Pooled proportion','147–148',
         zPrep(survey,s),
-        `[Reveal the rates.] The separate proportions are ${x1}/${n1} for McDonald’s and ${x2}/${n2} for MOS Burger. Those go in the numerator. [Reveal the formula for the common rate.] Under H₀ we use one rate for both companies. [Reveal the replacement.] Combine the ${x1+x2} yes responses among all ${n1+n2} customers to get ${f(s.pooled)}. This one goes in the denominator.`),
-      worked(6,'z-insert',`${gapPoints}ポイント差を、z に入れる`,'From counts to test statistic','147',
+        `Start with the formula for the pooled proportion. Under H₀ we estimate one common satisfaction rate for McDonald’s and MOS Burger. [Reveal the separate rates.] We use these two rates separately when we take the difference. [Reveal the substitution.] In the pooled formula, multiplying each rate by its sample size gives its yes count. [Reveal the result.] Combine ${x1+x2} yes answers across ${n1+n2} customers. The pooled p of ${f(s.pooled)} goes in the denominator of z on the next slide.`),
+      worked(6,'z-insert','検定統計量 z','Two-proportion z statistic','147',
         zSubstitution(survey,s),
-        `[Reveal the top.] Subtract McDonald’s ${rate1}% from MOS Burger’s ${rate2}%. [Reveal the pooled rate.] Replace both occurrences of p in p times one minus p. [Reveal the sample sizes.] Now replace the two n’s. The full square root is the standard error. [Reveal z.] We divide the eight-point difference by that error and get ${f(s.stat,3)}.`,
+        `Start with the whole formula. The top is the observed gap and the square root below is its standard error under H₀. [Reveal the top.] Subtract McDonald’s ${rate1}% from MOS Burger’s ${rate2}%. [Reveal the pooled rate.] Replace both occurrences of p in p times one minus p. [Reveal the sample sizes.] Now replace the two n’s. The full square root is the standard error. [Reveal z.] We divide the eight-point difference by that error and get ${f(s.stat,3)}.`,
         {theme:'w11-stat-slide w11-z-insert'}),
       worked(7,'z-decision',`z = ${f(s.stat,3)} は、どこに落ちる？`,'Decision at the 5% level','147–148・202',
         `<div class="w11-large-plot">${curve({stat:s.stat})}</div>`+
@@ -950,8 +952,8 @@
         phaseScene(2,5,'同じ z の境界を使う','Challenge 2 · Critical values',
           given('両側5%。各端に0.025。')+
           `<div class="w11-lookup-layout">${curve()}${zExcerpt()}</div>`)+
-        phaseScene(3,6,'2社それぞれの比率と、全体の p','Challenge 2 · Sample proportions',zPrep(surveyPractice,h,3))+
-        phaseScene(7,6,'求めた比率と人数を z に入れる','Challenge 2 · Substitution',zSubstitution(surveyPractice,h,7)),
+        phaseScene(3,6,'2社を合わせた比率 p','Challenge 2 · Pooled proportion',zPrep(surveyPractice,h,3))+
+        phaseScene(7,6,'検定統計量 z','Challenge 2 · Two-proportion z statistic',zSubstitution(surveyPractice,h,7)),
         `Follow the same sequence. [Reveal the rates and pooling.] The rates and the pooled estimate are identical to the previous sample. [Reveal the substitutions.] The counts of ${hx1} and ${hx2} produced the same gap but the denominator uses ${hn1} and ${hn2}. The larger sizes make the standard error smaller, so the same difference produces a larger |z|.`,
         'w11-stat-slide w11-z-insert'),
       worked(7,'z-challenge-decision',`z = ${f(h.stat,3)} は、どこに落ちる？`,'Challenge 2 · Decision','148・202',
