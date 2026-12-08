@@ -532,6 +532,7 @@
     const url = new URL(location.href);
     url.searchParams.set('page',index + 1);
     url.searchParams.delete('source');
+    if (lesson.legacyPageAnchors && slide.anchor) url.hash = slide.anchor;
     if (!thumbnail) history.replaceState(null,'',url);
   }
 
@@ -811,10 +812,14 @@
     if (event.key.toLowerCase() === 'f') fullscreen();
   });
 
-  index = Math.min(slides.length - 1, Math.max(0, parseInt(params.get('page'),10) - 1 || 0));
+  const pageParam = parseInt(params.get('page'),10);
+  index = Math.min(slides.length - 1, Math.max(0, pageParam - 1 || 0));
   const originalParam = Number(params.get('source'));
   if (originalPages.has(originalParam)) index = originalPages.get(originalParam);
-  const requestedSlide = slides.findIndex(slide => slide.anchor && '#'+slide.anchor === location.hash);
-  if (!params.has('page') && requestedSlide >= 0) index = requestedSlide;
+  // Week 11 links issued before the opening was restored used the old page numbers.
+  const oldAnchor = lesson.legacyPageAnchors?.[pageParam - 1];
+  const linkedAnchor = location.hash.slice(1) || oldAnchor;
+  const requestedSlide = slides.findIndex(slide => slide.anchor && slide.anchor === linkedAnchor);
+  if (requestedSlide >= 0 && (!params.has('page') || lesson.legacyPageAnchors)) index = requestedSlide;
   render();
 })();

@@ -165,7 +165,7 @@ function slideThumbnail(deck, week) {
   if (deck.preview?.startsWith('materials/2026-yoh/shared/course-slides.html?')) {
     if (week.week === 8) return 'assets/slide-previews/yoh-w08.png?v=week8-story';
     if (week.week === 10) return 'assets/slide-previews/yoh-w10-ascii.svg';
-    if (week.week === 11) return 'materials/2026-yoh/week11/images/tea-pour.webp';
+    if (week.week === 11) return 'materials/2026-yoh/week11/images/opening-02.webp';
     if (week.week === 14) return week.image || '';
     return slideThumbnail({...deck, preview:`materials/2026-yoh/week${String(week.week).padStart(2,'0')}/w${week.week}.pdf`},week);
   }

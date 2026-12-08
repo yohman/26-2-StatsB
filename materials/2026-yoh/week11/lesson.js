@@ -268,6 +268,32 @@
   }
   const clock = (number,minutes) => `<div class="w11-timed"><strong>${number?'チャレンジ '+number:'期末試験形式'}</strong>
     <button type="button" class="w11-clock" data-timer="${minutes}"><b>${minutes}:00</b></button><button type="button" data-clock-reset title="タイマーをリセット" aria-label="タイマーをリセット">↺</button></div>`;
+  function downtownOpening(){
+    const originals = [
+      ['downtown-claim','「開けたら人がいる」が結局一番怖い説','検証。「開けたら人がいる」が結局一番怖い説。'],
+      ['downtown-result','検証結果','検証結果。世の中には変わった人がいるということがわかった。'],
+      ['downtown-hypotheses','水曜日のダウンタウンで学ぶ','水曜日のダウンタウンで学ぶ。H₀ と H₁。'],
+      ['downtown-baseline-and-claim','H₀ と H₁','H₀（帰無仮説）：つまらない前提。H₁（対立仮説）：おもしろい仮説。'],
+      ['downtown-null','帰無仮説 H₀','帰無仮説 H₀（つまらない前提）。「その説は成り立たない」。普通の状態・特別なことは起きていない。Null hypothesis = boring baseline.'],
+      ['downtown-alternative','対立仮説 H₁','対立仮説 H₁（◯◯説＝おもしろい仮説）。番組の「◯◯説」＝ H₁。成立してほしい、おもしろい世界。Alternative hypothesis = exciting claim.'],
+      ['downtown-test','水ダウの検証 = 仮説検定','水ダウの検証 = 仮説検定。H₀ と H₁ を立てる。データ（ロケ・検証）を集める。H₀ を棄却できるか判断する。'],
+      ['downtown-reject','「説、立証です」の意味','「説、立証です」の意味。H₀ を棄却 (reject the null)。つまらない説明では説明できない。H₁ がデータとより整合的。'],
+      ['downtown-fail-to-reject','「説、立証ならず」の意味','「説、立証ならず」の意味。H₀ を棄却できない (fail to reject)。データ不足で結論を変えられない。H₀ が「正しい」とは限らない。'],
+      ['downtown-comedian-example','どんな状況でも芸人はツッコむ説','例：「どんな状況でも芸人はツッコむ説」。H₀：ツッコミ率は普通・高くない。H₁：どんな状況でも高確率でツッコむ。結果が大きく違えば → H₀ 棄却。'],
+      ['downtown-summary','まとめ','まとめ。H₀ = つまらない世界（Null）。H₁ = おもしろい世界（◯◯説）。「説、立証です」＝ H₀ を棄却。「説、立証ならず」＝ H₀ を棄却できない。'],
+      ['calpis-order','Calpis first, then water?','コップとカルピスのボトル。Calpis first, then water? Or water first, then Calpis?']
+    ];
+    // The opening uses the exported source pages 2–13. Source page 14 starts the previous tea story.
+    const frame = i => photoPath('opening-'+String(i+2).padStart(2,'0')+'.webp');
+    return section('水曜日のダウンタウン',
+      ...originals.map(([anchor,title,description],i)=>slide(anchor,title,'','',
+        `<img class="w11-opening-frame" src="${frame(i)}" alt="${esc(description)}" width="1920" height="1080">`,
+        '',{head:false,theme:'w11-photo',mount:()=>{
+          const next = new Image();
+          next.src=i+1<originals.length ? frame(i+1) : photoPath('tea-pour.webp');
+        }}))
+    );
+  }
   function story(){
     return section('紅茶8杯',
       photoBeat('tea-photo','ミルクが先だと、味は変わる？',{
@@ -526,7 +552,7 @@
     );
   }
   function lecture(){
-    return {title:'統計的仮説検定',challenges:[],sections:[story(),tBlock(),proportionsBlock(),
+    const sections = [story(),tBlock(),proportionsBlock(),
       section('クイズとAL',
         slide('decision-recap','どこで、何を決めた？','From setup to decision','138–142・145・147・148–150',
           `<dl class="w11-recap"><div><dt>手順</dt><dd>検定方式・仮説・有意水準から判断まで（pp.139–142）</dd></div>
@@ -542,7 +568,10 @@
           <p class="w11-say">Excelで計算。UNIPAに提出。</p>${link('../../../agenda.html?p&activity=w11-al#week-11','Week 11 のワークシート')}`,
           "The homework uses those same two decisions with new data. One sheet asks about an average potato weight. The other compares the proportions of satisfied people at two companies. Use the blank worksheet, show your work in Excel, and submit through UNIPA.")
       )
-    ]};
+    ];
+    return {title:'統計的仮説検定',challenges:[],
+      legacyPageAnchors:sections.flatMap(group=>group.items.map(item=>item.anchor)),
+      sections:[downtownOpening(),...sections]};
   }
   window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,sample,variableWaits,waitLimit,ramenVisits,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,f};
 })();
