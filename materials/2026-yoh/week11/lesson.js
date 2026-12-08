@@ -22,7 +22,7 @@
     '標本平均':'ひょう ほん へい きん','標準誤差':'ひょう じゅん ご さ','偏差二乗和':'へん さ に じょう わ',
     '自由度':'じ ゆう ど','無作為':'む さく い','正規分布':'せい き ぶん ぷ','信頼区間':'しん らい く かん',
     '紅茶':'こう ちゃ','藻類':'そう るい','満足度':'まん ぞく ど','重量':'じゅう りょう','組合せ':'くみ あわ _',
-    '顧客':'こ きゃく','正味':'しょう み'
+    '顧客':'こ きゃく','正味':'しょう み','二項分布':'に こう ぶん ぷ'
   };
   const pattern = new RegExp(Object.keys(readings).sort((a,b)=>b.length-a.length).join('|'),'g');
   const ruby = str => esc(str).replace(pattern,word=>[...word].map((c,i)=>{
@@ -164,23 +164,39 @@
   }
   const teaIds=[1,2,3,4];
   const cupMark=(group,id,cls='')=>`<span class="w11-cup-mark ${group==='M'?'milk':'tea'} ${cls}">${group}${id}</span>`;
-  function perfectTeaResult(){
-    const perfect = tailsFrom(8);
-    const probability = f(100*perfect/teaTotal,2);
-    const groups = Array.from({length:teaTotal},(_,i)=>`<i${i===0?' class="perfect"':''}></i>`).join('');
-    return `<div class="w11-tea-finale">
-      <div class="w11-perfect-score"><b>8<small> / 8</small></b><span>正解</span></div>
-      ${reveal(1,`<div class="w11-perfect-grid" role="img" aria-label="70通りのうち全問正解は1通り">${groups}</div>
-        <p><b>${teaTotal}通りのうち1通り</b><small>偶然で8杯すべて正解</small></p>`,'w11-perfect-grid-block')}
-    </div>`+
-    reveal(2,`<div class="w11-tea-verdict-compare">
-      <div><b>${probability}%</b><small>1 ÷ ${teaTotal}（偶然で全問正解）</small></div>
-      <span aria-label="より小さい">&lt;</span>
-      <div><b>5%</b><small>${ruby('先に決めた有意水準')}</small></div>
-    </div>`)+
-    reveal(3,`<p class="w11-tea-verdict-call">${ruby('帰無仮説 H₀ を棄却')}</p>
-      ${note('「偶然で振り分けた」を棄却。味で見分けられたという証拠。')}`)+
-    note('全問正解と伝える証言に沿った例。');
+  function teaVerdict(){
+    const cases=[...teaCases].reverse();
+    return cases.map(({score,count},i)=>{
+      const tail=tailsFrom(score);
+      const first=tail-count;
+      const groups=Array.from({length:teaTotal},(_,j)=>{
+        const color=j<first?'higher':j<tail?'exact':'';
+        return `<i${color?` class="${color}"`:''}></i>`;
+      }).join('');
+      const perfect=i===0;
+      const gridLabel=`70通り。金色の${count}通りは${score}杯正解。`+(perfect?'':`淡い金色の${first}通りはそれより多く正解。`);
+      const grid=`<div class="w11-perfect-grid" role="img" aria-label="${gridLabel}">${groups}</div>
+        <p><b>${teaTotal}通りのうち${count}通り</b><small>${perfect?'偶然で8杯すべて正解':
+          '<span class="w11-tea-swatch exact"></span>'+score+'杯ちょうど　<span class="w11-tea-swatch higher"></span>それより多く正解'}</small></p>`;
+      const probability=tail===teaTotal?'100':f(100*tail/teaTotal,2);
+      const comparison=`<div class="w11-tea-verdict-compare">
+        <div><b>${probability}%</b><small>${tail} ÷ ${teaTotal}（偶然で${perfect?'全問正解':score+'杯以上正解'}）</small></div>
+        <span aria-label="${perfect?'より小さい':'より大きい'}">${perfect?'&lt;':'&gt;'}</span>
+        <div><b>5%</b><small>${ruby('先に決めた有意水準')}</small></div>
+      </div>`;
+      const decision=`<p class="w11-tea-verdict-call">${ruby(perfect?'帰無仮説 H₀ を棄却':'帰無仮説 H₀ は棄却できない')}</p>`;
+      const finale=`<div class="w11-tea-finale">
+        <div class="w11-perfect-score"><b>${score}<small> / 8</small></b><span>正解</span></div>
+        ${perfect?reveal(1,grid,'w11-perfect-grid-block'):`<div class="w11-perfect-grid-block">${grid}</div>`}
+      </div>`;
+      if(perfect){
+        return reveal(0,heading('ブリストル、8杯すべて正解','The perfect-score account')+finale+
+          reveal(2,comparison)+reveal(3,decision+note('「偶然で振り分けた」を棄却。味で見分けられたという証拠。'))+
+          note('全問正解と伝える証言に沿った例。'),'w11-tea-scenario');
+      }
+      return reveal(i+3,heading('もし、この結果だったら？','What if she got fewer right?')+
+        finale+comparison+decision+note(`${score}杯ちょうどの${count}通り ＋ それより多く正解する${first}通り ＝ ${tail}通り。`),'w11-tea-scenario');
+    }).join('');
   }
   function teaWhatIfMount(el){
     const chart=el.querySelector('[data-what-if-chart]');
@@ -405,14 +421,14 @@
     const probabilities=Array.from({length:tosses+1},(_,k)=>M.choose(tosses,k)*.5**tosses);
     const tail=probabilities.slice(0,heads+1).reduce((sum,p)=>sum+p,0);
     const x=k=>24+k*5.52, floor=163, height=p=>p/probabilities[center]*133;
-    const bars=probabilities.map((p,k)=>`<rect x="${x(k)-2.4}" y="${floor-height(p)}" width="4.8" height="${height(p)}" fill="${k<=heads?'var(--w11-warm)':'#a9c4b3'}"/>`).join('');
+    const bars=probabilities.map((p,k)=>`<rect x="${x(k)-2.4}" y="${floor-height(p)}" width="4.8" height="${height(p)}" class="${k===heads?'edge':k<heads?'lower':''}"/>`).join('');
     const chart=`<figure class="w11-coin-plot"><figcaption>公平なコインを100回投げたとき</figcaption>
-      <svg viewBox="0 0 600 217" role="img" aria-label="公平なコインを100回投げたときの表の回数の分布。中心は50回。35回以下をオレンジで表示。">
+      <svg viewBox="0 0 600 217" role="img" aria-label="公平なコインを100回投げた場合の表の回数の分布。中心は50回。35回を境界として表示。">
         <path d="M24 ${floor}H576" stroke="#819196"/>${bars}
         <g font-family="system-ui,sans-serif" font-size="16" text-anchor="middle" fill="var(--w11-muted)">
           ${[0,25,75,100].map(k=>`<text x="${x(k)}" y="184">${k}</text>`).join('')}
           <path d="M${x(heads)} 122V${floor}" stroke="var(--w11-warm)" stroke-width="1.7"/>
-          <text x="${x(heads)-7}" y="116" fill="var(--w11-warm)" font-weight="750" text-anchor="end">35回以下</text>
+          <text x="${x(heads)-7}" y="116" fill="var(--w11-warm)" font-weight="750" text-anchor="end"><tspan class="w11-coin-tail-label">35回以下</tspan><tspan class="w11-coin-exact-label">35回ちょうど</tspan></text>
           <text x="${x(heads)}" y="184" fill="var(--w11-warm)" font-weight="750">35</text>
           <text x="${x(center)}" y="184" fill="var(--w11-ink)" font-weight="750">50</text>
           <text x="576" y="208" text-anchor="end">表の回数（回）</text>
@@ -428,10 +444,13 @@
         <div class="w11-coin-bridge"><small>ブリストルの紅茶と同じ問い</small><p>偶然だけで、ここまで<ruby>偏<rt>かたよ</rt></ruby>る？</p></div>
         ${reveal(1,`<p class="w11-coin-assume"><b>H₀</b>　公平なら、表の確率は50%。<br><small>100回投げると、平均で表は50回。</small></p>`)}
         ${reveal(2,chart)}
-        ${reveal(3,math(T`\Pr(X\leq ${heads}\mid H_0)\approx${f(tail*100)}\%`,'w11-coin-prob'))}
+        ${reveal(3,`<p class="w11-coin-math-label">${ruby('二項分布')} <span>Binomial distribution · p.118</span></p>`+
+          math(T`\Pr(X=${heads}\mid H_0)=\binom{${tosses}}{${heads}}(0.5)^{${heads}}(0.5)^{${tosses-heads}}\approx${f(probabilities[heads]*100,4)}\%`,'w11-coin-prob'),'w11-coin-exact')}
+        ${reveal(4,`<p class="w11-coin-math-label">${heads}回以下の棒を足す</p>`+
+          math(T`\Pr(X\leq ${heads}\mid H_0)=\sum_{k=0}^{${heads}}\binom{${tosses}}{k}(0.5)^{${tosses}}`,'w11-coin-prob')+
+          math(T`=0.00175882\ldots\approx${f(tail*100)}\%`,'w11-coin-total'),'w11-coin-sum')}
       </div>
-    </div>`+
-    reveal(3,note('紅茶では「これ以上の正解数」。コインでは「これ以下の表の回数」。どちらも仮定のもとでどれほど珍しいか。'));
+    </div>`;
   }
   function story(){
     return section('紅茶8杯',
@@ -524,18 +543,18 @@
         'Read across the five columns. If I pick two real milk-first cups, I also leave two real tea-first cups unmarked, so I get four right. There are six ways to pick two from each group. Six times six gives the tallest bar, 36. The other bars use the same rule: multiply the choices from the two groups. At either extreme there’s only one way. All five bars add to 70.',
         {theme:'w11-tea-chart-slide'}),
       slide('tea-conclusion','ブリストル、8杯すべて正解','The perfect-score account','148–150',
-        perfectTeaResult(),
-        'In the account we’re following, Bristol got all eight right. [Reveal the grid.] There are 70 complete ways to sort the cups at random. Just one gives this result. [Reveal the comparison.] Under H₀, the chance of doing this well is 1 in 70, about 1.43%. That falls below the 5% cutoff we chose before the tasting. [Reveal the conclusion.] We reject H₀, that she was sorting at random. The result is evidence she could taste the difference. Historical accounts disagree about the exact score. The next slide lets us see why that difference matters. Original experiment design: '+bookFisher+' · Accounts of the result: '+historyBristol,
-        {theme:'w11-night w11-tea-verdict'}),
+        teaVerdict(),
+        'In the account we’re following, Bristol got all eight right. [Reveal the grid.] There are 70 complete ways to sort the cups at random. Just one gives this result. [Reveal the comparison.] Under H₀, the chance of doing this well is 1 in 70, about 1.43%. That falls below the 5% cutoff we chose before the tasting. [Reveal the conclusion.] We reject H₀, that she was sorting at random. The result is evidence she could taste the difference. Historical accounts disagree about the exact score. [Advance through four imagined results.] Each time, the bright gold represents exactly this score. The light gold represents higher scores. Count both to get the chance of doing at least this well by guessing. At six correct, it’s 17 out of 70. At four, 53. At two, 69. At zero, all 70. Only a perfect score clears the 5% rule. On the next slide, try entering one wrong and see why we skipped it. Original experiment design: '+bookFisher+' · Accounts of the result: '+historyBristol,
+        {theme:'w11-night w11-tea-verdict',head:false}),
       slide('tea-odds','もし、全問正解でなかったら？','What if she missed a cup?','119・148–150',
         `<div class="w11-tea-what-controls"><p>間違えた杯数</p>${chips(Array.from({length:9},(_,i)=>i+'杯'),1)}</div>
         <div class="w11-tea-what-layout"><div data-what-if-chart></div><div data-what-if-result aria-live="polite"></div></div>`+
         labLink('tea','偶然の70通りを試す'),
         'Start with one wrong. Both piles have to contain four cups. If she sends one actual milk-first cup to the tea-first pile, a tea-first cup has to go the other way. That makes two mistakes at once. [Select two wrong.] Six correct means we count six or better under guessing: 16 ways to get six plus one way to get eight, 17 out of 70, about 24.29%. Since that’s above 5%, we fail to reject guessing. Try four or more wrong. Less accuracy makes the observed result easier for guessing to match or beat.',
         {theme:'w11-tea-what-if',mount:teaWhatIfMount}),
-      slide('hypothesis','表が35回。少なすぎる？','Could a fair coin do this?','138–139',
+      slide('hypothesis','表が35回。少なすぎる？','Could a fair coin do this?','118・138–139',
         coinExample(),
-        'Bristol’s result mattered because we knew how often random sorting could match it. The textbook opens Chapter 2, Section 4 with the same question in a new setting. Picture a friend who flips a coin a hundred times and gets 35 heads. The dots group what we actually saw. [Reveal H₀.] Start by assuming independent tosses of a fair coin. We’d average 50 heads. [Reveal the distribution.] Each bar is the chance of that many heads if we ran the full 100 tosses again. Here we are asking whether heads came up too rarely, so take 35 and every count below it. [Reveal the probability.] Those orange bars add to about 0.18%. In tea, unusual meant unusually many correct. Here it means unusually few heads. The book later shows how to look in both directions. Now let’s test a claim you could check yourself. Imagine a shop says its fries average 150 grams per serving.',
+        'Bristol’s result mattered because we knew how often random sorting could match it. The textbook opens Chapter 2, Section 4 with the same question in a new setting. Picture a friend who flips a coin a hundred times and gets 35 heads. The dots group what we actually saw. [Reveal H₀.] Start by assuming independent tosses of a fair coin. We’d average 50 heads. [Reveal the distribution.] Each bar is the chance of that many heads if we ran the full 100 tosses again. Here we are asking whether heads came up too rarely, so take 35 and every count below it. [Reveal the single bar.] Use the binomial formula from p.118. Choose which 35 of the 100 tosses came up heads, then multiply by 0.5 for each of those 35 heads and each of the 65 tails. This gives about 0.0864% for exactly 35 heads. [Reveal the sum.] Use that same calculation for each count from zero through 35 and add those bars. Every term has 100 factors of 0.5. The total is 0.00175882 as a probability, or about 0.18%. In Excel, BINOM.DIST(35,100,0.5,TRUE) calculates that same sum. In tea, unusual meant unusually many correct. Here it means unusually few heads. The book later shows how to look in both directions. Now let’s test a claim you could check yourself. Imagine a shop says its fries average 150 grams per serving.',
         {theme:'w11-coin-slide'}),
     );
   }
