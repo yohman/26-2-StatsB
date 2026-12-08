@@ -85,6 +85,10 @@
 !/assets/vendor/pdfjs/LICENSE
 !/assets/vendor/pdfjs/pdf.min.js
 !/assets/vendor/pdfjs/pdf.worker.min.js
+!/assets/vendor/temml/LICENSE
+!/assets/vendor/temml/Temml-Local.css
+!/assets/vendor/temml/Temml.woff2
+!/assets/vendor/temml/temml.min.js
 !/assets/viewer-context.css
 !/assets/week2-probability-simulations.js
 !/assets/week3-story-explorations.css
@@ -595,6 +599,8 @@
 !/materials/2026-yoh/week11/images/tea-pour.webp
 !/materials/2026-yoh/week11/images/tea-tasting-table.webp
 !/materials/2026-yoh/week11/lecture-scenes.json
+!/materials/2026-yoh/week11/explore.html
+!/materials/2026-yoh/week11/explore.js
 !/materials/2026-yoh/week11/lesson.css
 !/materials/2026-yoh/week11/lesson.js
 !/materials/2026-yoh/week11/quiz.html
