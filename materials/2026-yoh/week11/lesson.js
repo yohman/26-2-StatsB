@@ -96,11 +96,12 @@
     return {p1,p2,pooled:p,se,stat,crit:M.zq(.025),p:2*M.normalCdf(-Math.abs(stat))};
   }
   const ranges = {given:'#314c6a', formula:'#514273', observed:'#a34a22', limit:'#20645d', alpha:'#e4b896', p:'#baa9d8'};
-  function curve({stat=null,df=null,alpha=.05,side='two',mode='critical',max=4.4,lookup=false,tailProbability=null}={}){
+  function curve({stat=null,df=null,alpha=.05,side='two',mode='critical',max=4.4,lookup=false,tailProbability=null,comparison=[]}={}){
     const density=df?x=>M.tPdf(x,df):M.normalPdf;
     const inv=df?a=>M.tq(a,df):M.zq;
     const threshold=inv(side==='two'?alpha/2:alpha);
-    max=Math.max(max,Math.ceil(threshold+.35),stat===null?0:Math.ceil(Math.abs(stat)+.35));
+    max=Math.max(max,Math.ceil(threshold+.35),stat===null?0:Math.ceil(Math.abs(stat)+.35),
+      ...comparison.map(({value})=>Math.ceil(Math.abs(value)+.35)));
     const x=v=>55+((v+max)/(2*max))*690,y=v=>153-303*density(v);
     function samples(a,b){
       return Array.from({length:121},(_,i)=>{
@@ -114,13 +115,17 @@
     const critLabel=(v,align)=>`<path d="M${x(v)} ${y(v)}V158" stroke="${ranges.limit}" stroke-width="1.4" stroke-dasharray="3 3"/>
       <text class="${lookup?'w11-after-lookup':''}" x="${x(v)}" y="179" text-anchor="${align}" fill="${ranges.limit}">${v<0?'−':'+'}${f(Math.abs(v),df?4:2)}</text>
       ${lookup?`<text class="w11-before-lookup" x="${x(v)}" y="179" text-anchor="${align}" fill="${ranges.limit}">?</text>`:''}`;
-    const statLabel = stat===null?'':`<g fill="${ranges.observed}">
-      <path d="M${x(stat)} ${y(stat)}V156" stroke="currentColor" style="color:${ranges.observed}" stroke-width="2.4"/>
-      <circle cx="${x(stat)}" cy="${y(stat)}" r="4.5"/><text x="${Math.max(52,Math.min(744,x(stat)))}" y="207" text-anchor="middle" font-weight="750">${df?'t':'z'} = ${pm(stat)}</text></g>`;
+    const marker=(value,label)=>`<g fill="${ranges.observed}">
+      <path d="M${x(value)} ${y(value)}V156" stroke="${ranges.observed}" stroke-width="2.4"/>
+      <circle cx="${x(value)}" cy="${y(value)}" r="4.5"/>
+      <text x="${Math.max(52,Math.min(744,x(value)))}" y="207" text-anchor="middle" font-weight="750">${label} = ${pm(value)}</text></g>`;
+    const statLabel = stat===null?'':marker(stat,df?'t':'z');
+    const comparisonLabels = comparison.map(({value,label})=>marker(value,label)).join('');
     const tailText=(v,text)=>`<text x="${(x(v)+x(v<0?-max:max))/2}" y="124" text-anchor="middle" fill="${ranges.observed}">${text}</text>`;
     const tails=red?'':(side!=='right'?tailText(-threshold,f(alpha*100/(side==='two'?2:1),1)+'%'):'')+
        (side!=='left'?tailText(threshold,f(alpha*100/(side==='two'?2:1),1)+'%'):'');
-    const alt=(df?'自由度'+df+'のt分布':'標準正規分布')+'。'+(red?'観測値以上に極端な両端を着色。':'棄却域を着色。')+(stat===null?'':'観測値 '+pm(stat));
+    const alt=(df?'自由度'+df+'のt分布':'標準正規分布')+'。'+(red?'観測値以上に極端な両端を着色。':'棄却域を着色。')+(stat===null?'':'観測値 '+pm(stat))+
+      comparison.map(({value,label})=>` ${label} = ${pm(value)}。`).join('');
     const mirror=red&&side==='two'&&stat!==0?`<path d="M${x(-stat)} ${y(-stat)}V158" stroke="${ranges.formula}" stroke-width="2" stroke-dasharray="5 3"/>`:'';
     const tailLabels=red&&tailProbability!==null?[1,-1].map(sign=>{
       const stop=sign*Math.abs(stat);
@@ -131,7 +136,7 @@
     return `<svg class="w11-curve" viewBox="0 0 800 220" role="img" aria-label="${esc(alt)}">
       ${fill}<path d="M55 153H745" stroke="#819196"/><polyline points="${samples(-max,max)}" fill="none" stroke="#203d41" stroke-width="2.1"/>
       <g font-size="16" font-family="system-ui, sans-serif">${side!=='right'?critLabel(-threshold,'middle'):''}${side!=='left'?critLabel(threshold,'middle'):''}
-      <text x="400" y="179" text-anchor="middle" fill="#54676a">0</text>${tails}${mirror}${tailLabels}${statLabel}</g></svg>`;
+      <text x="400" y="179" text-anchor="middle" fill="#54676a">0</text>${tails}${mirror}${tailLabels}${statLabel}${comparisonLabels}</g></svg>`;
   }
   function tExcerpt(df){
     const qs=[.05,.025,.01];
@@ -803,19 +808,22 @@
       worked(7,'ramen-spread',`平均はどちらも${s.mean} g。判断も同じ？`,'Same mean, different decision','145',
         weightPlot([{label:'最初の例',data:friesSample},{label:'チャレンジ',data:friesPractice}])+
         note(`どちらも8食。表示${s.mu} gとの差は ${f(s.mean-s.mu,0)} g。`)+
-        reveal(1,`<div class="w11-spread-compare">${[[s,'最初の例','ばらつき 小'],[h,'チャレンジ','ばらつき 大']].map(([test,label,spread])=>{
+        reveal(1,`<div class="w11-spread-plot">${curve({df:s.df,comparison:[
+          {value:s.stat,label:'t₁'},{value:h.stat,label:'t₂'}
+        ]})}</div>
+        <div class="w11-spread-compare">${[[s,'最初の例','ばらつき 小'],[h,'チャレンジ','ばらつき 大']].map(([test,label,spread],i)=>{
           const reject=Math.abs(test.stat)>test.crit;
           return `<div>
             <h3>${label} <small>${spread}</small></h3>
             <p>${ruby('標準誤差')} ${f(test.se,4)} g</p>
-            ${math(T`t\approx\frac{${test.mean-test.mu}}{${f(test.se,4)}}\approx${f(test.stat,3)}`)}
+            ${math(T`t_${i+1}\approx\frac{${test.mean-test.mu}}{${f(test.se,4)}}\approx${f(test.stat,3)}`)}
             ${reveal(2,`<p class="w11-spread-decision${reject?' rejects':''}"><strong>${ruby(reject?'帰無仮説を棄却':'帰無仮説を棄却できない')}</strong>
               <small>${ruby(reject?'左の棄却域に入る':'左右の臨界値の間に入る')}</small></p>`)}
           </div>`;
         }).join('')}</div>`,'w11-spread-wrap')+
         reveal(2,`<div class="w11-spread-close">${note(`同じ両側5%の臨界値 ±${cutoff}。ばらつきが大きいと、同じ差でも t は0に近づく。`)}
           ${labLink('test','平均を固定して、ばらつきを動かす')}</div>`),
-        `Start with the two dot rows. They both average ${s.mean} grams, six below the label. [Reveal the t calculations.] A six-gram gap is about ${f(Math.abs(s.stat),2)} standard errors in the tightly clustered sample and only ${f(Math.abs(h.stat),2)} in the wider sample. [Reveal the decisions.] Both use the same cutoffs. The first t lands beyond −${cutoff}, so we reject the claim. The second is between the cutoffs, so we fail to reject it. Try moving the spread in the exploration while the mean stays fixed.`,
+        `Start with the two dot rows. They both average ${s.mean} grams, six below the label. [Reveal both t calculations and the curve.] A six-gram gap is about ${f(Math.abs(s.stat),2)} standard errors in the tightly clustered sample and only ${f(Math.abs(h.stat),2)} in the wider sample. Point to both markers on the same curve. [Reveal the decisions.] The first t lands beyond −${cutoff}, so we reject the claim. The second is between the cutoffs, so we fail to reject it. Try moving the spread in the exploration while the mean stays fixed.`,
         {theme:'w11-spread-slide'})
     );
   }
