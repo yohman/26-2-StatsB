@@ -403,6 +403,39 @@
         }}))
     );
   }
+  function coinExample(){
+    const tosses=100, heads=35, center=tosses/2;
+    const probabilities=Array.from({length:tosses+1},(_,k)=>M.choose(tosses,k)*.5**tosses);
+    const tail=probabilities.slice(0,heads+1).reduce((sum,p)=>sum+p,0);
+    const x=k=>24+k*5.52, floor=163, height=p=>p/probabilities[center]*133;
+    const bars=probabilities.map((p,k)=>`<rect x="${x(k)-2.4}" y="${floor-height(p)}" width="4.8" height="${height(p)}" fill="${k<=heads?'var(--w11-warm)':'#a9c4b3'}"/>`).join('');
+    const chart=`<figure class="w11-coin-plot"><figcaption>公平なコインを100回投げたとき</figcaption>
+      <svg viewBox="0 0 600 217" role="img" aria-label="公平なコインを100回投げたときの表の回数の分布。中心は50回。35回以下をオレンジで表示。">
+        <path d="M24 ${floor}H576" stroke="#819196"/>${bars}
+        <g font-family="system-ui,sans-serif" font-size="16" text-anchor="middle" fill="var(--w11-muted)">
+          ${[0,25,75,100].map(k=>`<text x="${x(k)}" y="184">${k}</text>`).join('')}
+          <path d="M${x(heads)} 122V${floor}" stroke="var(--w11-warm)" stroke-width="1.7"/>
+          <text x="${x(heads)-7}" y="116" fill="var(--w11-warm)" font-weight="750" text-anchor="end">35回以下</text>
+          <text x="${x(heads)}" y="184" fill="var(--w11-warm)" font-weight="750">35</text>
+          <text x="${x(center)}" y="184" fill="var(--w11-ink)" font-weight="750">50</text>
+          <text x="576" y="208" text-anchor="end">表の回数（回）</text>
+        </g>
+      </svg></figure>`;
+    return `<div class="w11-coin-layout">
+      <div class="w11-coin-observed">
+        <div class="w11-coin-count"><b>${heads}</b><span> / ${tosses}回</span></div>
+        <div class="w11-coin-grid" role="img" aria-label="100枚のコイン。表35枚、裏65枚。">${Array.from({length:tosses},(_,i)=>`<i${i<heads?' class="heads"':''}></i>`).join('')}</div>
+        <p class="w11-coin-key"><span>表 ${heads}回</span><span>裏 ${tosses-heads}回</span></p>
+      </div>
+      <div class="w11-coin-explanation">
+        <div class="w11-coin-bridge"><small>ブリストルの紅茶と同じ問い</small><p>偶然だけで、ここまで<ruby>偏<rt>かたよ</rt></ruby>る？</p></div>
+        ${reveal(1,`<p class="w11-coin-assume"><b>H₀</b>　公平なら、表の確率は50%。<br><small>100回投げると、平均で表は50回。</small></p>`)}
+        ${reveal(2,chart)}
+        ${reveal(3,math(T`\Pr(X\leq ${heads}\mid H_0)\approx${f(tail*100)}\%`,'w11-coin-prob'))}
+      </div>
+    </div>`+
+    reveal(3,note('紅茶では「これ以上の正解数」。コインでは「これ以下の表の回数」。どちらも仮定のもとでどれほど珍しいか。'));
+  }
   function story(){
     return section('紅茶8杯',
       photoBeat('tea-photo','ミルクが先だと、味は変わる？',{
@@ -503,12 +536,10 @@
         labLink('tea','偶然の70通りを試す'),
         'Start with one wrong. Both piles have to contain four cups. If she sends one actual milk-first cup to the tea-first pile, a tea-first cup has to go the other way. That makes two mistakes at once. [Select two wrong.] Six correct means we count six or better under guessing: 16 ways to get six plus one way to get eight, 17 out of 70, about 24.29%. Since that’s above 5%, we fail to reject guessing. Try four or more wrong. Less accuracy makes the observed result easier for guessing to match or beat.',
         {theme:'w11-tea-what-if',mount:teaWhatIfMount}),
-      slide('hypothesis','統計的仮説検定','Statistical hypothesis testing','138–139',
-        note('第2章 第4節の導入：公平なコインを100回投げる')+
-        `<p class="w11-say">表が35回以下になる確率</p>`+
-        math(T`\Pr(X\leq35)\approx0.18\%`,'hero wide')+
-        note('紅茶でもコインでも、まず仮定し、そのもとで結果がどれほど珍しいかを調べる。'),
-        'Open Chapter 2, Section 4, p.138. The book opens with a coin instead of tea. It assumes the coin is fair and asks how often a hundred tosses would produce 35 heads or fewer. About 0.18 percent. This is the lower-tail probability used to introduce the idea. The book’s later formal coin test considers both tails. The same reasoning got us from eight cups to evidence. Now we’ll put it to work at the ramen shop.'),
+      slide('hypothesis','表が35回。少なすぎる？','Could a fair coin do this?','138–139',
+        coinExample(),
+        'Bristol’s result mattered because we knew how often random sorting could match it. The textbook opens Chapter 2, Section 4 with the same question in a new setting. Picture a friend who flips a coin a hundred times and gets 35 heads. The dots group what we actually saw. [Reveal H₀.] Start by assuming independent tosses of a fair coin. We’d average 50 heads. [Reveal the distribution.] Each bar is the chance of that many heads if we ran the full 100 tosses again. Here we are asking whether heads came up too rarely, so take 35 and every count below it. [Reveal the probability.] Those orange bars add to about 0.18%. In tea, unusual meant unusually many correct. Here it means unusually few heads. The book later shows how to look in both directions. Now let’s take the same idea to a place where a baseline changes what you do: the line at Oudouya.',
+        {theme:'w11-coin-slide'}),
     );
   }
   function waitComparison(){
@@ -530,7 +561,7 @@
         alt:'夜、柏の王道家の店先から歩道へ続く行列。授業資料の写真。',
         lines:['この行列、','並ぶ？'],detail:'柏・王道家（おうどうや）',
         credits:[[oudouya,'王道家の公式店舗情報']]
-      },"This is the line at Oudouya in Kashiwa. Say I’ve got class later, and after allowing time to eat and get back, I can spare 20 minutes in line. I can count ten people ahead of me. Is it worth joining? The photo is real. The wait times we’ll use are made up for class."),
+      },"At Oudouya in Kashiwa, the number I need to compare against comes from my schedule. I’ve got class later, so after allowing time to eat and get back, I can spare 20 minutes in line. I count ten people ahead of me. That’s one observation. What else would I need to know before I decide to join? The photo is real. The wait times we’ll use are made up for class."),
       slide('ramen-speed','前に10人。何分かかる？','Same line length, different pace','',
         `<div class="w11-line-people" role="img" aria-label="前に10人">${'<i></i>'.repeat(peopleAhead)}</div>
           <p class="w11-question-line">5分で何人が席へ進んだ？</p>

@@ -271,6 +271,33 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
   .w11-tea-what-layout { grid-template-columns:minmax(0,1fr); }
   #stage.w11-tea-what-if .w11-switches button { padding:.27em .43em; }
 }
+#stage.w11-coin-slide > .slide-body { gap:clamp(.45rem,1.25cqw,.95rem);padding-block:clamp(.64rem,2.4cqw,1.85rem); }
+.w11-coin-layout { width:min(100%,56rem);display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.42fr);align-items:center;gap:clamp(.7rem,4.3cqw,3.1rem); }
+.w11-coin-observed { width:min(100%,15rem);margin:auto; }
+.w11-coin-count { display:flex;align-items:baseline;justify-content:center;gap:.32em;white-space:nowrap;margin-bottom:.4em; }
+.w11-coin-count b { font:700 clamp(2.4rem,8.1cqw,6.2rem)/.93 Georgia,serif;color:var(--w11-warm); }
+.w11-coin-count span { color:var(--w11-muted);font-size:clamp(.86rem,2.3cqw,1.65rem); }
+.w11-coin-grid { display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(.12rem,.46cqw,.29rem); }
+.w11-coin-grid i { display:block;aspect-ratio:1;border-radius:50%;background:#d7dfd8; }
+.w11-coin-grid .heads { background:var(--w11-warm); }
+.w11-coin-key { display:flex;justify-content:space-between;gap:.35em;color:var(--w11-muted);font-size:.75em;margin:.47em 0 0; }
+.w11-coin-key span:first-child { color:var(--w11-warm);font-weight:700; }
+.w11-coin-explanation { position:relative;display:grid;align-items:center;gap:clamp(.18rem,.78cqw,.55rem);min-width:0; }
+.w11-coin-bridge { position:absolute;inset:0;display:grid;align-content:center;gap:.32em; }
+.w11-coin-bridge small { color:var(--w11-muted);font-size:.8em; }
+.w11-coin-bridge p { margin:0;font-size:clamp(1.08rem,3.35cqw,2.5rem);font-weight:680;line-height:1.45; }
+.w11-coin-explanation:has(.reveal.shown) .w11-coin-bridge { display:none; }
+.w11-coin-assume { margin:0;color:var(--w11-ink);font-weight:650;font-size:clamp(.78rem,1.94cqw,1.37rem);line-height:1.45; }
+.w11-coin-assume b { color:var(--w11-formula-ink); }
+.w11-coin-assume small,.w11-coin-plot figcaption { color:var(--w11-muted);font-weight:450;font-size:.76em; }
+.w11-coin-plot { margin:0;width:100%; }
+.w11-coin-plot svg { display:block;width:100%;height:auto; }
+.w11-coin-prob { color:var(--w11-warm);font-size:clamp(.94rem,3.25cqw,2.4rem); }
+#stage.w11-coin-slide .w11-small { max-width:none;font-size:.74em;text-wrap:balance; }
+@container (max-width:550px) {
+  .w11-coin-layout { grid-template-columns:minmax(0,1fr);gap:.65rem; }
+  .w11-coin-observed { width:min(100%,8rem); }
+}
 .w11-question-line { margin:0;color:var(--w11-ink);font-weight:700;font-size:clamp(1.12rem,2.7cqw,2rem); }
 .w11-question-line small { font-size:.59em;color:var(--w11-muted);margin-inline-start:.65em; }
 .w11-curve { display:block; width:min(100%,49rem); height:auto; margin:0 auto; overflow:visible; }
