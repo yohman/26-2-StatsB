@@ -167,6 +167,52 @@
   }
   const teaIds=[1,2,3,4];
   const cupMark=(group,id,cls='')=>`<span class="w11-cup-mark ${group==='M'?'milk':'tea'} ${cls}">${group}${id}</span>`;
+  function perfectTeaResult(){
+    const perfect = tailsFrom(8);
+    const probability = f(100*perfect/teaTotal,2);
+    const groups = Array.from({length:teaTotal},(_,i)=>`<i${i===0?' class="perfect"':''}></i>`).join('');
+    return `<div class="w11-tea-finale">
+      <div class="w11-perfect-score"><b>8<small> / 8</small></b><span>正解</span></div>
+      ${reveal(1,`<div class="w11-perfect-grid" role="img" aria-label="70通りのうち全問正解は1通り">${groups}</div>
+        <p><b>${teaTotal}通りのうち1通り</b><small>偶然で8杯すべて正解</small></p>`,'w11-perfect-grid-block')}
+    </div>`+
+    reveal(2,`<div class="w11-tea-verdict-compare">
+      <div><b>${probability}%</b><small>1 ÷ ${teaTotal}（偶然で全問正解）</small></div>
+      <span aria-label="より小さい">&lt;</span>
+      <div><b>5%</b><small>${ruby('先に決めた有意水準')}</small></div>
+    </div>`)+
+    reveal(3,`<p class="w11-tea-verdict-call">${ruby('帰無仮説 H₀ を棄却')}</p>
+      ${note('「偶然で振り分けた」を棄却。味で見分けられたという証拠。')}`)+
+    note('全問正解と伝える証言に沿った例。');
+  }
+  function teaWhatIfMount(el){
+    const chart=el.querySelector('[data-what-if-chart]');
+    const result=el.querySelector('[data-what-if-result]');
+    return choices(el,wrong=>{
+      const right=8-wrong;
+      if(wrong%2){
+        chart.innerHTML=`<div class="w11-tea-odd-swap">
+          <div><b class="w11-milk-text">ミルク先の1杯</b><span>${ruby('紅茶先と回答')}</span></div>
+          <div class="w11-tea-miss-times" aria-hidden="true">⇄</div>
+          <div><b class="w11-tea-text">${ruby('紅茶先の1杯')}</b><span>ミルク先と回答</span></div>
+        </div>`;
+        result.innerHTML=`<p class="w11-tea-what-score">${wrong}杯だけ間違うことはない</p>
+          ${note('4杯ずつに分けると、1杯ずつ入れ違う。間違った杯数は必ず偶数。')}`;
+        return;
+      }
+      const count=tailsFrom(right);
+      const tailCounts=teaCases.filter(outcome=>outcome.score>=right).map(outcome=>outcome.count).join("+");
+      const alpha=.05;
+      const reject=count/teaTotal<=alpha;
+      const relation=reject?'<':'>';
+      const probability = count===teaTotal ? '=100' : T`\approx${f(100*count/teaTotal,2)}`;
+      chart.innerHTML=teaBars(right);
+      result.innerHTML=`<p class="w11-tea-what-score">${wrong}杯間違い ／ ${right}杯正解</p>
+        <p class="w11-tea-limit-note">偶然で${right}杯以上正解する確率</p>
+        ${math(T`\frac{${tailCounts}}{${teaTotal}}${probability}\%${relation}5\%`,'w11-tea-what-prob')}
+        <p class="w11-tea-what-call${reject?' rejects':''}">${ruby(reject?'帰無仮説 H₀ を棄却':'帰無仮説 H₀ は棄却できない')}</p>`;
+    },1);
+  }
   function teaScoreExample(){
     const scoreRow = (label,answer,cups,step) => `<div class="w11-score-row">
       <div><h3>${label}</h3><small>${ruby(answer==='M'?'「ミルク先」と回答':'「紅茶先」と回答')}</small></div>
@@ -447,22 +493,16 @@
         teaBars(null)+teaBarWork()+note(`1 ＋ 16 ＋ 36 ＋ 16 ＋ 1 ＝ ${teaTotal} 通り`),
         'Read across the five columns. If I pick two real milk-first cups, I also leave two real tea-first cups unmarked, so I get four right. There are six ways to pick two from each group. Six times six gives the tallest bar, 36. The other bars use the same rule: multiply the choices from the two groups. At either extreme there’s only one way. All five bars add to 70.',
         {theme:'w11-tea-chart-slide'}),
-      slide('tea-odds','偶然なら、6杯でも珍しい？','A result under the null','119・148–149',
-        `<div class="w11-tea-liveplot" data-tea-bars></div>${chips(['6杯以上','8杯すべて'],-1)}<output class="w11-hero-number w11-tea-tail-out" data-tail-out aria-live="polite"></output>${note('ヒントがなければ、70通りのどの選び方も同じ確率。')}`,
-        '[Click “6 or more.”] We count the 16 ways to get exactly six and the one way to get all eight. That is 17 out of 70, about one in four. [Click “all 8.”] Now only the single perfect selection counts. These probabilities describe pure guessing. The question is how well guessing explains what we observed.',
-        {theme:'w11-tea-chart-slide',mount:el=>choices(el,i=>{
-          const q=i<0?null:[6,8][i], n=q===null?0:tailsFrom(q);
-          el.querySelector('[data-tea-bars]').innerHTML=teaBars(q);
-          el.querySelector('[data-tail-out]').textContent=q===null?'':`${q===6?'(16 + 1)':'1'} / ${teaTotal} ≈ ${f(100*n/teaTotal,2)}%`;
-        },-1)}),
-      slide('tea-conclusion','ブリストルが8杯すべて正解したなら','Evidence beyond guessing','148–150',
-        note('帰無仮説（Null hypothesis）：味では区別できず、偶然に当てている。')+
-        math(T`p=\frac{${tailsFrom(8)}}{${teaTotal}}\approx${f(100*tailsFrom(8)/teaTotal,2)}\%<5\%=\alpha`,'hero wide')+
-        `<p class="w11-say">${ruby('「偶然に当てた」という仮説を棄却')}</p>`+
-        note('味で、ミルクと紅茶を入れた順番を見分けられたという証拠。')+
-        note('当時の得点には異説がある。ここでは8杯すべて正解した場合を判定。')+
+      slide('tea-conclusion','ブリストル、8杯すべて正解','The perfect-score account','148–150',
+        perfectTeaResult(),
+        'In the account we’re following, Bristol got all eight right. [Reveal the grid.] There are 70 complete ways to sort the cups at random. Just one gives this result. [Reveal the comparison.] Under H₀, the chance of doing this well is 1 in 70, about 1.43%. That falls below the 5% cutoff we chose before the tasting. [Reveal the conclusion.] We reject H₀, that she was sorting at random. The result is evidence she could taste the difference. Historical accounts disagree about the exact score. The next slide lets us see why that difference matters. Original experiment design: '+bookFisher+' · Accounts of the result: '+historyBristol,
+        {theme:'w11-night w11-tea-verdict'}),
+      slide('tea-odds','もし、全問正解でなかったら？','What if she missed a cup?','119・148–150',
+        `<div class="w11-tea-what-controls"><p>間違えた杯数</p>${chips(Array.from({length:9},(_,i)=>i+'杯'),1)}</div>
+        <div class="w11-tea-what-layout"><div data-what-if-chart></div><div data-what-if-result aria-live="polite"></div></div>`+
         labLink('tea','偶然の70通りを試す'),
-        'Let’s finish the story using the version where Bristol got all eight right. If she were guessing, there would be only one perfect pick out of 70, about 1.43 percent. That’s below our five percent cutoff, so we reject the guessing explanation. A perfect score is evidence that she could taste the difference in this test. Six out of eight gives about 24.29 percent, so that would not be enough. This is the p-value decision rule on textbook p.149. The historical accounts disagree about her score. Open the tea exploration here if we have time. Test six first, then eight. Fisher’s original setup: '+bookFisher+' · Historical accounts: '+historyBristol),
+        'Start with one wrong. Both piles have to contain four cups. If she sends one actual milk-first cup to the tea-first pile, a tea-first cup has to go the other way. That makes two mistakes at once. [Select two wrong.] Six correct means we count six or better under guessing: 16 ways to get six plus one way to get eight, 17 out of 70, about 24.29%. Since that’s above 5%, we fail to reject guessing. Try four or more wrong. Less accuracy makes the observed result easier for guessing to match or beat.',
+        {theme:'w11-tea-what-if',mount:teaWhatIfMount}),
       slide('hypothesis','統計的仮説検定','Statistical hypothesis testing','138–139',
         note('第2章 第4節の導入：公平なコインを100回投げる')+
         `<p class="w11-say">表が35回以下になる確率</p>`+
@@ -653,8 +693,10 @@
           "The homework uses those same two decisions with new data. One sheet asks about an average potato weight. The other compares the proportions of satisfied people at two companies. Use the blank worksheet, show your work in Excel, and submit through UNIPA.")
       )
     ];
+    const earlierTeaOrder = {'tea-conclusion':'tea-odds','tea-odds':'tea-conclusion'};
     return {title:'統計的仮説検定',challenges:[],
-      legacyPageAnchors:sections.flatMap(group=>group.items.map(item=>item.anchor)).filter(anchor=>anchor!=='tea-all-combinations'),
+      legacyPageAnchors:sections.flatMap(group=>group.items.map(item=>earlierTeaOrder[item.anchor]||item.anchor))
+        .filter(anchor=>anchor!=='tea-all-combinations'),
       sections:[downtownOpening(),...sections]};
   }
   window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,sample,variableWaits,waitLimit,ramenVisits,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,f};
