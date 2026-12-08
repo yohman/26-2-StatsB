@@ -577,11 +577,49 @@
         <text x="743" y="${axis+22}">g</text>
       </g></svg>`;
   }
+  const testPhases = [
+    ['❶','検定方式の決定','方式','1店舗の平均と150 gを比べる。'],
+    ['❷','帰無仮説と対立仮説の設定','仮説','平均150 gか、異なるか。'],
+    ['❸','有意水準の設定','有意水準','両側5%と決める。'],
+    ['❹','データの収集','データ','無作為に8食を選んで量る。'],
+    ['❺','棄却域の計算','棄却域','t分布表で境界を決める。'],
+    ['❻','検定統計量の計算','t値','8食の重さからtを計算。'],
+    ['❼','判断','判断','tが棄却域に入るかを見る。']
+  ];
+  function phaseRail(active){
+    return `<ol class="w11-phase-rail" aria-label="仮説検定の手順">${testPhases.map(([number,full,short],i)=>
+      `<li class="w11-phase-${i+1}" aria-label="${full}"${active===i+1?' aria-current="step"':''}>
+        <b>${number}</b><span>${ruby(short)}</span></li>`).join('')}</ol>`;
+  }
+  const scaleReadout = grams => `<div class="w11-scale-display"><b>${grams}</b><span> g</span></div>`;
+  function tSubstitution(s){
+    const num=T`\bar{x}-\mu`, den=T`\sqrt{\widehat{\sigma_x^2}/n}`;
+    const weights=`${s.mean}-${s.mu}`, se=T`\sqrt{${f(s.s2,4)}/${s.n}}`;
+    const facts=[
+      ['標本平均',s.mean,'g'],['表示の平均',s.mu,'g'],
+      ['標本不偏分散','約 '+f(s.s2,4),'g²'],['標本数',s.n,'食']
+    ];
+    return `<dl class="w11-t-facts">${facts.map(([label,value,unit],i)=>
+      `<div class="${i<2?'w11-fact-num':'w11-fact-den'}"><dt>${ruby(label)}</dt><dd>${value} <small>${unit}</small></dd></div>`).join('')}</dl>
+      <div class="w11-t-equations">
+        <div class="w11-t-equation"><span>公式</span>${math(tracked('t',num,den))}</div>
+        <div class="w11-t-replace">
+          ${reveal(1,`<div class="w11-t-equation"><span>代入</span>${math(tracked('t',weights,den))}</div>
+            <p>標本平均と表示の差は <b>−6 g</b></p>`,'w11-t-calc w11-t-num')}
+          ${reveal(2,`<div class="w11-t-equation"><span>代入</span>${math(tracked('t',weights,se))}</div>
+            <p>${ruby('標準誤差')}は <b>約 ${f(s.se,4)} g</b></p>`,'w11-t-calc w11-t-den')}
+          ${reveal(3,`<div class="w11-t-equation"><span>計算</span>${math(T`t\approx \frac{${s.mean-s.mu}}{${f(s.se,4)}}\approx ${f(s.stat,3)}`)}</div>
+            <p>表示より <b>${f(Math.abs(s.stat),2)} ${ruby('標準誤差')}</b> 分だけ下。</p>`,'w11-t-calc w11-t-result')}
+        </div>
+      </div>`;
+  }
   function tBlock(){
     const s=oneT(friesSample,friesTarget), h=oneT(friesPractice,friesTarget);
     const low=s.mean-s.crit*s.se, high=s.mean+s.crit*s.se;
     const cutoff=f(s.crit,4), at=x=>70+(x-135)*36;
-    const sampleInfo='仮想データ。ポテトの正味重量を独立に測定。正規分布を仮定し、母分散は未知。';
+    const worked = (phase,anchor,title,en,book,html,notes,{theme='',...options}={}) =>
+      slide(anchor,title,en,book,phaseRail(phase)+heading(title,en)+html,notes,
+        {...options,theme:'w11-fries-test '+theme,head:false});
     return section('ポテト150 g：母平均の検定',
       photoBeat('ramen-queue','ポテト、本当に平均150 g？',{
         scene:'w11-shot-fries',file:'fries.webp',
@@ -590,62 +628,90 @@
         credits:[['https://commons.wikimedia.org/wiki/File:French_fries_(28797740110).jpg','参考写真：freestocks.org / CC0']]
       },"The coin had a claim we could test: a fair coin comes up heads half the time. Here’s a claim you could check on a kitchen scale. Imagine a shop says a serving of fries weighs 150 grams on average. We’re checking an imagined shop. The photo just shows what one serving looks like."),
       slide('ramen-speed','まず1食だけ、量ってみる','One serving on the scale','',
-        `<div class="w11-scale"><p>表示 <b>${friesTarget} g</b></p>${reveal(1,'<div class="w11-scale-display"><b>145</b><span> g</span></div>')}</div>`+
+        `<div class="w11-scale"><p>表示 <b>${friesTarget} g</b></p>${reveal(1,scaleReadout(145))}</div>`+
         reveal(2,note('145 g は、この1食の重さ。平均を確かめるには、別々に買ったポテトを何食か量る。')),
         "[Reveal the scale.] Say this serving comes in at 145 grams. That’s five grams below the claim. Another portion might be heavier. [Reveal the question.] What we want to test is the average across portions. We’ll set up the test, then open the sample of eight. This first weighing just illustrates the question.",
         {theme:'w11-scale-slide'}),
-      slide('methods','何を測った？ 何を比べる？','Choose the test','139–140',
+      slide('methods','重さ？ 割合？ 何と比べる？','Choose the test','139–140',
         `<table class="w11-methods"><thead><tr><th></th><th scope="col">1群と基準値</th><th scope="col">独立な2群</th></tr></thead>
-        <tbody><tr><th scope="row">数値</th><td><b>1群のt検定</b><small>ポテトの平均重量と150 g</small></td><td>2群のt検定<small>2店舗の平均重量</small></td></tr>
-        <tr><th scope="row">はい／いいえ</th><td>母比率の検定<small>コインの表と50%</small></td><td><b>母比率の差の検定</b><small>2社の顧客満足率</small></td></tr></tbody></table>`,
-        "On p.140, Table 1 starts with two decisions. What did we measure? Grams. What are we comparing? One average against the 150-gram claim. That puts us in the one-sample t cell when the population variance is unknown. Later we’ll replace each weight with a yes-or-no survey response and compare two groups."),
-      slide('workflow','仮説検定の手順','The seven textbook steps','139–142',`<div class="w11-road"><ol><li>検定方式の決定</li><li>帰無仮説と対立仮説の設定</li><li>有意水準の設定</li></ol>
-        ${reveal(1,'<ol start="4"><li>データの収集</li><li>棄却域の計算</li><li>検定統計量の計算</li><li>判断</li></ol>')}</div>`,
-        "Before we open the measurements, choose the test, write the hypotheses, and set the significance level. [Reveal the remaining steps.] Then collect the weights, set the cutoffs, calculate t, and decide what the evidence says about the claim. Keep this order for the surveys and the Excel assignment."),
-      slide('bottle-claim','平均重量の表示を検証する','One-sample t test','143–145',
-        `<div class="w11-stamp"><b>${friesTarget}</b><span>g</span></div><p class="w11-say">ポテトの母平均は150 gと異なる？</p>${rule()}${note('無作為に選んだ'+s.n+'食。'+sampleInfo)}`,
-        "Here is the full problem. A shop claims a serving averages 150 grams. Take eight servings independently and weigh just the fries, without the packaging. Assume the weights are normally distributed and the population variance is unknown. At the 5% level, test for a difference in either direction. That is the setup on p.143.",
-        {theme:'w11-bottle'}),
-      slide('hypotheses','帰無仮説と対立仮説','Null and alternative hypotheses','139–141',
+        <tbody><tr><th scope="row">数値<small>重さを量る</small></th>
+        <td class="w11-method-pick"><b>1店舗 ↔ 150 g</b><small>ポテトの平均重量は、表示と違う？</small>${reveal(1,'1群のt検定','w11-method-name')}</td>
+        <td><b>A店 ↔ B店</b><small>同じサイズのポテト。2店の平均重量は違う？</small>${reveal(1,'2群のt検定','w11-method-name')}</td></tr>
+        <tr><th scope="row">はい・いいえ<small>該当する数を数える</small></th>
+        <td><b>表の割合 ↔ 50%</b><small>100回のうち何回が表？ 公平なら50%。</small>${reveal(1,ruby('母比率の検定'),'w11-method-name')}</td>
+        <td><b>自社 ↔ ライバル社</b><small>「満足した」と答えた客の割合は違う？</small>${reveal(1,ruby('母比率の差の検定'),'w11-method-name')}</td></tr></tbody></table>`+
+        reveal(1,note('今回は重さ（g）。1店舗の平均を、表示の150 gと比べる。')),
+        "The 145-gram weigh-in tells us where to start in Table 1 on p.140. Across the top is what we compare. Down the side is what we record. If we weigh fries, we can compare one shop with its 150-gram claim or compare two shops with each other. If each entry is yes or no, we can compare heads with 50%, like the coin, or compare the share of satisfied customers at two companies. [Reveal the test names.] Follow the top-left cell today. That’s the one-sample t test when the population variance is unknown.",
+        {theme:'w11-methods-slide'}),
+      slide('workflow','150 gの表示を、どう確かめる？','Seven steps for a hypothesis test','139–142',
+        `<div class="w11-road">${[[0,3],[3,7]].map(([start,end],group)=>{
+          const list=`<ol start="${start+1}">${testPhases.slice(start,end).map(([number,full,,example],i)=>
+            `<li class="w11-phase-${start+i+1}"><b>${number}</b><div><strong>${ruby(full)}</strong><small>${ruby(example)}</small></div></li>`).join('')}</ol>`;
+          return group?reveal(1,list):list;
+        }).join('')}</div>`,
+        "We’ve chosen which question to ask. Here’s the route for the 150-gram claim. First pick the test, state what’s being compared, and fix the 5% rule. [Reveal steps four through seven.] Then weigh eight servings, set the cutoffs, compute t, and make the call. Track the highlighted number along the top as we go through the actual example.",
+        {theme:'w11-road-slide'}),
+      worked(1,'bottle-claim','なぜ、この検定は t？','Why a one-sample t test?','143–145',
+        `<div class="w11-fries-question"><div class="w11-stamp"><b>${friesTarget}</b><span>g</span></div>
+          <p>${ruby('ポテトの母平均は表示と異なる？')}</p></div>`+
+        given('仮想例。8食を独立に無作為抽出。重さは正規分布を仮定。両側5%。')+
+        reveal(1,`<div class="w11-why-t">
+          <div><small>${ruby('母分散')}</small><b>σ² は未知</b></div><span aria-hidden="true">→</span>
+          <div><small>${ruby('8食からばらつきを推定')}</small><b>${ruby('標本不偏分散')}</b></div><span aria-hidden="true">→</span>
+          <div><small>1店舗と150 g</small><b>1群の <em>t</em> 検定</b></div>
+        </div>`),
+        "Our question is about one shop’s mean portion weight against 150 grams. We have eight independent weights, modeled as normal. [Reveal why t.] The shop’s population variance is unknown. We use the eight weights to estimate the variance and, from that, the standard error. That brings in the t distribution with seven degrees of freedom. We’ll check for a difference in either direction at 5%.",
+        {theme:'w11-why-t-slide'}),
+      worked(2,'hypotheses','帰無仮説と対立仮説','Null and alternative hypotheses','139–141',
         hypothesisPair(math(T`\mu=${friesTarget}`)+`<p>${ruby('母平均は150 g')}</p>`,
           math(T`\mu\ne${friesTarget}`)+`<p>${ruby('母平均は150 gと異なる')}</p>`)+
         note('μ（ミュー）は、店が出すポテト1食分の母平均。'),
         "H₀ is the claim we start with: the shop’s average is 150 grams. [Reveal H₁.] H₁ says the average differs from 150, either lighter or heavier. μ, pronounced “mu,” is the true average across servings."),
-      slide('tails','片側か、両側か','One-sided and two-sided tests','140–142',
+      worked(3,'tails','片側か、両側か','One-sided and two-sided tests','140–142',
         `<div class="w11-question-line" data-tail-question></div><div data-plot></div>${chips(['150 gと違う？','150 gより軽い？'])}
         ${note('有意水準 α＝0.05 は先に設定する。データを見てから片側と両側を変えない。')}`,
         "If we’re checking for any difference, both tails count, at 2.5% each. [Click the second question.] A short-weight investigation could ask only whether the servings are lighter. Then all 5% would go on the left, just like counting too few heads in the coin example. [Return to the first question.] Today’s test is the two-sided claim check we set before seeing the sample.",
         {mount:el=>choices(el,i=>{
-          el.querySelector('[data-plot]').innerHTML=curve({df:s.df,side:i?'left':'two'});
+          el.querySelector('[data-plot]').innerHTML=curve({df:s.df,side:i?'left':'two',lookup:true});
           el.querySelector('[data-tail-question]').textContent=i?'H₁：μ < 150｜左に5%':'H₁：μ ≠ 150｜左右に2.5%ずつ';
         })}),
-      slide('t-cutoff','臨界値は表から決める','Critical values and rejection region','142・144–145・203',
-        given(`両側5% → 上側0.025。自由度：${s.n} − 1 ＝ ${s.df}。`)+
-        `<div class="w11-lookup-layout">${curve({df:s.df,lookup:true})}${reveal(1,tExcerpt(s.df))}</div>`+
-        reveal(2,finding(`−${cutoff} / +${cutoff}`,'左右の端が棄却域。どちらかに入ったら帰無仮説を棄却する。')),
-        `Eight portions give seven degrees of freedom. Split 5% into 2.5% on each side. [Reveal the table.] Follow row ${s.df} to the 0.025 column. [Reveal the thresholds.] The curve is symmetric, so the cutoffs are minus and plus ${cutoff}. We know them before seeing where t lands.`),
-      slide('drink-data','8食分の重量','From weights to sample statistics','132・144',values(friesSample,'g')+`<div class="w11-prep-split w11-prep-stack">
+      slide('t-cutoff','8食から、臨界値へ','Collect the sample, then set the cutoffs','142・144–145・203',
+        reveal(0,phaseRail(4)+heading('8食を無作為に選んで量る','Record the weights')+
+          `<div class="w11-stamp"><b>${s.n}</b><span>食</span></div>`+
+          note('袋の重さを除く。1食ずつ記録したら、まず標本数から自由度を決める。'),
+          'w11-cutoff-stage')+
+        reveal(1,phaseRail(5)+heading('臨界値は表から決める','Critical values and rejection region')+
+          given(`両側5% → 上側0.025。自由度：${s.n} − 1 ＝ ${s.df}。`)+
+          `<div class="w11-lookup-layout">${curve({df:s.df,lookup:true})}${reveal(2,tExcerpt(s.df))}</div>`+
+          reveal(3,finding(`−${cutoff} と +${cutoff}`,'左右の端が棄却域。どちらかに入ったら帰無仮説を棄却する。')),
+          'w11-cutoff-stage'),
+        `We’ve weighed eight randomly selected portions, without the packaging. [Advance to step 5.] We need only the count to set the cutoffs. Eight gives seven degrees of freedom. Split 5% into 2.5% on each side. [Reveal the table.] Follow row ${s.df} to column 0.025. [Reveal the cutoffs.] They are minus and plus ${cutoff}. Now we can bring out the eight weights and calculate t.`,
+        {head:false,theme:'w11-fries-test'}),
+      worked(6,'drink-data','8食分の重量','From weights to sample statistics','132・144',
+        `<ol class="w11-weigh-ins" aria-label="ポテト1食ずつの重量">${friesSample.map((value,i)=>
+          `<li><small>${i+1}食目</small>${scaleReadout(value)}</li>`).join('')}</ol>
+        <div class="w11-prep-split w11-prep-stack">
         ${reveal(2,deviations(friesSample,s,'g'))}<div>
         ${reveal(1,math(T`\bar{x}=\frac{${s.mean*s.n}}{${s.n}}=${s.mean}\;\mathrm{g}`))}
         ${reveal(2,math(sampleFormula,'w11-original'))}
         ${reveal(3,math(T`\widehat{\sigma_x^2}=\frac{${s.ss}}{${s.n}-1}\approx${f(s.s2,4)}\;\mathrm{g}^2`,'w11-substitution'))}</div></div>`,
         `[Reveal the mean.] Add the eight weights and divide by eight. The average is ${s.mean} grams. [Reveal the table.] Subtract ${s.mean} from each weight, square the differences, and add them. [Reveal the variance.] Divide ${s.ss} by seven, giving about ${f(s.s2,2)} grams squared.`,
         {theme:'w11-weight-table'}),
-      slide('t-formula','検定統計量 t','One-sample t statistic','145',
+      worked(6,'t-formula','検定統計量 t','One-sample t statistic','145',
         math(tFormula,'hero')+note('母分散は未知。標本不偏分散を使い、t 分布で判断する。'),
         "The numerator is our sample average minus the claimed average. The denominator puts the gap in standard-error units. We estimate the standard error from these eight weights because the population variance is unknown.",{theme:'w11-formula'}),
-      slide('t-insert',`${s.mean} g と ${s.mu} g を、どこへ入れる？`,'From sample to test statistic','145',
-        given(`標本平均 ${s.mean} g ／ 表示 ${s.mu} g ／ 標本不偏分散 約${f(s.s2,4)} g² ／ n＝${s.n}`)+
-        `<div class="w11-original"><span>公式</span>${math(tracked('t',T`\bar{x}-\mu`,T`\sqrt{\widehat{\sigma_x^2}/n}`))}</div><div class="w11-reveal-grid">
-        ${reveal(1,`<div><b>分子｜標本平均 − 表示</b>${math(T`\bar{x}-\mu=${s.mean}-${s.mu}=${s.mean-s.mu}`)}</div>`)}
-        ${reveal(2,`<div><b>分母｜標準誤差</b>${math(T`\sqrt{\widehat{\sigma_x^2}/n}\approx\sqrt{${f(s.s2,4)}/${s.n}}\approx${f(s.se,3)}`)}</div>`)}</div>
-        ${reveal(3,`<div class="w11-substitution"><span>代入</span>${math(tracked('t',`${s.mean}-${s.mu}`,T`\sqrt{${f(s.s2,4)}/${s.n}}`,T`\approx ${f(s.stat,3)}`))}</div>`)}`,
-        `[Reveal the numerator.] The sample is six grams below 150. [Reveal the denominator.] The estimated standard error is ${f(s.se,3)} grams. [Reveal the substitution.] t is about ${f(s.stat,3)}. The minus sign puts the sample mean below the claim. The size of the number tells us how far below in standard-error units.`,
-        {theme:'w11-work'}),
-      slide('t-decision',`${f(s.stat,3)} は境界の外？`,'Use the rejection rule','142・145',
+      worked(6,'t-insert',`${s.mean} g と ${s.mu} g を、t に入れる`,'From sample to test statistic','145',
+        tSubstitution(s),
+        `The four values from our claim and our weigh-ins are across the top. [Reveal the first substitution.] 144 grams minus the claimed 150 gives −6 grams. [Reveal the second substitution.] The square root of the sample variance divided by eight is about ${f(s.se,4)} grams. [Reveal t.] Divide the gap by that standard error. t is about ${f(s.stat,3)}. Now we know where to put it on the curve.`,
+        {theme:'w11-t-insert'}),
+      worked(7,'t-decision',`t = ${f(s.stat,3)} は、どこに落ちる？`,'Decision at the 5% level','142・145',
         `<div class="w11-large-plot">${curve({df:s.df,stat:s.stat})}</div>`+
-        reveal(1,finding(`${f(s.stat,3)} < −${cutoff}`,'5%で帰無仮説を棄却。平均150 gという表示とデータは整合しない。標本平均は150 gより軽かった。')),
-        `Look at the left cutoff, negative ${cutoff}. Our t of ${f(s.stat,3)} lands farther left. [Reveal the decision.] Reject the 150-gram average at 5%. In this example the sample points to a lighter average.`),
+        reveal(1,`<div class="w11-fries-verdict">
+          <strong>「平均150 g」は、怪しい。</strong>
+          <p>${ruby(`8食の標本平均は ${s.mean} g。t = ${f(s.stat,3)} は左の臨界値 −${cutoff} を下回り、5%の棄却域に入った。よって「母平均は150 g」という帰無仮説を棄却する。このデータは、店のポテトが表示より平均で軽いことを示す。`)}</p>
+        </div>`),
+        `Our eight portions averaged ${s.mean} grams. Their t of ${f(s.stat,3)} falls to the left of −${cutoff}, in the rejection region. [Reveal the finding.] At 5% we reject the shop’s 150-gram claim. The data point to lighter portions on average. If I were the customer, I’d say, “Hang on, are we getting shorted?”`,
+        {theme:'w11-fries-decision'}),
       slide('p-value','同じ図で、p値を読む','P-value versus significance level','148–150',
         `<div class="w11-question-line" data-area-title></div><div data-area-chart></div>${chips(['α：先に決めた面積','p値：観測値より外側'])}
         ${note('両側検定なので、観測値とその鏡像の外側を足す。')}`,
