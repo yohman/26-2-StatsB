@@ -31,6 +31,8 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 #stage.w11-lesson.w11-photo > .slide-body { position:absolute;inset:0;height:auto;padding:0;overflow:hidden;scrollbar-gutter:auto; }
 .w11-story-shot {
   --shot-position:50% 50%;--shot-ink:#fff7e9;
+  --shot-subtitle:#e4d7c5;--shot-source:#c8bba8;
+  --shot-text-shadow:0 1px 8px #17130fc2;
   --shot-shade:linear-gradient(0deg,#17130fe8,transparent 72%);
   position:absolute;inset:0;margin:0;isolation:isolate;
   display:flex;align-items:end;justify-content:start;text-align:left;color:var(--shot-ink);
@@ -40,16 +42,25 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 .w11-story-shot::before { content:"";position:absolute;inset:0;background:var(--shot-shade);z-index:-1; }
 .w11-story-shot figcaption { padding:3.5cqw 5cqw;max-width:100%; }
 #stage.w11-photo .w11-story-shot h2 {
-  margin:0;font:650 clamp(1.58rem,5.7cqw,5.35rem)/1.12 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  margin:0;font:650 clamp(1.72rem,7.1cqw,6.35rem)/1.06 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
   letter-spacing:-.035em;color:inherit;
 }
-.w11-story-shot figcaption p { margin:.7em 0 .88em;font-size:clamp(.77rem,1.75cqw,1.38rem);line-height:1.35; }
-.w11-story-shot figcaption small { display:flex;align-items:baseline;flex-wrap:wrap;gap:.15em .5em;font:500 clamp(.64rem,1.04cqw,.86rem)/1.45 system-ui,sans-serif; }
-#stage.w11-photo .w11-story-shot a { color:inherit;font-size:inherit;text-underline-offset:.2em;text-decoration-color:currentColor; }
+.w11-story-shot figcaption p {
+  margin:.74em 0 .8em;color:var(--shot-subtitle);text-shadow:var(--shot-text-shadow);
+  font-size:clamp(.72rem,1.4cqw,1.16rem);line-height:1.45;
+}
+.w11-story-shot figcaption small {
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:.15em .5em;color:var(--shot-source);text-shadow:var(--shot-text-shadow);
+  font:500 clamp(.625rem,.95cqw,.79rem)/1.5 system-ui,sans-serif;
+}
+#stage.w11-photo .w11-story-shot a { color:inherit;font-size:inherit;text-decoration:none; }
+#stage.w11-photo .w11-story-shot a:is(:hover,:focus-visible) { color:var(--shot-ink); }
+#stage.w11-photo .w11-story-shot a:focus-visible { outline:1px solid currentColor;outline-offset:3px; }
 .w11-shot-pour { --shot-position:50% 60%;--shot-shade:linear-gradient(105deg,#150e0ceb,transparent 74%);align-items:center; }
 .w11-shot-place { --shot-position:50% 48%;--shot-shade:linear-gradient(0deg,#1a160eea,transparent 73%); }
 .w11-shot-bristol {
   --shot-position:50% 31%;--shot-ink:#211b13;
+  --shot-subtitle:#534631;--shot-source:#63543d;--shot-text-shadow:none;
   --shot-shade:transparent;
   justify-content:end;background:#e7d8a6;
 }
