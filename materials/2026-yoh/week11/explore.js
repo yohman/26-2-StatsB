@@ -2,7 +2,7 @@
   'use strict';
   const root = document.querySelector('#w11-explore');
   const W = window.StatsWeek11;
-  const {math,tracked,ruby:r,curve,f,values,teaBars,tailsFrom,teaTotal,waitLimit,sample,variableWaits,ramenVisits} = W;
+  const {math,tracked,ruby:r,curve,f,values,teaBars,tailsFrom,teaTotal,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars} = W;
   const T = String.raw;
   const mode = new URLSearchParams(location.search).get('mode');
   const find = selector => root.querySelector(selector);
@@ -97,41 +97,30 @@
     find('[data-reset]').addEventListener('click',()=>{stop();counts.fill(0);trials=matches=0;chart();});
     chart();
   }
-  function waitPlot(data){
-    const x=v=>32+(v-10)*20.5;
-    return `<svg viewBox="0 0 600 100" class="w11-wait-dots" role="img" aria-label="待ち時間 ${data.join('、')} 分。基準20分、標本平均24分。">
-      <path d="M32 53H565" stroke="#9caeb3"/><path d="M${x(20)} 27V61" stroke="#a34a22" stroke-width="2" stroke-dasharray="4 3"/>
-      <path d="M${x(24)} 27V61" stroke="#20645d" stroke-width="2"/>
-      ${data.map(v=>`<circle cx="${x(v)}" cy="53" r="6" fill="#314c6a"><title>${v}分</title></circle>`).join('')}
-      <g text-anchor="middle" font-size="16"><text x="${x(20)-5}" y="20" text-anchor="end" fill="#a34a22">基準20分</text>
-      <text x="${x(24)+5}" y="20" text-anchor="start" fill="#20645d">平均24分</text>
-      ${[10,15,20,25,30,35].map(v=>`<text x="${x(v)}" y="81" fill="#516662">${v}</text>`).join('')}</g>
-    </svg>`;
-  }
   function spread(){
-    let data=[...sample], s=W.oneT(data,waitLimit);
-    layout('平均24分のまま、ばらつきを変える','Same mean, different t',
-      '王道家の待ち時間を想定した授業用データ。平均20分との差を両側5%で検定する。',
-      '<label for="w11-spread">待ち時間のばらつき</label><button type="button" data-endpoint="0">小</button><input id="w11-spread" type="range" min="0" max="4" step="1" value="0"><button type="button" data-endpoint="4">大</button>',
-      '<div data-values></div><div data-wait-dots></div><div data-graph></div><div class="w11-switches">'+buttons(['棄却域 α','p値の面積'])+'</div>',
+    let data=[...friesSample], s=W.oneT(data,friesTarget);
+    layout('平均144 gのまま、ばらつきを変える','Same mean, different t',
+      '表示は平均150 g。ポテトの重さのばらつきだけを変えて、両側5%の検定を比べる。',
+      '<label for="w11-spread">重量のばらつき</label><button type="button" data-endpoint="0">小</button><input id="w11-spread" type="range" min="0" max="4" step="1" value="0"><button type="button" data-endpoint="4">大</button>',
+      '<div data-values></div><div data-weight-dots></div><div data-graph></div><div class="w11-switches">'+buttons(['棄却域 α','p値の面積'])+'</div>',
       row('母分散は未知 → t',math(tracked('t',T`\bar{x}-\mu`,T`\sqrt{\widehat{\sigma_x^2}/n}`),'w11-original')),
       '教科書 pp.143–145・148–150');
     let showP=false;
     function graph(){find('[data-graph]').innerHTML=curve({df:s.df,stat:s.stat,mode:showP?'p':'critical',max:4.5});}
     const show=staged(()=>[
-      row('分子｜平均と基準との差',math(T`\bar{x}-\mu=${s.mean}-${waitLimit}=4`)),
+      row('分子｜平均と表示との差',math(T`\bar{x}-\mu=${s.mean}-${friesTarget}=${s.mean-friesTarget}`)),
       row('分母｜標本不偏分散から標準誤差へ',
-        math(W.sampleFormula)+math(T`\widehat{\sigma_x^2}=\frac{${f(s.ss,2)}}{${s.n}-1}=\frac{${f(s.ss,2)}}{4}`)+
-        math(T`\sqrt{\frac{\widehat{\sigma_x^2}}{n}}=\sqrt{\frac{${f(s.s2,4)}}{5}}\approx${f(s.se,3)}`)),
-      row('t に代入して判断',math(tracked('t',`${s.mean}-${waitLimit}`,T`\sqrt{${f(s.s2,4)}/5}`,T`\approx${f(s.stat,3)}`),'w11-substitution')+
-        decision(s.p,'分子はいつも4分。ばらつきが大きいほど標準誤差が大きくなり、tは0に近づく。'))
+        math(W.sampleFormula)+math(T`\widehat{\sigma_x^2}=\frac{${f(s.ss,2)}}{${s.n}-1}\approx${f(s.s2,4)}`)+
+        math(T`\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\approx\sqrt{\frac{${f(s.s2,4)}}{${s.n}}}\approx${f(s.se,3)}`)),
+      row('t に代入して判断',math(tracked('t',`${s.mean}-${friesTarget}`,T`\sqrt{${f(s.s2,4)}/${s.n}}`,T`\approx${f(s.stat,3)}`),'w11-substitution')+
+        decision(s.p,'差はいつも −6 g。ばらつきが大きくなると標準誤差が大きくなり、t は0に近づく。'))
     ],['分子を計算','分母を計算','t に代入']);
     function draw(){
       const amount=Number(find('#w11-spread').value)/4;
-      data=sample.map((value,i)=>value+(variableWaits[i]-value)*amount);
-      s=W.oneT(data,waitLimit);
-      find('[data-values]').innerHTML=values(data,'分');
-      find('[data-wait-dots]').innerHTML=waitPlot(data);
+      data=friesSample.map((value,i)=>value+(friesPractice[i]-value)*amount);
+      s=W.oneT(data,friesTarget);
+      find('[data-values]').innerHTML=values(data,'g');
+      find('[data-weight-dots]').innerHTML=weightPlot([{label:'標本',data}]);
       graph();show();
     }
     find('#w11-spread').addEventListener('input',draw);
@@ -142,33 +131,33 @@
     draw();
   }
   function proportions(){
-    const sizes=[50,100,200];
-    const [lunch,ln,evening,en]=ramenVisits;
-    let n=sizes[0];
-    const rate1=lunch/ln,rate2=evening/en;
-    const get=()=>W.twoZ(Math.round(rate1*n),n,Math.round(rate2*n),n);
-    layout('割合はそのまま、来店回数を増やす','Same gap, different evidence',
-      '20分以内に座れた割合を昼と夕方で比べる。両側5%。各群は独立した授業用の仮想標本。',
-      buttons(sizes.map(size=>`各${size}回`)),
-      '<div class="w11-rate-bars" data-rates></div><div data-graph></div>',
+    const [x1,n1,x2,n2]=survey;
+    let n=surveySizes[0];
+    const rate1=x1/n1,rate2=x2/n2,gap=f(rate2-rate1);
+    const sample=()=>[Math.round(rate1*n),n,Math.round(rate2*n),n];
+    layout('同じ満足率、違う回答者数','Same gap, different evidence',
+      '自社82%とライバル社74%。8ポイントの差は固定し、各社の人数を変える。両側5%。',
+      buttons(surveySizes.map(size=>`各${size}人`)),
+      '<div data-rates></div><div data-graph></div>',
       row('2群の母比率 → z',math(tracked('z','p_2-p_1',T`\sqrt{p(1-p)(1/n_1+1/n_2)}`),'w11-original')),
       '教科書 pp.145–150');
     const show=staged(()=>{
-      const s=get(), a=Math.round(rate1*n), b=Math.round(rate2*n);
+      const data=sample(), s=W.twoZ(...data), [a,,b]=data, p=f(s.pooled);
       return [
-        row('分子｜差は16ポイント',math(T`p_2-p_1=\frac{${b}}{${n}}-\frac{${a}}{${n}}=0.58-0.42=0.16`)),
-        row('分母｜全体の比率と標準誤差',math(W.poolFormula)+math(T`p=\frac{${a}+${b}}{${n}+${n}}=0.50`)+math(T`\sqrt{0.50(1-0.50)(1/${n}+1/${n})}\approx${f(s.se,4)}`)),
-        row('z に代入して判断',math(tracked('z','0.58-0.42',T`\sqrt{0.50(1-0.50)(1/${n}+1/${n})}`,T`\approx${f(s.stat,3)}`),'w11-substitution')+
-          decision(s.p,'16ポイントの差は同じ。各時間帯の回数が増えると、偶然のばらつきは小さくなる。'))
+        row('分子｜比率の差',math(T`p_2-p_1=\frac{${b}}{${n}}-\frac{${a}}{${n}}=${f(rate2)}-${f(rate1)}=${gap}`)),
+        row('分母｜全体の比率と標準誤差',math(W.poolFormula)+math(T`p=\frac{${a}+${b}}{${n}+${n}}=${p}`)+
+          math(T`\sqrt{${p}(1-${p})(1/${n}+1/${n})}\approx${f(s.se,4)}`)),
+        row('z に代入して判断',math(tracked('z',`${f(rate2)}-${f(rate1)}`,T`\sqrt{${p}(1-${p})(1/${n}+1/${n})}`,T`\approx${f(s.stat,3)}`),'w11-substitution')+
+          decision(s.p,'差は8ポイントのまま。人数が増えると、差の標準誤差は小さくなる。'))
       ];
     },['分子を計算','分母を計算','z に代入']);
     function draw(){
-      find('[data-rates]').innerHTML=[[rate1,'昼'],[rate2,'夕方']].map(([rate,label])=>
-        `<div><span>${label} <b>${Math.round(rate*100)}%</b></span><span class="w11-rate-track"><i style="--rate:${rate*100}%"></i></span><small>${Math.round(rate*n)} / ${n}</small></div>`).join('');
-      find('[data-graph]').innerHTML=curve({stat:get().stat,mode:'p',max:4.5});
+      const data=sample();
+      find('[data-rates]').innerHTML=surveyBars(data);
+      find('[data-graph]').innerHTML=curve({stat:W.twoZ(...data).stat,mode:'p',max:4.5});
       show();
     }
-    pick(i=>{n=sizes[i];draw();});
+    pick(i=>{n=surveySizes[i];draw();});
     draw();
   }
   ({test:spread,proportions}[mode] || tea)();
