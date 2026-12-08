@@ -167,17 +167,16 @@
   }
   const teaIds=[1,2,3,4];
   const cupMark=(group,id,cls='')=>`<span class="w11-cup-mark ${group==='M'?'milk':'tea'} ${cls}">${group}${id}</span>`;
-  function sixRight(showAll){
+  function sixRight(){
     const exampleRow=(group,copy,isPicked,isRight)=>`<div class="w11-example-group">
       <p>実際：${copy} <b>3杯正解</b></p>
       <div class="w11-example-cups">${teaIds.map(i=>`<div>${cupMark(group,i,isPicked(i)?'picked':'')}<small class="${isRight(i)?'right':'wrong'}">${isRight(i)?'✓':'×'}</small></div>`).join('')}</div>
     </div>`;
     const show = visible => visible ? '' : ' class="is-pending" aria-hidden="true"';
-    const count=showAll ? 16 : 1;
-    const grid=`<table class="w11-tea-matrix" aria-label="6杯正解となる選び方のうち、${count}通りを表示。行は外したミルク先、列は代わりに選んだ紅茶先。">
+    const grid=`<table class="w11-tea-matrix" aria-label="6杯正解の例。M1を外し、代わりにT1を選ぶ。">
       <thead><tr><td></td><th colspan="4" scope="colgroup">間違えて選んだ紅茶先</th></tr>
-      <tr><th class="w11-matrix-row-label" scope="col">外した<br>ミルク先</th>${teaIds.map(i=>`<th scope="col"${show(showAll||i===1)}>${cupMark('T',i)}</th>`).join('')}</tr></thead>
-      <tbody>${teaIds.map(m=>`<tr${show(showAll||m===1)}><th scope="row">${cupMark('M',m)}</th>${teaIds.map(t=>`<td${m===1&&t===1?' class="is-example"':show(showAll)}><span class="w11-choice-mark" aria-label="${teaIds.filter(i=>i!==m).map(i=>'M'+i).join('、')}、T${t}">
+      <tr><th class="w11-matrix-row-label" scope="col">外した<br>ミルク先</th>${teaIds.map(i=>`<th scope="col"${show(i===1)}>${cupMark('T',i)}</th>`).join('')}</tr></thead>
+      <tbody>${teaIds.map(m=>`<tr${show(m===1)}><th scope="row">${cupMark('M',m)}</th>${teaIds.map(t=>`<td${m===1&&t===1?' class="is-example"':show(false)}><span class="w11-choice-mark" aria-label="${teaIds.filter(i=>i!==m).map(i=>'M'+i).join('、')}、T${t}">
         ${teaIds.filter(i=>i!==m).map(i=>`<i class="milk">M${i}</i>`).join('')}<i class="tea">T${t}</i></span></td>`).join('')}</tr>`).join('')}</tbody>
     </table>`;
     return `<div class="w11-tea-six">
@@ -188,9 +187,35 @@
       </div>
       <div class="w11-tea-matrix-wrap">
         ${grid}
-        ${math(showAll ? T`{}_4C_3\times{}_4C_1=4\times4=16\ \text{通り}` : T`1\ \text{通り}`,'w11-six-count')}
+        ${math(T`1\ \text{通り}`,'w11-six-count')}
       </div>
     </div>`;
+  }
+  function teaSelections(){
+    const cups = ['M','T'].flatMap(group=>teaIds.map(i=>group+i));
+    const selections = Array.from({length:2**cups.length},(_,mask)=>
+      cups.filter((_,i)=>mask & (1<<i))).filter(selected=>selected.length===4);
+    return `<div class="w11-tea-mini-legend">
+      <span class="w11-milk-text">上段 ミルク先</span><span class="w11-tea-text">${ruby('下段 紅茶先')}</span>
+      <span>● が選んだ4杯</span></div>
+      <ol class="w11-tea-atlas" aria-label="8杯から選ぶ4杯の組合せ、全70通り">
+      ${selections.map(selected=>`<li aria-label="${selected.join('、')}" title="${selected.join('、')}">
+        ${cups.map(cup=>`<span aria-hidden="true" class="w11-tea-mini-cup ${cup[0]==='M'?'milk':'tea'}${selected.includes(cup)?' picked':''}"></span>`).join('')}
+      </li>`).join('')}</ol>`;
+  }
+  function omittedMilkRows(){
+    return `<table class="w11-omission-table" aria-label="ミルク先1杯を外すたび、代わりに選ぶ紅茶先が4通り">
+      <thead><tr><th scope="col">外す<br>ミルク先</th><th scope="col">残りの3杯は固定</th>
+        <th scope="col">${ruby('紅茶先から1杯')}</th><th scope="col">組合せ</th></tr></thead>
+      <tbody>${teaIds.map(omitted=>{
+        const fixed=teaIds.filter(i=>i!==omitted);
+        return `<tr${omitted===1?'':` class="reveal" data-step="${omitted-1}"`}>
+          <th scope="row">${cupMark('M',omitted,'omitted')}</th>
+          <td><div class="w11-omission-cups">${fixed.map(i=>cupMark('M',i)).join('')}</div></td>
+          <td><div class="w11-omission-cups">${teaIds.map(i=>cupMark('T',i)).join('')}</div></td>
+          <td class="w11-row-count"><b>4</b>通り</td>
+        </tr>`;
+      }).join('')}</tbody></table>`;
   }
   function teaBarWork(visibleScores=null){
     return `<p class="w11-tea-axis">選んだ4杯の内訳：<strong class="w11-milk-text">ミルク先</strong>＋<strong class="w11-tea-text">紅茶先</strong></p>
@@ -339,8 +364,12 @@
         </div>`+math(T`{}_8C_4=\frac{8\times7\times6\times5}{4\times3\times2\times1}=${teaTotal}`,'hero wide')+
         note('同じ4杯なら、選ぶ順番を変えても1通り。'),
         'For counting, I’ll show the true groups now: four milk-first cups and four tea-first cups. If I picked in order, there would be eight choices, then seven, then six, then five. But each set of four appears 24 times in that count, once for every ordering of those four cups. Divide by 24. With no clues, all 70 sets are equally likely.'),
+      slide('tea-all-combinations','70通り、全部並べる','All 70 ways to pick four cups','119',
+        teaSelections(),
+        'Each miniature is the same eight cups. The four filled circles show the four cups called milk-first. No two miniatures have the same four filled circles. There are seventy different selections, and now we can ask how many give exactly six correct.',
+        {theme:'w11-tea-atlas-slide'}),
       slide('tea-six','ちょうど6杯正解する選び方','One selection','119',
-        sixRight(false)+note('M1を外してT1を選ぶ。正解はミルク先3杯と紅茶先3杯。'),
+        sixRight()+note('M1を外してT1を選ぶ。正解はミルク先3杯と紅茶先3杯。'),
         'Start with the outlined pick: M2, M3, M4, and T1. I missed M1 and picked T1 by mistake. I got three milk-first cups right and correctly left three tea-first cups unpicked. That is six correct. The highlighted square records this one selection.',
         {theme:'w11-tea-counting'}),
       slide('tea-six-row','M1を外すと、何通り？','One fixed group, four possible fourth cups','119',
@@ -351,13 +380,14 @@
           <div><h3>この中から1杯</h3><p>${ruby('本当は紅茶先')}</p>
             <div class="w11-swap-cups">${teaIds.map(i=>cupMark('T',i)).join('')}</div></div>
         </div>`+math(T`1\times4=4\ \text{通り}`,'w11-swap-count')+
-        note('どれを選んでも、ミルク先を3杯、紅茶先を3杯、正しく分類できる。合計6杯正解。'),
+        note('ミルク先を3杯選び、紅茶先を3杯残す。どの組も6杯正解。'),
         'Keep M1 out. Point to M2, M3, and M4. These three picks are fixed. To make four picks, I add just one of the four tea-first cups. If I add T1, I classify the other three tea-first cups correctly by leaving them out. Picking T2, T3, or T4 gives the same score of six. That is four selections while M1 is out. On the next slide we’ll let a different milk-first cup be the one we miss.',
         {theme:'w11-tea-swap-slide'}),
-      slide('tea-six-grid','外すミルク先も、4通り','Four rows, sixteen selections','119',
-        sixRight(true)+note('外すミルク先が4通り。どの行にも、代わりに選ぶ紅茶先が4通り。'),
-        'Now I can leave out any of the four milk-first cups. Each row has the same four tea-first choices. Four rows times four columns gives 16 possible selections with exactly six classifications right.',
-        {theme:'w11-tea-counting'}),
+      slide('tea-six-grid','外すミルク先を、1杯ずつ変える','Four choices in each row','119',
+        omittedMilkRows()+
+        reveal(3,math(T`4\times4=16\ \text{通り}`,'w11-swap-count')+note('4行 × 各4通り。どの組も6杯正解。')),
+        'The first row is the slide we just saw. We leave out M1, keep M2, M3, and M4, and have four choices for the fourth cup. [Advance once for each row.] Next leave out M2. Then leave out M3. Then leave out M4. In each row three milk-first cups are fixed and one of four tea-first cups fills the last spot. Four rows times four choices is sixteen selections that score exactly six.',
+        {theme:'w11-tea-swap-slide w11-tea-omissions'}),
       slide('tea-bar-six','棒の高さは、選び方の数','From the grid to the six-correct bar','119',
         teaBars(null,[6])+teaBarWork([6])+note('4 × 4 で数えた16通りが、6杯正解の棒になる。'),
         'Carry the 16 selections from the grid to the bar above six correct. Under the bar, the green three means three actual milk-first cups were picked. The brown one means one actual tea-first cup was picked.',
@@ -577,7 +607,7 @@
       )
     ];
     return {title:'統計的仮説検定',challenges:[],
-      legacyPageAnchors:sections.flatMap(group=>group.items.map(item=>item.anchor)),
+      legacyPageAnchors:sections.flatMap(group=>group.items.map(item=>item.anchor)).filter(anchor=>anchor!=='tea-all-combinations'),
       sections:[downtownOpening(),...sections]};
   }
   window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,sample,variableWaits,waitLimit,ramenVisits,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,f};

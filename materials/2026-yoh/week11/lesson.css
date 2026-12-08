@@ -164,6 +164,28 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 .w11-swap-cups { display:flex;gap:.3em;justify-content:center;font-size:clamp(.74rem,2.5cqw,1.75rem); }
 .w11-swap-plus { color:var(--w11-muted);font-size:clamp(1.2rem,4cqw,2.7rem); }
 #stage.w11-tea-swap-slide .w11-swap-count { color:var(--w11-warm);font-size:clamp(1.5rem,5.5cqw,4.1rem); }
+.w11-tea-mini-legend { display:flex;flex-wrap:wrap;justify-content:center;gap:.35em 1.35em;font-size:.76em;color:var(--w11-muted); }
+#stage .w11-tea-atlas { display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(.19rem,.69cqw,.52rem);width:min(100%,54rem);margin:0;padding:0;list-style:none; }
+.w11-tea-atlas li { display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:.24em .25em;padding:.36em .14em;background:#f0ece3;font-size:clamp(.54rem,1.3cqw,.86rem);border-radius:.32em; }
+.w11-tea-mini-cup { width:.78em;aspect-ratio:1;border:1px solid currentColor;border-radius:50%; }
+.w11-tea-mini-cup.milk { color:#256452; }
+.w11-tea-mini-cup.tea { color:#884524; }
+.w11-tea-mini-cup.picked { background:currentColor; }
+#stage .w11-omission-table { width:min(100%,51rem);border-spacing:0 .25em;border-collapse:separate;font-size:clamp(.68rem,1.65cqw,1.15rem); }
+#stage .w11-omission-table :is(th,td) { font-size:inherit;padding:.24em .24em;border:0;text-align:center; }
+#stage .w11-omission-table thead th { color:var(--w11-muted);line-height:1.3; }
+#stage .w11-omission-table tbody :is(th,td) { background:#f1ede5; }
+#stage .w11-omission-table tbody tr:is(:not(.reveal),.shown):not(:has(~tr.shown)) :is(th,td) { background:#e5eee6; }
+.w11-omission-cups { display:flex;justify-content:center;gap:.2em; }
+.w11-omission-table .w11-cup-mark.omitted { background:transparent;color:#486057;border:1px dashed #84938b;text-decoration:line-through; }
+.w11-row-count { white-space:nowrap; }
+.w11-row-count b { font-size:1.2em; }
+#stage.w11-tea-omissions > .slide-body { justify-content:flex-start; }
+#stage.w11-tea-omissions .w11-swap-count { font-size:clamp(1.3rem,4.9cqw,3.55rem); }
+@media(max-width:540px) {
+  #stage .w11-tea-atlas { grid-template-columns:repeat(7,minmax(0,1fr)); }
+  .w11-omission-table .w11-cup-mark { min-width:1.82em;min-height:1.95em; }
+}
 .w11-tea-matrix-wrap { min-width:0; }
 #stage.w11-tea-counting > .slide-body { justify-content:flex-start; }
 .w11-six-count { min-height:2.7em; }
