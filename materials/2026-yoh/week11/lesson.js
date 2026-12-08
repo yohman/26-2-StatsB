@@ -806,12 +806,16 @@
           `8食の標本平均は ${h.mean} g。t = ${f(h.stat,3)} は ±${cutoff} の間にあるため、両側5%では「母平均は150 g」という帰無仮説を棄却できない。この標本では、平均重量が表示と異なるという証拠が足りない。`)),
         `This t of ${f(h.stat,3)} lies inside the cutoffs. At 5% the wider variation leaves insufficient evidence that the shop’s mean differs from 150 grams. Both samples averaged ${h.mean} grams. The spread changed what a six-gram gap could tell us.`),
       worked(7,'ramen-spread',`平均はどちらも${s.mean} g。判断も同じ？`,'Same mean, different decision','145',
-        weightPlot([{label:'最初の例',data:friesSample},{label:'チャレンジ',data:friesPractice}])+
-        note(`どちらも8食。表示${s.mu} gとの差は ${f(s.mean-s.mu,0)} g。`)+
-        reveal(1,`<div class="w11-spread-plot">${curve({df:s.df,comparison:[
-          {value:s.stat,label:'t₁'},{value:h.stat,label:'t₂'}
-        ]})}</div>
-        <div class="w11-spread-compare">${[[s,'最初の例','ばらつき 小'],[h,'チャレンジ','ばらつき 大']].map(([test,label,spread],i)=>{
+        `<div class="w11-spread-charts">
+          <div class="w11-spread-weights">
+            ${weightPlot([{label:'最初の例',data:friesSample},{label:'チャレンジ',data:friesPractice}])}
+            ${note(`どちらも8食。表示${s.mu} gとの差は ${f(s.mean-s.mu,0)} g。`)}
+          </div>
+          ${reveal(1,curve({df:s.df,comparison:[
+            {value:s.stat,label:'t₁'},{value:h.stat,label:'t₂'}
+          ]}),'w11-spread-plot')}
+        </div>`+
+        reveal(1,`<div class="w11-spread-compare">${[[s,'最初の例','ばらつき 小'],[h,'チャレンジ','ばらつき 大']].map(([test,label,spread],i)=>{
           const reject=Math.abs(test.stat)>test.crit;
           return `<div>
             <h3>${label} <small>${spread}</small></h3>

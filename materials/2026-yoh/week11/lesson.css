@@ -504,9 +504,13 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 #stage.w11-test-flow.w11-phased-challenge > .slide-body { gap:clamp(.28rem,.72cqw,.55rem);padding-block:clamp(.75rem,1.55cqw,1.2rem) 1.1rem; }
 .w11-phased-challenge .w11-survey-data .w11-scale-display { font-size:clamp(1.42rem,3.6cqw,2.75rem); }
 #stage.w11-test-flow.w11-spread-slide > .slide-body { gap:clamp(.26rem,.77cqw,.59rem); }
-.w11-spread-slide .w11-weight-plot { width:min(100%,38rem); }
+.w11-spread-charts,.w11-spread-weights { display:grid;justify-items:center;gap:clamp(.26rem,.65cqw,.55rem);width:100%; }
+.w11-spread-slide .w11-weight-plot { width:min(100%,34rem); }
+@container (min-width:850px) {
+  .w11-spread-charts { grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;width:min(100%,67rem); }
+}
 .w11-spread-wrap,.w11-spread-close { width:min(100%,48rem); }
-.w11-spread-plot { width:min(100%,33rem);margin:0 auto .32em; }
+.w11-spread-plot { width:min(100%,33rem); }
 .w11-spread-compare { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.36rem,1.3cqw,1rem); }
 .w11-spread-compare > div { min-width:0;padding:.38em .38em .44em;background:var(--w11-surface); }
 .w11-spread-compare h3 { margin:0;font-size:clamp(.8rem,1.76cqw,1.27rem);line-height:1.3; }
