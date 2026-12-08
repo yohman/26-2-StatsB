@@ -32,7 +32,7 @@
   const math = (formula,cls='') => {
     const markup = window.temml.renderToString(formula,{
       displayMode:true,
-      trust:context=>context.command==='\\class' && /^w11-eq-(num|den|symbol)$/.test(context.class)
+      trust:context=>context.command==='\\class' && /^w11-eq-(num|den|symbol|pool|sizes|result)$/.test(context.class)
     });
     return `<div class="w11-math ${cls}">${markup}</div>`;
   };
@@ -50,7 +50,7 @@
   const slide = (anchor,title,en,book,html,notes,{theme='',mount,challenge=false,head=true}={}) =>
     ({anchor,title,book,html:(head?heading(title,en):'')+html,notes,mount,challenge,theme:('w11-lesson '+theme).trim()});
   const photoCredit = (href,label) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
-  const photoPath = file => file.startsWith('../') ? file : '../week11/images/'+file;
+  const photoPath = file => /^(https:\/\/|\.\.\/)/.test(file) ? file : '../week11/images/'+file;
   function photoBeat(anchor, title, {scene,file,next,alt,lines,detail,credits}, notes){
     return slide(anchor,title,'','',`<figure class="w11-story-shot ${scene}">
       <img src="${photoPath(file)}" alt="${esc(alt)}">
@@ -81,7 +81,6 @@
   const survey = [82,100,74,100];
   const surveyPractice = [205,250,185,250];
   const surveySizes = [survey[1],surveyPractice[1],500];
-  const zHypotheses = () => math(T`H_0:\pi_2-\pi_1=0\qquad H_1:\pi_2-\pi_1\ne0`);
   const quizT = [242,246,247,248,251,254];
   const quizZ = [55,90,75,96];
   function oneT(data,mu){
@@ -93,7 +92,7 @@
     return {p1,p2,pooled:p,se,stat,crit:M.zq(.025),p:2*M.normalCdf(-Math.abs(stat))};
   }
   const ranges = {given:'#314c6a', formula:'#514273', observed:'#a34a22', limit:'#20645d', alpha:'#e4b896', p:'#baa9d8'};
-  function curve({stat=null,df=null,alpha=.05,side='two',mode='critical',max=4.4,lookup=false}={}){
+  function curve({stat=null,df=null,alpha=.05,side='two',mode='critical',max=4.4,lookup=false,tailProbability=null}={}){
     const density=df?x=>M.tPdf(x,df):M.normalPdf;
     const inv=df?a=>M.tq(a,df):M.zq;
     const threshold=inv(side==='two'?alpha/2:alpha);
@@ -119,10 +118,16 @@
        (side!=='left'?tailText(threshold,f(alpha*100/(side==='two'?2:1),1)+'%'):'');
     const alt=(df?'自由度'+df+'のt分布':'標準正規分布')+'。'+(red?'観測値以上に極端な両端を着色。':'棄却域を着色。')+(stat===null?'':'観測値 '+pm(stat));
     const mirror=red&&side==='two'&&stat!==0?`<path d="M${x(-stat)} ${y(-stat)}V158" stroke="${ranges.formula}" stroke-width="2" stroke-dasharray="5 3"/>`:'';
+    const tailLabels=red&&tailProbability!==null?[1,-1].map(sign=>{
+      const stop=sign*Math.abs(stat);
+      const labelX=x(stop)-sign*44;
+      return `<path d="M${labelX} 117L${x(stop)} ${y(stop)-4}" fill="none" stroke="${ranges.formula}"/>
+        <text x="${labelX}" y="110" text-anchor="middle" fill="${ranges.formula}">${f(tailProbability,6)}</text>`;
+    }).join(''):'';
     return `<svg class="w11-curve" viewBox="0 0 800 220" role="img" aria-label="${esc(alt)}">
       ${fill}<path d="M55 153H745" stroke="#819196"/><polyline points="${samples(-max,max)}" fill="none" stroke="#203d41" stroke-width="2.1"/>
       <g font-size="16" font-family="system-ui, sans-serif">${side!=='right'?critLabel(-threshold,'middle'):''}${side!=='left'?critLabel(threshold,'middle'):''}
-      <text x="400" y="179" text-anchor="middle" fill="#54676a">0</text>${tails}${mirror}${statLabel}</g></svg>`;
+      <text x="400" y="179" text-anchor="middle" fill="#54676a">0</text>${tails}${mirror}${tailLabels}${statLabel}</g></svg>`;
   }
   function tExcerpt(df){
     const qs=[.05,.025,.01];
@@ -554,7 +559,7 @@
         {theme:'w11-tea-what-if',mount:teaWhatIfMount}),
       slide('hypothesis','表が35回。少なすぎる？','Could a fair coin do this?','118・138–139',
         coinExample(),
-        'Bristol’s result mattered because we knew how often random sorting could match it. The textbook opens Chapter 2, Section 4 with the same question in a new setting. Picture a friend who flips a coin a hundred times and gets 35 heads. The dots group what we actually saw. [Reveal H₀.] Start by assuming independent tosses of a fair coin. We’d average 50 heads. [Reveal the distribution.] Each bar is the chance of that many heads if we ran the full 100 tosses again. Here we are asking whether heads came up too rarely, so take 35 and every count below it. [Reveal the single bar.] Use the binomial formula from p.118. Choose which 35 of the 100 tosses came up heads, then multiply by 0.5 for each of those 35 heads and each of the 65 tails. This gives about 0.0864% for exactly 35 heads. [Reveal the sum.] Use that same calculation for each count from zero through 35 and add those bars. Every term has 100 factors of 0.5. The total is 0.00175882 as a probability, or about 0.18%. In Excel, BINOM.DIST(35,100,0.5,TRUE) calculates that same sum. In tea, unusual meant unusually many correct. Here it means unusually few heads. The book later shows how to look in both directions. Now let’s test a claim you could check yourself. Imagine a shop says its fries average 150 grams per serving.',
+        'Bristol’s result mattered because we knew how often random sorting could match it. The textbook opens Chapter 2, Section 4 with the same question in a new setting. Picture a friend who flips a coin a hundred times and gets 35 heads. The dots group what we actually saw. [Reveal H₀.] Start by assuming independent tosses of a fair coin. We’d average 50 heads. [Reveal the distribution.] Each bar is the chance of that many heads if we ran the full 100 tosses again. Here we are asking whether heads came up too rarely, so take 35 and every count below it. [Reveal the single bar.] Use the binomial formula from p.118. Choose which 35 of the 100 tosses came up heads, then multiply by 0.5 for each of those 35 heads and each of the 65 tails. This gives about 0.0864% for exactly 35 heads. [Reveal the sum.] Use that same calculation for each count from zero through 35 and add those bars. Every term has 100 factors of 0.5. The total is 0.00175882 as a probability, or about 0.18%. In Excel, BINOM.DIST(35,100,0.5,TRUE) calculates that same sum. In tea, unusual meant unusually many correct. Here it means unusually few heads. The book later shows how to look in both directions. Now take that question to the McDonald’s by Minami-Kashiwa Station. Imagine the menu claims that a small fries averages 150 grams.',
         {theme:'w11-coin-slide'}),
     );
   }
@@ -583,7 +588,7 @@
     ['❸','有意水準の設定','有意水準','両側5%と決める。'],
     ['❹','データの収集','データ','無作為に8食を選んで量る。'],
     ['❺','棄却域の計算','棄却域','t分布表で境界を決める。'],
-    ['❻','検定統計量の計算','t値','8食の重さからtを計算。'],
+    ['❻','検定統計量の計算','統計量','8食の重さからtを計算。'],
     ['❼','判断','判断','tが棄却域に入るかを見る。']
   ];
   function phaseRail(active){
@@ -591,46 +596,96 @@
       `<li class="w11-phase-${i+1}" aria-label="${full}"${active===i+1?' aria-current="step"':''}>
         <b>${number}</b><span>${ruby(short)}</span></li>`).join('')}</ol>`;
   }
+  const worked = (phase,anchor,title,en,book,html,notes,{theme='',...options}={}) =>
+    slide(anchor,title,en,book,phaseRail(phase)+heading(title,en)+html,notes,
+      {...options,theme:'w11-test-flow '+theme,head:false});
+  const phaseScene = (step,phase,title,en,html) =>
+    reveal(step,phaseRail(phase)+heading(title,en)+html,'w11-phase-scene');
+  const phaseDeck = (anchor,title,book,html,notes,theme='') =>
+    slide(anchor,title,'',book,html,notes,{head:false,theme:'w11-test-flow '+theme});
   const scaleReadout = grams => `<div class="w11-scale-display"><b>${grams}</b><span> g</span></div>`;
-  function tSubstitution(s){
-    const num=T`\bar{x}-\mu`, den=T`\sqrt{\widehat{\sigma_x^2}/n}`;
+  const weighIns = sample =>
+    `<ol class="w11-weigh-ins" aria-label="ポテト1食ずつの重量">${sample.map((value,i)=>
+      `<li><small>${i+1}食目</small>${scaleReadout(value)}</li>`).join('')}</ol>`;
+  const statFacts = facts => `<dl class="w11-stat-facts">${facts.map(([label,value,unit,focus=''])=>
+    `<div data-fact="${focus}"><dt>${ruby(label)}</dt><dd>${value} <small>${unit}</small></dd></div>`).join('')}</dl>`;
+  const statEquation = (label,formula) => `<div class="w11-stat-equation"><span>${label}</span>${math(formula)}</div>`;
+  function statWork(facts,formula,steps,start=0){
+    return `<div class="w11-stat-work">
+      ${statFacts(facts)}
+      <div class="w11-stat-equations">
+        ${statEquation('公式',formula)}
+        <div class="w11-stat-replace">${steps.map(([focus,filled,caption],i)=>
+          reveal(start+i+1,`<div data-focus="${focus}">${statEquation(focus==='result'?'計算':'代入',filled)}<p>${caption}</p></div>`,
+            'w11-stat-calc')).join('')}</div>
+      </div>
+    </div>`;
+  }
+  function tSubstitution(s,start=0){
+    const num=T`\bar{x}-\mu`, den=T`\sqrt{\widehat{\sigma_x^2}/n}`, gap=s.mean-s.mu;
     const weights=`${s.mean}-${s.mu}`, se=T`\sqrt{${f(s.s2,4)}/${s.n}}`;
-    const facts=[
-      ['標本平均',s.mean,'g'],['表示の平均',s.mu,'g'],
-      ['標本不偏分散','約 '+f(s.s2,4),'g²'],['標本数',s.n,'食']
-    ];
-    return `<dl class="w11-t-facts">${facts.map(([label,value,unit],i)=>
-      `<div class="${i<2?'w11-fact-num':'w11-fact-den'}"><dt>${ruby(label)}</dt><dd>${value} <small>${unit}</small></dd></div>`).join('')}</dl>
-      <div class="w11-t-equations">
-        <div class="w11-t-equation"><span>公式</span>${math(tracked('t',num,den))}</div>
-        <div class="w11-t-replace">
-          ${reveal(1,`<div class="w11-t-equation"><span>代入</span>${math(tracked('t',weights,den))}</div>
-            <p>標本平均と表示の差は <b>−6 g</b></p>`,'w11-t-calc w11-t-num')}
-          ${reveal(2,`<div class="w11-t-equation"><span>代入</span>${math(tracked('t',weights,se))}</div>
-            <p>${ruby('標準誤差')}は <b>約 ${f(s.se,4)} g</b></p>`,'w11-t-calc w11-t-den')}
-          ${reveal(3,`<div class="w11-t-equation"><span>計算</span>${math(T`t\approx \frac{${s.mean-s.mu}}{${f(s.se,4)}}\approx ${f(s.stat,3)}`)}</div>
-            <p>表示より <b>${f(Math.abs(s.stat),2)} ${ruby('標準誤差')}</b> 分だけ下。</p>`,'w11-t-calc w11-t-result')}
-        </div>
-      </div>`;
+    return statWork([
+      ['標本平均',s.mean,'g','num'],['表示の平均',s.mu,'g','num'],
+      ['標本不偏分散','約 '+f(s.s2,4),'g²','den'],['標本数',s.n,'食','den']
+    ],tracked('t',num,den),[
+      ['num',tracked('t',weights,den),`標本平均と表示の差は <b>${f(gap,0)} g</b>。`],
+      ['den',tracked('t',weights,se),`${ruby('標準誤差')}は <b>約 ${f(s.se,4)} g</b>。`],
+      ['result',T`t\approx \frac{${gap}}{${f(s.se,4)}}\approx ${f(s.stat,3)}`,'平均との差を、標準誤差で割る。']
+    ],start);
+  }
+  function weightStats(sample,s,start=0){
+    return weighIns(sample)+`<div class="w11-prep-split w11-prep-stack">
+      ${reveal(start+2,deviations(sample,s,'g'))}<div>
+      ${reveal(start+1,math(T`\bar{x}=\frac{${s.mean*s.n}}{${s.n}}=${s.mean}\;\mathrm{g}`))}
+      ${reveal(start+2,math(sampleFormula,'w11-original'))}
+      ${reveal(start+3,math(T`\widehat{\sigma_x^2}=\frac{${s.ss}}{${s.n}-1}\approx${f(s.s2,4)}\;\mathrm{g}^2`,'w11-substitution'))}
+      </div></div>`;
+  }
+  const verdict = (title,body) => `<div class="w11-test-verdict"><strong>${ruby(title)}</strong><p>${ruby(body)}</p></div>`;
+  function tailCalculation(s){
+    const tail=f(s.p/2,6), stat=f(Math.abs(s.stat),3);
+    return `<div class="w11-tail-math"><p>${ruby(`自由度 ${s.n} − 1 ＝ ${s.df} のt分布。紫の左右は同じ面積。`)}</p>
+      ${math(T`p=\Pr(T_{${s.df}}\leq -${stat})+\Pr(T_{${s.df}}\geq ${stat})`)}
+      ${math(T`\approx ${tail}+${tail}\approx\class{w11-eq-result}{${f(s.p,4)}}`)}
+      <p><code>=T.DIST.2T(${stat},${s.df})</code></p>
+    </div>`;
+  }
+  function intervalWork(s){
+    const margin=s.crit*s.se, low=s.mean-margin, high=s.mean+margin, at=x=>70+(x-135)*36;
+    const m=f(margin,4), a=f(low), b=f(high);
+    return statFacts([
+      ['標本平均',s.mean,'g'],['t分布表',f(s.crit,4),''],['標準誤差','約 '+f(s.se,4),'g']
+    ])+math(T`\bar{x}\pm t_{0.025}(n-1)\sqrt{\widehat{\sigma_x^2}/n}`,'w11-ci-formula')+
+      reveal(1,math(T`t_{0.025}(${s.df})\times \mathrm{SE}\approx ${f(s.crit,4)}\times ${f(s.se,4)}\approx ${m}\;\mathrm{g}`,'w11-ci-margin'))+
+      reveal(2,`<div class="w11-ci-bounds">${[-1,1].map((side,i)=>`<div><small>${i?'上限':'下限'}</small>
+        ${math(T`${s.mean}${side<0?'-':'+'}${m}\approx${i?b:a}\;\mathrm{g}`)}</div>`).join('')}</div>`)+
+      reveal(3,`<svg class="w11-ci-result" viewBox="0 0 800 122" role="img" aria-label="95%信頼区間は${a}〜${b} g。表示150 gは外側。">
+        <path d="M58 84H750" stroke="#899d9d"/>
+        <path d="M${at(low)} 56H${at(high)}" stroke="#97b9ae" stroke-width="8"/>
+        <path d="M${at(low)} 44V68 M${at(high)} 44V68" stroke="#20645d" stroke-width="4"/>
+        <path d="M${at(s.mu)} 31V87" stroke="#a34a22" stroke-width="2" stroke-dasharray="5 4"/>
+        <circle cx="${at(s.mean)}" cy="56" r="6" fill="#314c6a"/>
+        <g font-size="20" text-anchor="middle"><text x="${at(low)}" y="107" fill="#20645d">${a}</text>
+        <text x="${at(s.mean)}" y="39">${s.mean}</text><text x="${at(high)}" y="107" fill="#20645d">${b}</text>
+        <text x="${at(s.mu)}" y="22" fill="#a34a22">${s.mu} g</text></g>
+        </svg>${note('表示の150 gは、母平均の95%信頼区間の外。両側5%で棄却。')}`,'w11-ci-finish');
   }
   function tBlock(){
     const s=oneT(friesSample,friesTarget), h=oneT(friesPractice,friesTarget);
-    const low=s.mean-s.crit*s.se, high=s.mean+s.crit*s.se;
-    const cutoff=f(s.crit,4), at=x=>70+(x-135)*36;
-    const worked = (phase,anchor,title,en,book,html,notes,{theme='',...options}={}) =>
-      slide(anchor,title,en,book,phaseRail(phase)+heading(title,en)+html,notes,
-        {...options,theme:'w11-fries-test '+theme,head:false});
+    const cutoff=f(s.crit,4);
     return section('ポテト150 g：母平均の検定',
-      photoBeat('ramen-queue','ポテト、本当に平均150 g？',{
-        scene:'w11-shot-fries',file:'fries.webp',
-        alt:'暗いテーブルの上に置いたフライドポテト1食分。参考写真。',
-        lines:['本当に150 g？'],detail:'ポテト1食分の平均重量を確かめる。',
-        credits:[['https://commons.wikimedia.org/wiki/File:French_fries_(28797740110).jpg','参考写真：freestocks.org / CC0']]
-      },"The coin had a claim we could test: a fair coin comes up heads half the time. Here’s a claim you could check on a kitchen scale. Imagine a shop says a serving of fries weighs 150 grams on average. We’re checking an imagined shop. The photo just shows what one serving looks like."),
-      slide('ramen-speed','まず1食だけ、量ってみる','One serving on the scale','',
-        `<div class="w11-scale"><p>表示 <b>${friesTarget} g</b></p>${reveal(1,scaleReadout(145))}</div>`+
-        reveal(2,note('145 g は、この1食の重さ。平均を確かめるには、別々に買ったポテトを何食か量る。')),
-        "[Reveal the scale.] Say this serving comes in at 145 grams. That’s five grams below the claim. Another portion might be heavier. [Reveal the question.] What we want to test is the average across portions. We’ll set up the test, then open the sample of eight. This first weighing just illustrates the question.",
+      photoBeat('ramen-queue','南柏駅前のマクドナルドで',{
+        scene:'w11-shot-mcdonalds',
+        file:'https://kashiwa.goguynet.jp/wp-content/uploads/sites/80/2026/08/macminamikashiwahiru.jpg',
+        alt:'マクドナルド南柏駅前店の外観。改装時の写真。',
+        lines:['南柏駅前の','マクドナルド'],detail:'ここを舞台にした架空の調査。広告・購入・測定値は授業用の設定。',
+        credits:[['https://kashiwa.goguynet.jp/2026/08/04/macminamikashiwaware/','外観写真：号外NET 柏市（改装時）'],
+          ['https://map.mcdonalds.co.jp/map/12636','店舗情報']]
+      },"On the way to campus, you pass the McDonald’s by Minami-Kashiwa Station. Picture a new line on the menu: small fries, 150 grams on average. That claim and every measurement in this investigation are fictional. If the carton looks half empty, are you getting a light serving by chance, or is the shop giving customers less than it promises? Before you accuse anyone, go and weigh the fries."),
+      slide('ramen-speed','ポテトS、平均150 g？','One small order on the scale','',
+        `<div class="w11-scale"><p>架空の広告 <b>ポテトS　平均 ${friesTarget} g</b></p>${reveal(1,scaleReadout(145))}</div>`+
+        reveal(2,note('1食では判断できない。別々の機会にポテトSを8食買い、袋を除いて1食ずつ量る。')),
+        "[Reveal the scale.] Imagine that we take a small fries out of the bag and the scale reads 145 grams. Is that normal variation, or are paying customers regularly getting less than the claim? [Reveal the plan.] Buy eight small orders over separate visits and weigh the fries without the packaging. The mean of those orders gives us something we can test.",
         {theme:'w11-scale-slide'}),
       slide('methods','重さ？ 割合？ 何と比べる？','Choose the test','139–140',
         `<table class="w11-methods"><thead><tr><th></th><th scope="col">1群と基準値</th><th scope="col">独立な2群</th></tr></thead>
@@ -654,14 +709,14 @@
       worked(1,'bottle-claim','なぜ、この検定は t？','Why a one-sample t test?','143–145',
         `<div class="w11-fries-question"><div class="w11-stamp"><b>${friesTarget}</b><span>g</span></div>
           <p>${ruby('ポテトの母平均は表示と異なる？')}</p></div>`+
-        given('仮想例。8食を独立に無作為抽出。重さは正規分布を仮定。両側5%。')+
-        reveal(1,`<div class="w11-why-t">
+        given('架空の調査。ポテトSを別々の機会に8食購入。独立な正規標本を仮定。両側5%。')+
+        reveal(1,`<div class="w11-test-reason">
           <div><small>${ruby('母分散')}</small><b>σ² は未知</b></div><span aria-hidden="true">→</span>
           <div><small>${ruby('8食からばらつきを推定')}</small><b>${ruby('標本不偏分散')}</b></div><span aria-hidden="true">→</span>
           <div><small>1店舗と150 g</small><b>1群の <em>t</em> 検定</b></div>
         </div>`),
         "Our question is about one shop’s mean portion weight against 150 grams. We have eight independent weights, modeled as normal. [Reveal why t.] The shop’s population variance is unknown. We use the eight weights to estimate the variance and, from that, the standard error. That brings in the t distribution with seven degrees of freedom. We’ll check for a difference in either direction at 5%.",
-        {theme:'w11-why-t-slide'}),
+        {theme:'w11-test-reason-slide'}),
       worked(2,'hypotheses','帰無仮説と対立仮説','Null and alternative hypotheses','139–141',
         hypothesisPair(math(T`\mu=${friesTarget}`)+`<p>${ruby('母平均は150 g')}</p>`,
           math(T`\mu\ne${friesTarget}`)+`<p>${ruby('母平均は150 gと異なる')}</p>`)+
@@ -675,26 +730,17 @@
           el.querySelector('[data-plot]').innerHTML=curve({df:s.df,side:i?'left':'two',lookup:true});
           el.querySelector('[data-tail-question]').textContent=i?'H₁：μ < 150｜左に5%':'H₁：μ ≠ 150｜左右に2.5%ずつ';
         })}),
-      slide('t-cutoff','8食から、臨界値へ','Collect the sample, then set the cutoffs','142・144–145・203',
-        reveal(0,phaseRail(4)+heading('8食を無作為に選んで量る','Record the weights')+
+      phaseDeck('t-cutoff','8食から、臨界値へ','142・144–145・203',
+        phaseScene(0,4,'ポテトSを8食、別々に買って量る','Record the weights',
           `<div class="w11-stamp"><b>${s.n}</b><span>食</span></div>`+
-          note('袋の重さを除く。1食ずつ記録したら、まず標本数から自由度を決める。'),
-          'w11-cutoff-stage')+
-        reveal(1,phaseRail(5)+heading('臨界値は表から決める','Critical values and rejection region')+
+          note('袋の重さを除く。1食ずつ記録したら、まず標本数から自由度を決める。'))+
+        phaseScene(1,5,'臨界値は表から決める','Critical values and rejection region',
           given(`両側5% → 上側0.025。自由度：${s.n} − 1 ＝ ${s.df}。`)+
           `<div class="w11-lookup-layout">${curve({df:s.df,lookup:true})}${reveal(2,tExcerpt(s.df))}</div>`+
-          reveal(3,finding(`−${cutoff} と +${cutoff}`,'左右の端が棄却域。どちらかに入ったら帰無仮説を棄却する。')),
-          'w11-cutoff-stage'),
-        `We’ve weighed eight randomly selected portions, without the packaging. [Advance to step 5.] We need only the count to set the cutoffs. Eight gives seven degrees of freedom. Split 5% into 2.5% on each side. [Reveal the table.] Follow row ${s.df} to column 0.025. [Reveal the cutoffs.] They are minus and plus ${cutoff}. Now we can bring out the eight weights and calculate t.`,
-        {head:false,theme:'w11-fries-test'}),
+          reveal(3,finding(`−${cutoff} と +${cutoff}`,'左右の端が棄却域。どちらかに入ったら帰無仮説を棄却する。'))),
+        `In our fictional investigation we bought eight small orders at separate visits and weighed the fries without the packaging. We treat the orders as an independent random sample. [Advance to step 5.] We need only the count to set the cutoffs. Eight gives seven degrees of freedom. Split 5% into 2.5% on each side. [Reveal the table.] Follow row ${s.df} to column 0.025. [Reveal the cutoffs.] They are minus and plus ${cutoff}. Now we can bring out the eight weights and calculate t.`),
       worked(6,'drink-data','8食分の重量','From weights to sample statistics','132・144',
-        `<ol class="w11-weigh-ins" aria-label="ポテト1食ずつの重量">${friesSample.map((value,i)=>
-          `<li><small>${i+1}食目</small>${scaleReadout(value)}</li>`).join('')}</ol>
-        <div class="w11-prep-split w11-prep-stack">
-        ${reveal(2,deviations(friesSample,s,'g'))}<div>
-        ${reveal(1,math(T`\bar{x}=\frac{${s.mean*s.n}}{${s.n}}=${s.mean}\;\mathrm{g}`))}
-        ${reveal(2,math(sampleFormula,'w11-original'))}
-        ${reveal(3,math(T`\widehat{\sigma_x^2}=\frac{${s.ss}}{${s.n}-1}\approx${f(s.s2,4)}\;\mathrm{g}^2`,'w11-substitution'))}</div></div>`,
+        weightStats(friesSample,s),
         `[Reveal the mean.] Add the eight weights and divide by eight. The average is ${s.mean} grams. [Reveal the table.] Subtract ${s.mean} from each weight, square the differences, and add them. [Reveal the variance.] Divide ${s.ss} by seven, giving about ${f(s.s2,2)} grams squared.`,
         {theme:'w11-weight-table'}),
       worked(6,'t-formula','検定統計量 t','One-sample t statistic','145',
@@ -703,50 +749,53 @@
       worked(6,'t-insert',`${s.mean} g と ${s.mu} g を、t に入れる`,'From sample to test statistic','145',
         tSubstitution(s),
         `The four values from our claim and our weigh-ins are across the top. [Reveal the first substitution.] 144 grams minus the claimed 150 gives −6 grams. [Reveal the second substitution.] The square root of the sample variance divided by eight is about ${f(s.se,4)} grams. [Reveal t.] Divide the gap by that standard error. t is about ${f(s.stat,3)}. Now we know where to put it on the curve.`,
-        {theme:'w11-t-insert'}),
+        {theme:'w11-stat-slide'}),
       worked(7,'t-decision',`t = ${f(s.stat,3)} は、どこに落ちる？`,'Decision at the 5% level','142・145',
         `<div class="w11-large-plot">${curve({df:s.df,stat:s.stat})}</div>`+
-        reveal(1,`<div class="w11-fries-verdict">
-          <strong>「平均150 g」は、怪しい。</strong>
-          <p>${ruby(`8食の標本平均は ${s.mean} g。t = ${f(s.stat,3)} は左の臨界値 −${cutoff} を下回り、5%の棄却域に入った。よって「母平均は150 g」という帰無仮説を棄却する。このデータは、店のポテトが表示より平均で軽いことを示す。`)}</p>
-        </div>`),
-        `Our eight portions averaged ${s.mean} grams. Their t of ${f(s.stat,3)} falls to the left of −${cutoff}, in the rejection region. [Reveal the finding.] At 5% we reject the shop’s 150-gram claim. The data point to lighter portions on average. If I were the customer, I’d say, “Hang on, are we getting shorted?”`,
+        reveal(1,verdict('架空の調査では、表示より軽い。',
+          `仮想データ8食の標本平均は ${s.mean} g。t = ${f(s.stat,3)} は左の臨界値 −${cutoff} を下回り、5%の棄却域に入った。よって「母平均は150 g」という帰無仮説を棄却する。このデータは、店のポテトが表示より平均で軽いことを示す。`)),
+        `Our eight portions averaged ${s.mean} grams. Their t of ${f(s.stat,3)} falls to the left of −${cutoff}, in the rejection region. [Reveal the finding.] At 5% we reject the shop’s 150-gram claim. The data point to lighter portions on average. The customer’s line is, “Hang on, are we getting shorted?” In this fictional story the evidence is about the weight claim. To determine whether the shop cut portions to save money, we would need evidence about its decisions.`,
         {theme:'w11-fries-decision'}),
-      slide('p-value','同じ図で、p値を読む','P-value versus significance level','148–150',
-        `<div class="w11-question-line" data-area-title></div><div data-area-chart></div>${chips(['α：先に決めた面積','p値：観測値より外側'])}
-        ${note('両側検定なので、観測値とその鏡像の外側を足す。')}`,
-        `[Show α; switch to p.] The orange area is the rule we decided in advance. The purple area comes from how far our sample actually landed from zero. Under the 150-gram claim, t this far out in either direction would occur about ${f(s.p*100)}% of the time. That is below 5%, so the conclusion matches what we read off the cutoff.`,
-        {mount:el=>choices(el,i=>{
-          el.querySelector('[data-area-chart]').innerHTML=curve({df:s.df,stat:s.stat,mode:i?'p':'critical'});
-          el.querySelector('[data-area-title]').textContent=i?'p ≈ '+f(s.p,4)+'　観測値を基準にする':'α = 0.05　臨界値を基準にする';
+      worked(7,'p-value','紫の面積は、どう計算する？','Two-tail probability','148–150',
+        chips(['有意水準 α','p値を計算'])+
+        `<div class="w11-tail-panel" data-tail-panel="0">
+          ${curve({df:s.df,stat:s.stat})}
+          ${math(T`\alpha=0.025+0.025=0.05`)}
+          ${note('オレンジは、観測値を見る前に決めた左右の棄却域。')}
+        </div><div class="w11-tail-panel" data-tail-panel="1" hidden>
+          ${curve({df:s.df,stat:s.stat,mode:'p',tailProbability:s.p/2})}
+          ${tailCalculation(s)}
+        </div>`,
+        `[Click p-value.] Start at the observed t of ${f(s.stat,3)} and mark its mirror image. Under the 150-gram claim, the t distribution with seven degrees of freedom gives ${f(s.p/2,6)} below the observed value. Symmetry gives the same area above the positive value. Add the two purple tails to get ${f(s.p,4)}, or about ${f(s.p*100)}%. Excel’s T.DIST.2T evaluates those two tails using the magnitude of t and seven degrees of freedom. The area is below the 5% we chose in advance.`,
+        {theme:'w11-tail-slide',mount:el=>choices(el,i=>{
+          el.querySelectorAll('[data-tail-panel]').forEach((panel,j)=>{panel.hidden=i!==j;});
         })}),
-      slide('ci-bridge','先週の信頼区間に戻る','The matching 95% confidence interval','133・144–145',
-        `<svg class="w11-curve" viewBox="0 0 800 172" role="img" aria-label="95%信頼区間は${f(low)}〜${f(high)} g。表示150 gは外側。">
-        <path d="M58 114H750" stroke="#899d9d"/><path d="M${at(low)} 80H${at(high)}" stroke="#97b9ae" stroke-width="8"/><path d="M${at(low)} 66V94 M${at(high)} 66V94" stroke="#20645d" stroke-width="4"/>
-        <circle cx="${at(s.mean)}" cy="80" r="6" fill="#314c6a"/><path d="M${at(friesTarget)} 53V117" stroke="#a34a22" stroke-width="2" stroke-dasharray="5 4"/>
-        <g font-size="18" text-anchor="middle"><text x="${at(low)}" y="143" fill="#20645d">${f(low)}</text><text x="${at(s.mean)}" y="62">${s.mean}</text><text x="${at(high)}" y="143" fill="#20645d">${f(high)}</text><text x="${at(friesTarget)}" y="42" fill="#a34a22">150 g</text></g></svg>${note('同じt法：150 gが母平均の95%信頼区間の外なら、両側5%で棄却。')}`,
-        `Bring back last week’s confidence interval. With these eight weights, the 95% interval for the shop’s mean runs from ${f(low)} to ${f(high)} grams. The orange line is the claimed mean, 150 grams. It’s outside the interval, the same reason the matching two-sided test rejects at 5%.`),
-      slide('t-challenge','別の8食。表示どおりの平均？','Challenge 1','143–145・203',
-        clock(1,8)+values(friesPractice,'g')+given('平均重量の表示は150 g。別の練習用データ。独立な正規標本、母分散は未知。両側5%。')+
-        tasks('仮説、自由度、臨界値を書く。','標本平均・標本不偏分散を求め、tを計算する。','平均150 gという表示について結論を書く。')+hint(tFormula,sampleFormula)+link(tTable,'t分布表を開く'),
-        "Give students eight minutes to work individually on the new sample. Read the 150-gram claim, write both hypotheses, look up the cutoff, and compute t. Finish with what the evidence says about the label. [Start the timer.]",
-        {challenge:true,theme:'w11-challenge',mount:timerMount}),
-      slide('t-challenge-work','8食分の重量から t へ','Challenge 1 · Worked solution','132・145',
-        given(`${friesPractice.join('、')} g。表示150 g。両側5%。`)+
-        reveal(1,note(`H₀：μ＝150 ／ H₁：μ≠150。自由度${h.df}、上側0.025 → ±${cutoff}。`))+
-        `<div class="w11-prep-split w11-prep-stack"><div>
-        ${reveal(3,deviations(friesPractice,h,'g'))}</div><div>
-        ${math(tFormula,'w11-original')}
-        ${reveal(2,math(T`\bar{x}=\frac{${h.mean*h.n}}{${h.n}}=${h.mean}`))}
-        ${reveal(3,math(T`\widehat{\sigma_x^2}=\frac{\sum(x_i-\bar{x})^2}{n-1}=\frac{${h.ss}}{${h.n}-1}\approx${f(h.s2,4)}`,'w11-substitution'))}
-        ${reveal(4,math(T`t=\frac{${h.mean}-${h.mu}}{\sqrt{${f(h.s2,4)}/${h.n}}}\approx${f(h.stat,3)}`,'w11-substitution'))}</div></div>`,
-        `[Reveal the setup.] Same claim, same sample size, same cutoffs. [Reveal the mean.] We get ${h.mean} grams again. [Reveal the table and variance.] This time the squared differences sum to ${h.ss}. Divide by seven. [Reveal t.] The larger standard error, ${f(h.se,3)} grams, moves t closer to zero.`,
-        {theme:'w11-paced w11-weight-table'}),
-      slide('t-challenge-decision','境界の内側なら？','Challenge 1 · Decision','142・145・203',
+      worked(7,'ci-bridge','144 gから、95%信頼区間へ','The matching 95% confidence interval','133–135・203',
+        intervalWork(s),
+        `Start at our sample mean of ${s.mean} grams. The table gave us ${cutoff} in the upper 0.025 column with seven degrees of freedom. Our estimated standard error was about ${f(s.se,4)} grams. [Reveal the margin.] Multiply them. [Reveal the bounds.] Subtract this margin for the lower endpoint and add it for the upper endpoint. [Reveal the interval.] The claimed 150 grams sits outside these bounds, which gives the same decision as the two-sided 5% test.`,
+        {theme:'w11-ci-slide'}),
+      worked(4,'t-challenge','別の8食。表示どおりの平均？','Challenge 1','143–145・203',
+        clock(1,8)+weighIns(friesPractice)+given('平均重量の表示は150 g。独立な正規標本、母分散は未知。両側5%。')+
+        tasks('仮説、自由度、臨界値を書く。','標本平均・標本不偏分散を求め、tを計算する。','平均150 gという表示について結論を書く。')+
+        hint(tFormula,sampleFormula)+link(tTable,'t分布表を開く'),
+        "Give students eight minutes to work individually on the new sample. Read the 150-gram claim, write both hypotheses, look up the cutoff, and show the two parts of t. Finish with what the evidence says about the label. [Start the timer.]",
+        {challenge:true,theme:'w11-challenge w11-phased-challenge',mount:timerMount}),
+      phaseDeck('t-challenge-work','8食分の重量から t へ','132・145・203',
+        phaseScene(0,2,'どの仮説を比べる？','Challenge 1 · Hypotheses',
+          hypothesisPair(math(T`\mu=${h.mu}`)+note('母平均は150 g'),math(T`\mu\ne${h.mu}`)+note('母平均は150 gと異なる')))+
+        phaseScene(2,5,'前と同じ境界を使う','Challenge 1 · Critical value',
+          given(`両側5%。標本数${h.n} → 自由度${h.df}。上側0.025。`)+
+          `<div class="w11-lookup-layout">${curve({df:h.df})}${tExcerpt(h.df)}</div>`+
+          finding(`−${cutoff} と +${cutoff}`,'同じ自由度と有意水準なので、臨界値は最初の例と同じ。'))+
+        phaseScene(3,6,'8食を量った結果から、平均と分散へ','Challenge 1 · Sample statistics',weightStats(friesPractice,h,3))+
+        phaseScene(7,6,'求めた値を t に入れる','Challenge 1 · Substitution',tSubstitution(h,7)),
+        `Reveal the alternative, then the cutoffs. Same claim, the same number of portions, and the same 5% rule. Reveal the mean, the squared deviations, and the variance. The mean is again ${h.mean} grams, but the squared deviations now sum to ${h.ss}. On the next reveal carry those numbers into the same formula. The −6 gram difference stays put. The standard error grows to ${f(h.se,4)} grams and t moves towards zero.`,'w11-weight-table w11-stat-slide'),
+      worked(7,'t-challenge-decision',`t = ${f(h.stat,3)} は、どこに落ちる？`,'Challenge 1 · Decision','142・145・203',
         `<div class="w11-large-plot">${curve({df:h.df,stat:h.stat})}</div>`+
-        reveal(1,finding(`|${f(h.stat,3)}| < ${cutoff}`,'5%では棄却できない。母平均が150 gと異なると結論づけるには、証拠が足りない。')),
-        `This t of ${f(h.stat,3)} lies inside the cutoffs. [Reveal the decision.] At 5% we lack enough evidence that the shop’s mean differs from 150 grams. Notice that the two sample means were exactly the same.`),
-      slide('ramen-spread',`同じ平均${s.mean} g。違うばらつき。`,'Same mean, different evidence','145',
+        reveal(1,verdict('今回は、表示と違うと言い切れない。',
+          `8食の標本平均は ${h.mean} g。t = ${f(h.stat,3)} は ±${cutoff} の間にあるため、両側5%では「母平均は150 g」という帰無仮説を棄却できない。この標本では、平均重量が表示と異なるという証拠が足りない。`)),
+        `This t of ${f(h.stat,3)} lies inside the cutoffs. At 5% the wider variation leaves insufficient evidence that the shop’s mean differs from 150 grams. Both samples averaged ${h.mean} grams. The spread changed what a six-gram gap could tell us.`),
+      worked(7,'ramen-spread',`同じ平均${s.mean} g。違うばらつき。`,'Same mean, different evidence','145',
         weightPlot([{label:'最初の例',data:friesSample},{label:'チャレンジ',data:friesPractice}])+
         note('表示との差はどちらも6 g。ばらつきが大きいと、t は0に近づく。')+
         labLink('test','平均を固定して、ばらつきを動かす'),
@@ -754,17 +803,63 @@
     );
   }
   function proportionValues([x1,n1,x2,n2]){
-    return `<div class="w11-side-samples">${[[x1,n1],[x2,n2]].map(([count,n],i)=>
-      `<div><small>${surveyLabels[i]}</small><b>${count}<small> / ${n}人</small></b></div>`).join('')}</div>`;
+    return `<div class="w11-survey-data">${[[x1,n1],[x2,n2]].map(([count,n],i)=>
+      `<div><b>${surveyLabels[i]}</b><div class="w11-scale-display"><b>${count}</b><span> 人が満足</span></div>
+        <small>回答者 ${n} 人</small></div>`).join('')}</div>`;
   }
   function surveyBars([x1,n1,x2,n2]){
     return `<div class="w11-rate-bars">${[[x1,n1],[x2,n2]].map(([count,n],i)=>
       `<div><span>${surveyLabels[i]} <b>${f(count/n*100,0)}%</b></span><span class="w11-rate-track" aria-hidden="true"><i style="--rate:${count/n*100}%"></i></span><small>${count} / ${n}人</small></div>`).join('')}</div>`;
   }
+  function surveySetup(){
+    return hypothesisPair(math(T`\pi_2-\pi_1=0`)+note('2社の母比率の差は0'),
+      math(T`\pi_2-\pi_1\ne0`)+note('2社の母比率に差がある'))+
+      note('π₁（パイ1）は自社、π₂（パイ2）はライバル社の母比率。');
+  }
+  function zCutoffs(step){
+    return given('両側5% → 上側0.02500を探す。')+
+      `<div class="w11-lookup-layout">${curve({lookup:true})}${reveal(step,zExcerpt())}</div>`+
+      reveal(step,finding('−1.96 と +1.96','表の0.02500は行 1.9、列 .06。左右に2.5%ずつ。'));
+  }
+  function zPrep(data,s,start=0){
+    const [x1,n1,x2,n2]=data;
+    return proportionValues(data)+`<div class="w11-proportion-prep">
+      ${reveal(start+1,`<div class="w11-two-rates">${[[x1,n1,s.p1],[x2,n2,s.p2]].map(([yes,n,rate],i)=>
+        `<div><small>${surveyLabels[i]}</small>${math(T`p_${i+1}=\frac{${yes}}{${n}}=${f(rate)}`)}</div>`).join('')}</div>`)}
+      <div class="w11-pooled-work">
+        ${reveal(start+2,note('帰無仮説では2社に共通の比率 p を使う。')+statEquation('公式',poolFormula))}
+        ${reveal(start+3,statEquation('代入',T`p=\frac{${x1}+${x2}}{${n1}+${n2}}=\frac{${x1+x2}}{${n1+n2}}=${f(s.pooled)}`))}
+      </div>
+    </div>`;
+  }
+  function zSubstitution(data,s,start=0){
+    const [,n1,,n2]=data, num='p_2-p_1', rates=f(s.p2)+'-'+f(s.p1), p=f(s.pooled), gap=f(s.p2-s.p1);
+    const den=(pool,sizes)=>T`\sqrt{\class{w11-eq-pool}{${pool}}\class{w11-eq-sizes}{${sizes}}}`;
+    const pool='p(1-p)', filledPool=`${p}(1-${p})`, sizes='(1/n_1+1/n_2)', filledSizes=`(1/${n1}+1/${n2})`;
+    return statWork([
+      ['自社 p₁',f(s.p1),'','num'],['ライバル社 p₂',f(s.p2),'','num'],
+      ['全体 p',p,'','pool'],['自社 n₁',n1,'人','sizes'],['ライバル社 n₂',n2,'人','sizes']
+    ],tracked('z',num,den(pool,sizes)),[
+      ['num',tracked('z',rates,den(pool,sizes)),`比率の差は <b>${gap}</b>。ライバル社から自社を引く。`],
+      ['pool',tracked('z',rates,den(filledPool,sizes)),`2社を合わせた <b>p = ${p}</b> を入れる。`],
+      ['sizes',tracked('z',rates,den(filledPool,filledSizes)),`2社の人数を入れると、標準誤差は <b>約 ${f(s.se,6)}</b>。`],
+      ['result',T`z\approx\frac{${gap}}{${f(s.se,6)}}\approx${f(s.stat,3)}`,'比率の差を、標準誤差で割る。']
+    ],start);
+  }
+  function zFinding(s){
+    const reject=Math.abs(s.stat)>s.crit;
+    const gap=Math.round(Math.abs(s.p1-s.p2)*100);
+    const lead=`自社${f(s.p1*100,0)}%、ライバル社${f(s.p2*100,0)}%。標本では${gap}ポイントの差だった。`;
+    return reject
+      ? verdict('この人数なら、差があると言える。',
+        `${lead} z = ${f(s.stat,3)} は左の臨界値 −1.96 を下回る。両側5%で「2社の母比率は等しい」という帰無仮説を棄却する。この調査では、2社の満足率が異なるという証拠がある。`)
+      : verdict(`${gap}ポイント差。判断はまだ保留。`,
+        `${lead} z = ${f(s.stat,3)} は −1.96 と +1.96 の間にある。両側5%では「2社の母比率は等しい」という帰無仮説を棄却できない。この調査では、2社の満足率が異なるという証拠が足りない。`);
+  }
   function proportionsBlock(){
     const s=twoZ(...survey),h=twoZ(...surveyPractice);
     const [x1,n1,x2,n2]=survey,[hx1,hn1,hx2,hn2]=surveyPractice;
-    const gap=f(s.p2-s.p1),gapPoints=Math.round(Math.abs(s.p2-s.p1)*100);
+    const gapPoints=Math.round(Math.abs(s.p2-s.p1)*100);
     const rate1=f(s.p1*100,0),rate2=f(s.p2*100,0);
     return section('自社とライバル社：母比率の差の検定',
       slide('ramen-bowl','「このポテトに満足しましたか？」','From weights to customer satisfaction','',
@@ -774,53 +869,58 @@
         reveal(1,note('自社とライバル社。それぞれの客に、同じ質問をする。')),
         "The scale tells us what a portion weighs. It can’t tell us if somebody was happy with their fries. Suppose you work for one seller and a rival sells the same type of fries. Ask the customers of both companies the same yes-or-no question. [Reveal the two groups.] This time we compare the share of customers who say yes.",
         {theme:'w11-survey-slide'}),
-      slide('proportion-question','2社の満足率は違う？','Difference in population proportions','145–146',
-        `<div class="w11-survey-groups"><b>自社</b><span>と</span><b>ライバル社</b></div>${rule()}`+
-        note('各社から独立に客を無作為抽出し、満足した人数を数える。授業用の仮想データ。'),
-        "Here’s the full question. Draw an independent random sample of customers from each company. Does the proportion of satisfied customers differ at the two-sided 5% level? Both the survey wording and the meaning of “satisfied” are the same. We’ll use the steps on pp.145–148."),
-      slide('proportion-givens','満足した人数を数える','Two independent samples','146–147',
-        zHypotheses()+note('H₀：帰無仮説（差は0）。H₁：対立仮説（差がある）。')+
-        reveal(1,proportionValues(survey))+reveal(2,surveyBars(survey)+note('各社100人。独立な2群を正規近似する（p.147 脚注1）。')),
-        `π is a population proportion. Under H₀ the gap is zero. Under H₁ it differs from zero. [Reveal the counts.] At our company ${x1} of ${n1} answered yes. At the rival it was ${x2} of ${n2}. [Reveal the bars.] That looks like an ${gapPoints}-point lead in the sample. How big a gap could random sampling produce if the true rates were equal?`),
-      slide('proportion-formula','検定統計量 z','Two-proportion z statistic','147',math(zFormula,'hero wide'),
-        "The numerator is rival minus our company, so it will be negative if our sample rate is higher. The denominator measures how much difference we expect due to sampling if the companies share one true rate. The plain p is our estimate of that common rate.",{theme:'w11-formula'}),
-      slide('pool','差を測る前に、全体の比率 p','Pooled sample proportion','147–148',
-        proportionValues(survey)+math(poolFormula,'w11-original')+
-        reveal(1,math(T`p=\frac{${x1}+${x2}}{${n1}+${n2}}=\frac{${x1+x2}}{${n1+n2}}=${f(s.pooled)}`,'w11-substitution'))+
-        reveal(2,note('帰無仮説では2社の母比率は同じ。両社の標本を合わせて共通の比率を推定する。')),
-        `[Reveal the substitution.] Add the yes responses across the companies, then divide by everyone surveyed. ${x1+x2} out of ${n1+n2} gives ${f(s.pooled)}. This is the total row of Table 3 on p.147. The original two rates still go on top of z.`),
-      slide('z-insert',`${gapPoints}ポイントの差は、標準誤差の何個分？`,'Work the numerator and denominator','147',
-        given(`p₁＝${f(s.p1)} ／ p₂＝${f(s.p2)} ／ p＝${f(s.pooled)} ／ n₁＝${n1}、n₂＝${n2}`)+
-        `<div class="w11-original"><span>公式</span>${math(tracked('z','p_2-p_1',T`\sqrt{p(1-p)(1/n_1+1/n_2)}`))}</div><div class="w11-reveal-grid">
-        ${reveal(1,`<div><b>分子｜比率の差</b>${math(T`p_2-p_1=${f(s.p2)}-${f(s.p1)}=${gap}`)}</div>`)}
-        ${reveal(2,`<div><b>分母｜全体の p を使う</b>${math(T`\sqrt{${f(s.pooled)}(1-${f(s.pooled)})(1/${n1}+1/${n2})}\approx${f(s.se,4)}`)}</div>`)}</div>
-        ${reveal(3,`<div class="w11-substitution"><span>代入</span>${math(tracked('z',f(s.p2)+'-'+f(s.p1),T`\sqrt{${f(s.pooled)}(1-${f(s.pooled)})(1/${n1}+1/${n2})}`,T`\approx${f(s.stat,3)}`))}</div>`)}`,
-        `[Reveal the numerator.] Subtract ${rate1}% from ${rate2}%. [Reveal the denominator.] Put the pooled ${f(s.pooled)} and both sample sizes under the square root. [Reveal the substitution.] z is about ${f(s.stat,3)}. The negative sign follows from the order we chose for the subtraction.`,{theme:'w11-work'}),
-      slide('z-decision',`${f(s.stat,3)} は境界の外？`,'Use the z table, then decide','147–148・202',
-        `<div class="w11-lookup-layout">${curve({stat:s.stat,lookup:true})}${reveal(1,zExcerpt())}</div>`+
-        reveal(1,note('両側5%。表の上側確率 0.02500 → 行 1.9、列 .06 → 1.96。'))+
-        reveal(2,finding(`|${f(s.stat,3)}| < 1.96`,'両側5%で棄却できない。この標本では、2社の満足率が異なるという証拠が足りない。')),
-        `[Reveal the table.] Each tail gets 0.025. Inside the table on p.202, find 0.02500. Row 1.9 and column .06 give 1.96. [Reveal the decision.] z of ${f(s.stat,3)} is inside the two cutoffs. The sample shows an eight-point gap. That is insufficient evidence of a population difference at 5%.`),
-      slide('z-challenge','別の調査でも、同じ割合だった','Challenge 2','145–148・202',
+      worked(1,'proportion-question','なぜ、この検定は z？','Why a two-proportion z test?','145–147',
+        `<div class="w11-survey-groups"><b>自社</b><span>と</span><b>ライバル社</b></div>
+          <p class="w11-question-line">「満足した」人の割合は、2社で違う？</p>`+
+        note('同じ質問で、各社100人を独立に無作為抽出。授業用の仮想調査。')+
+        reveal(1,`<div class="w11-test-reason">
+          <div><small>はい・いいえ</small><b>2社の割合</b></div><span aria-hidden="true">→</span>
+          <div><small>標本数が十分</small><b>${ruby('正規分布で近似')}</b></div><span aria-hidden="true">→</span>
+          <div><small>2つの母比率の差</small><b><em>z</em> 検定</b></div>
+        </div>`),
+        "Each customer gives a yes or no, so each group contributes a proportion. We have independent samples of a hundred from each company. The proportions are away from zero and one, which gives enough yes and no responses to approximate the distribution of the difference by a normal curve. That’s why we use a two-proportion z test. See p.147, footnote 1. We still follow the same seven steps.",
+        {theme:'w11-why-z-slide'}),
+      phaseDeck('proportion-givens','仮説を決めて、回答を開く','146–147',
+        phaseScene(0,2,'2社の満足率は、同じか？','Null and alternative hypotheses',surveySetup())+
+        phaseScene(2,3,'差があるか。両側で見る。','Set the significance level',
+          math(T`\alpha=0.05=0.025+0.025`,'hero')+note('差の向きは決めない。左右に同じ面積をとる。'))+
+        phaseScene(3,4,'「満足」と答えた人数','Two independent samples',
+          proportionValues(survey)+note('同じ質問への「はい」を数える。次に、判定の境界を決める。')),
+        `π₁ is the true satisfied share at our company. π₂ is the rival’s. [Reveal both hypotheses.] H₀ sets the difference at zero and H₁ allows it in either direction. [Set alpha.] Both tails count, 2.5% each. [Reveal the survey counts.] We observed ${x1} yes responses out of ${n1} here and ${x2} out of ${n2} for the rival.`),
+      worked(5,'proportion-formula','z の臨界値を表で探す','Critical values and rejection region','147–148・202',
+        zCutoffs(1),
+        "Find 0.02500 inside the standard normal table. Row 1.9 and column .06 give 1.96. Because we’re testing for a difference in either direction, the two cutoffs are −1.96 and +1.96. [Reveal the table and cutoffs.] Now we can compute the observed z for the survey."),
+      worked(6,'pool','2社それぞれの比率と、全体の p','Sample proportions and pooled proportion','147–148',
+        zPrep(survey,s),
+        `[Reveal the rates.] The separate proportions are ${x1}/${n1} and ${x2}/${n2}. Those go in the numerator. [Reveal the formula for the common rate.] Under H₀ we use one rate for both companies. [Reveal the replacement.] Combine the ${x1+x2} yes responses among all ${n1+n2} customers to get ${f(s.pooled)}. This one goes in the denominator.`),
+      worked(6,'z-insert',`${gapPoints}ポイント差を、z に入れる`,'From counts to test statistic','147',
+        zSubstitution(survey,s),
+        `[Reveal the top.] Subtract ${rate1}% from ${rate2}%. [Reveal the pooled rate.] Replace both occurrences of p in p times one minus p. [Reveal the sample sizes.] Now replace the two n’s. The full square root is the standard error. [Reveal z.] We divide the eight-point difference by that error and get ${f(s.stat,3)}.`,
+        {theme:'w11-stat-slide w11-z-insert'}),
+      worked(7,'z-decision',`z = ${f(s.stat,3)} は、どこに落ちる？`,'Decision at the 5% level','147–148・202',
+        `<div class="w11-large-plot">${curve({stat:s.stat})}</div>`+
+        reveal(1,zFinding(s)),
+        `The sample rates were ${rate1}% and ${rate2}%. Put z of ${f(s.stat,3)} on the curve. It sits inside −1.96 and +1.96. We fail to reject equal population proportions at 5%. These respondents show an eight-point gap, and we lack enough evidence to conclude the companies’ true satisfaction rates differ.`),
+      worked(4,'z-challenge','新しい調査で、差は見える？','Challenge 2','145–148・202',
         clock(2,8)+proportionValues(surveyPractice)+given(`新しい仮想調査。各社 ${hn1} 人を独立に無作為抽出。満足率の差を両側5%で検定。`)+
-        tasks('仮説を書き、分布表で臨界値を読む。','p₁、p₂、全体のpを求め、zを計算する。','2社の満足率について結論を書く。')+hint(zFormula,poolFormula)+link(zTable,'標準正規分布表を開く'),
+        tasks('仮説を書き、分布表で臨界値を読む。','p₁、p₂、全体のpを求め、zを計算する。','2社の満足率について結論を書く。')+
+        hint(zFormula,poolFormula)+link(zTable,'標準正規分布表を開く'),
         "Give students eight minutes on a new set of customers. The question still asks whether the companies differ at 5%. They should show the two rates, the pooled rate, their z calculation, and the conclusion. [Start the timer.]",
-        {challenge:true,theme:'w11-challenge',mount:timerMount}),
-      slide('z-challenge-work','2社の回答から z へ','Challenge 2 · Worked solution','147–148',
-        given(`自社 ${hx1} / ${hn1}、ライバル社 ${hx2} / ${hn2}。両側5%。`)+
-        reveal(1,note('H₀：π₂ − π₁＝0 ／ H₁：π₂ − π₁≠0。上側0.02500 → 臨界値 ±1.96。'))+
-        `<div class="w11-prep-split w11-prep-stack"><div>
-        ${reveal(2,math(T`p_1=\frac{${hx1}}{${hn1}}=${f(h.p1)},\qquad p_2=\frac{${hx2}}{${hn2}}=${f(h.p2)}`))}
-        ${reveal(3,math(poolFormula,'w11-original')+math(T`p=\frac{${hx1}+${hx2}}{${hn1}+${hn2}}=${f(h.pooled)}`))}</div><div>
-        ${math(zFormula,'w11-original')}
-        ${reveal(4,math(T`z=\frac{${f(h.p2)}-${f(h.p1)}}{\sqrt{${f(h.pooled)}(1-${f(h.pooled)})(1/${hn1}+1/${hn2})}}\approx${f(h.stat,3)}`,'w11-substitution'))}</div></div>`,
-        `[Reveal the setup and rates.] Same cutoffs, same two observed rates. [Reveal pooling.] The common-rate estimate is still ${f(h.pooled)}. [Reveal z.] The larger samples shrink the standard error to ${f(h.se,4)}. That makes the same gap larger in standard-error units.`,
-        {theme:'w11-paced'}),
-      slide('z-challenge-decision',`${f(h.stat,3)} は境界の外側`,'Challenge 2 · Decision','148・202',
+        {challenge:true,theme:'w11-challenge w11-phased-challenge',mount:timerMount}),
+      phaseDeck('z-challenge-work','2社の回答から z へ','147–148・202',
+        phaseScene(0,2,'新しい標本でも、仮説は同じ','Challenge 2 · Hypotheses',surveySetup())+
+        phaseScene(2,5,'同じ z の境界を使う','Challenge 2 · Critical values',
+          given('両側5%。各端に0.025。')+
+          `<div class="w11-lookup-layout">${curve()}${zExcerpt()}</div>`)+
+        phaseScene(3,6,'2社それぞれの比率と、全体の p','Challenge 2 · Sample proportions',zPrep(surveyPractice,h,3))+
+        phaseScene(7,6,'求めた比率と人数を z に入れる','Challenge 2 · Substitution',zSubstitution(surveyPractice,h,7)),
+        `Follow the same sequence. [Reveal the rates and pooling.] The rates and the pooled estimate are identical to the previous sample. [Reveal the substitutions.] The counts of ${hx1} and ${hx2} produced the same gap but the denominator uses ${hn1} and ${hn2}. The larger sizes make the standard error smaller, so the same difference produces a larger |z|.`,
+        'w11-stat-slide w11-z-insert'),
+      worked(7,'z-challenge-decision',`z = ${f(h.stat,3)} は、どこに落ちる？`,'Challenge 2 · Decision','148・202',
         `<div class="w11-large-plot">${curve({stat:h.stat})}</div>`+
-        reveal(1,finding(`${f(h.stat,3)} < −1.96`,'両側5%で帰無仮説を棄却。2社の満足率が異なるという証拠がある。')),
+        reveal(1,zFinding(h)),
         `Here z is ${f(h.stat,3)}, beyond the left cutoff. [Reveal the decision.] At 5% we have evidence that the companies differ. The observed gap is still eight percentage points. What changed was the amount of data behind it.`),
-      slide('size-and-p',`差はずっと${gapPoints}ポイント`,'Same gap, different sample sizes','149–150',
+      worked(7,'size-and-p',`差はずっと${gapPoints}ポイント`,'Same gap, different sample sizes','149–150',
         `<div class="w11-rate-contrast"><b>${rate1}<small>%</small></b><span>対</span><b>${rate2}<small>%</small></b></div>
         <p class="w11-question-line">各${surveySizes[0]}人 → 各${surveySizes[1]}人 → 各${surveySizes[2]}人</p>`+
         labLink('proportions','割合を固定して、回答者数を変える'),
