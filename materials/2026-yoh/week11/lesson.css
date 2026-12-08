@@ -342,9 +342,6 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 .w11-alpha { color:var(--w11-warm); }
 .w11-alpha small { font-weight:700; }
 #stage.w11-rule .w11-alpha .w11-math { color:inherit; }
-.w11-hypothesis-pair { display:grid; gap:.35em; max-width:100%; text-align:left; }
-.w11-hypothesis-pair p { margin:0; font-size:.9em; }
-.w11-hypothesis-pair b { display:inline-block; min-width:2.15em; color:var(--w11-formula-ink); }
 #stage.w11-paced > .slide-body,#stage.w11-lesson:has(.w11-prep-stack) > .slide-body {
   justify-content:flex-start;
 }

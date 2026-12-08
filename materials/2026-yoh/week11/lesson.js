@@ -46,6 +46,10 @@
   const note = content => `<p class="w11-small">${ruby(content)}</p>`;
   const heading = (ja,en='') => `<header class="w11-heading"><h2>${ruby(ja)}</h2>${en?`<p class="english">${esc(en)}</p>`:''}</header>`;
   const reveal = (i,html,cls='') => `<div class="reveal w11-reveal ${cls}" data-step="${i}">${html}</div>`;
+  const hypothesisPair = (nullBody,alternativeBody) => `<div class="w11-two-statements w11-hypotheses">
+    <div><h3><span>H₀</span> ${ruby('帰無仮説')}</h3><small lang="en">Null hypothesis</small>${nullBody}</div>
+    ${reveal(1,`<h3><span>H₁</span> ${ruby('対立仮説')}</h3><small lang="en">Alternative hypothesis</small>${alternativeBody}`)}
+  </div>`;
   const slide = (anchor,title,en,book,html,notes,{theme='',mount,challenge=false,head=true}={}) =>
     ({anchor,title,book,html:(head?heading(title,en):'')+html,notes,mount,challenge,theme:('w11-lesson '+theme).trim()});
   const photoCredit = (href,label) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
@@ -287,11 +291,11 @@
         credits:[['https://commons.wikimedia.org/wiki/File:Tea_tasting_set.jpg','参考写真：Marcangela（部分表示）'],['https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'],[bookFisher,'Fisherの原典（1935）']]
       },"Their colleague William Roach suggested a test. In the design Fisher published, there are eight cups: four with milk first and four with tea first. Mix them up and don’t tell Bristol which is which. She has to pick the four milk-first cups. Before we see any score, think about what would convince us. [The photo illustrates the setup. The exact historical score is disputed.]"),
       slide('tea-rule','味だけで、偶然より当てられる？','Significance level · Set before tasting','139–141・148–150',
-        `<div class="w11-alpha"><small>${ruby('有意水準')}</small>${math(T`\alpha=5\%`,'hero')}</div>
-        <div class="w11-hypothesis-pair"><p><b>H₀</b> 味で区別できず、4杯を当てずっぽうで選ぶ。</p>
-        <p><b>H₁</b> 味で区別でき、偶然より多く当てられる。</p></div>`+
-        reveal(1,note('偶然で「同じか、それ以上の正解数」が出る確率が5%以下なら、H₀を棄却。')),
-        "Before I turn over any cups, here’s our question: can Bristol identify the milk-first cups better than someone guessing? I’ll set the significance level at 5%. Guessing is H₀. [Advance.] I’ll count scores at least as high as hers. If a guesser would get a result that good five times in a hundred or less, we’ll reject guessing. This is the classroom decision rule we’re choosing in advance.",
+        `<div class="w11-alpha"><small>${ruby('有意水準')}</small>${math(T`\alpha=5\%`,'hero')}</div>`+
+        hypothesisPair(`<p>${ruby('味では区別できず、4杯を無作為に選ぶ。')}</p>`,
+          '<p>味で区別でき、偶然より多く当てられる。</p>')+
+        reveal(2,note('偶然で「同じか、それ以上の正解数」が出る確率が5%以下なら、H₀を棄却。')),
+        "Before I turn over any cups, set the significance level at 5%. H₀ is the null hypothesis: Bristol is guessing which four cups had milk first. [Reveal H₁.] H₁ is the alternative hypothesis: she can taste the difference and do better than guessing. [Reveal the rule.] If someone guessing would get her score or higher at most 5% of the time, we reject H₀.",
         {theme:'w11-rule'}),
       slide('tea-pick','8杯から4杯を選ぶ','A blind tasting','119',given('ミルクを先に入れたと思う4杯を選ぶ。')+
         `<div class="w11-cups" role="group" aria-label="ミルクを先に入れたと思う4杯を選ぶ">${Array.from({length:8},(_,i)=>`<button type="button" data-cup aria-label="カップ ${i+1}" aria-pressed="false">
@@ -400,14 +404,9 @@
         `<div class="w11-stamp"><b>${waitLimit}</b><span>分</span></div><p class="w11-say">前に10人いるとき、<br>平均の待ち時間は20分と違う？</p>${rule()}${note('教科書の例はポテトの母平均と150 g（p.143）。ここでは待ち時間と20分。')}${note(observationNote+' 授業用の仮想データ。待ち時間は正規分布に従うと仮定し、母分散は未知。')}`,
         "The book’s first worked test on p.143 asks whether the average portion of fries differs from 150 grams. Same setup here, except I’m testing an average wait against 20 minutes. We’ll use simulated visits between four and five, on different Tuesdays through Fridays, with ten people ahead. Start the clock at the end of the line, stop it at seating. We assume independent, normally distributed waits and unknown population variance. We’ll set the two-sided significance level at 5% before opening the five waits.",{theme:'w11-bottle'}),
       slide('hypotheses','帰無仮説と対立仮説','Null and alternative hypotheses','139–141',
-        `<div class="w11-two-statements w11-hypotheses">
-          <div>
-            <h3><span>H₀</span> ${ruby('帰無仮説')}</h3><small lang="en">Null hypothesis</small>
-            ${math(T`\mu=${waitLimit}`)}<p>${ruby('母平均は20分')}</p>
-          </div>
-          ${reveal(1,`<h3><span>H₁</span> ${ruby('対立仮説')}</h3><small lang="en">Alternative hypothesis</small>
-            ${math(T`\mu\ne${waitLimit}`)}<p>${ruby('母平均は20分と異なる')}</p>`)}
-        </div>${note('μ（ミュー）は、この条件で並ぶときの母平均。')}`,
+        hypothesisPair(math(T`\mu=${waitLimit}`)+`<p>${ruby('母平均は20分')}</p>`,
+          math(T`\mu\ne${waitLimit}`)+`<p>${ruby('母平均は20分と異なる')}</p>`)+
+        note('μ（ミュー）は、この条件で並ぶときの母平均。'),
         "Read the left heading: H₀ is the null hypothesis. For the ramen line, it says the population mean wait is 20 minutes. [Reveal H₁.] H₁ is the alternative hypothesis. It says the population mean differs from 20 minutes, in either direction. μ, pronounced “mu,” is the average over comparable visits."),
       slide('tails','片側か、両側か','One-sided and two-sided tests','140–142',
         `<div class="w11-question-line" data-tail-question></div><div data-plot></div>${chips(['20分と違う？','20分より長い？'])}
