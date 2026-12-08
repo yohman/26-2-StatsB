@@ -341,7 +341,7 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 /* MathML uses the same sizes for initial formulas and their successive replacements. */
 .w11-math math { display:block; padding:.15em 0; }
 .w11-alpha { color:var(--w11-warm); }
-.w11-alpha small { font-weight:700; }
+.w11-alpha-definition { max-width:32em;margin:0;text-wrap:pretty;font-weight:650;line-height:1.55; }
 #stage.w11-rule .w11-alpha .w11-math { color:inherit; }
 #stage.w11-paced > .slide-body,#stage.w11-lesson:has(.w11-prep-stack) > .slide-body {
   justify-content:flex-start;

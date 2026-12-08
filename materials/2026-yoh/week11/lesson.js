@@ -316,12 +316,13 @@
         lines:['味だけで、','4杯を選べる？'],detail:'順番がわかるというブリストル。フィッシャーは疑った。',
         credits:[['https://commons.wikimedia.org/wiki/File:Tea_tasting_set.jpg','参考写真：Marcangela（部分表示）'],['https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'],[bookFisher,'Fisherの原典（1935）']]
       },"Their colleague William Roach suggested a test. In the design Fisher published, there are eight cups: four with milk first and four with tea first. Mix them up and don’t tell Bristol which is which. She has to pick the four milk-first cups. Before we see any score, think about what would convince us. [The photo illustrates the setup. The exact historical score is disputed.]"),
-      slide('tea-rule','味だけで、偶然より当てられる？','Significance level · Set before tasting','139–141・148–150',
-        `<div class="w11-alpha"><small>${ruby('有意水準')}</small>${math(T`\alpha=5\%`,'hero')}</div>`+
+      slide('tea-rule','有意水準','Significance level','139–141・148–150',
+        `<p class="w11-alpha-definition">${ruby('当てずっぽうなのに「味で分かる」と誤って判断する確率の上限。実験の前に決める。')}</p>`+
         hypothesisPair(`<p>${ruby('味では区別できず、4杯を無作為に選ぶ。')}</p>`,
           '<p>味で区別でき、偶然より多く当てられる。</p>')+
-        reveal(2,note('偶然で「同じか、それ以上の正解数」が出る確率が5%以下なら、H₀を棄却。')),
-        "Before I turn over any cups, set the significance level at 5%. H₀ is the null hypothesis: Bristol is guessing which four cups had milk first. [Reveal H₁.] H₁ is the alternative hypothesis: she can taste the difference and do better than guessing. [Reveal the rule.] If someone guessing would get her score or higher at most 5% of the time, we reject H₀.",
+        reveal(2,math(T`\alpha=5\%`,'hero'),'w11-alpha')+
+        reveal(3,note('偶然で「同じか、それ以上の正解数」が出る確率が5%以下なら、H₀を棄却。')),
+        "Suppose Bristol really is guessing. There is still a chance we might get fooled by a good score and say she can taste the difference. The significance level is the most risk of that mistake we’re willing to allow. We set it before seeing her score. H₀ says she’s guessing which four cups had milk first. [Reveal H₁.] H₁ says she can taste the difference and do better than guessing. [Reveal α.] We’ll use 5% as the ceiling on that risk. [Reveal the rule.] If someone guessing would get her score or higher at most 5% of the time, we reject H₀.",
         {theme:'w11-rule'}),
       slide('tea-pick','8杯から4杯を選ぶ','A blind tasting','119',given('ミルクを先に入れたと思う4杯を選ぶ。')+
         `<div class="w11-cups" role="group" aria-label="ミルクを先に入れたと思う4杯を選ぶ">${Array.from({length:8},(_,i)=>`<button type="button" data-cup aria-label="カップ ${i+1}" aria-pressed="false">
