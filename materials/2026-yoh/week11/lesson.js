@@ -77,7 +77,11 @@
   const friesTarget = 150;
   const friesSample = [136,140,141,143,145,147,149,151];
   const friesPractice = [127,133,137,140,149,153,156,157];
-  const surveyLabels = ['自社','ライバル社'];
+  const surveyLabels = ['マクドナルド','モスバーガー'];
+  const surveyFries = [
+    ['https://www.mcdonalds.co.jp/product_images/2841/2050.m.webp?20261208105416','https://www.mcdonalds.co.jp/products/2050/'],
+    ['https://www.mos.jp/img/menu/P00015/P00015_4.jpg','https://www.mos.jp/menu/detail/?menu_id=P00015&c_id=7']
+  ];
   const survey = [82,100,74,100];
   const surveyPractice = [205,250,185,250];
   const surveySizes = [survey[1],surveyPractice[1],500];
@@ -583,18 +587,19 @@
       </g></svg>`;
   }
   const testPhases = [
-    ['❶','検定方式の決定','方式','1店舗の平均と150 gを比べる。'],
-    ['❷','帰無仮説と対立仮説の設定','仮説','平均150 gか、異なるか。'],
-    ['❸','有意水準の設定','有意水準','両側5%と決める。'],
-    ['❹','データの収集','データ','無作為に8食を選んで量る。'],
-    ['❺','棄却域の計算','棄却域','t分布表で境界を決める。'],
-    ['❻','検定統計量の計算','統計量','8食の重さからtを計算。'],
-    ['❼','判断','判断','tが棄却域に入るかを見る。']
+    ['検定方式の決定','方式','1店舗の平均と150 gを比べる。'],
+    ['帰無仮説と対立仮説の設定','仮説','平均150 gか、異なるか。'],
+    ['有意水準の設定','有意水準','両側5%と決める。'],
+    ['データの収集','データ','無作為に8食を選んで量る。'],
+    ['棄却域の計算','棄却域','t分布表で境界を決める。'],
+    ['検定統計量の計算','統計量','8食の重さからtを計算。'],
+    ['判断','判断','tが棄却域に入るかを見る。']
   ];
+  const phaseNumber = number => `<b class="w11-phase-number" aria-hidden="true">${number}</b>`;
   function phaseRail(active){
-    return `<ol class="w11-phase-rail" aria-label="仮説検定の手順">${testPhases.map(([number,full,short],i)=>
-      `<li class="w11-phase-${i+1}" aria-label="${full}"${active===i+1?' aria-current="step"':''}>
-        <b>${number}</b><span>${ruby(short)}</span></li>`).join('')}</ol>`;
+    return `<ol class="w11-phase-rail" aria-label="仮説検定の手順">${testPhases.map(([full,short],i)=>
+      `<li aria-label="${i+1} ${full}"${active===i+1?' aria-current="step"':i+1>active?' class="w11-phase-upcoming"':''}>
+        ${phaseNumber(i+1)}<span>${ruby(short)}</span></li>`).join('')}</ol>`;
   }
   const worked = (phase,anchor,title,en,book,html,notes,{theme='',...options}={}) =>
     slide(anchor,title,en,book,phaseRail(phase)+heading(title,en)+html,notes,
@@ -694,14 +699,14 @@
         <td><b>A店 ↔ B店</b><small>同じサイズのポテト。2店の平均重量は違う？</small>${reveal(1,'2群のt検定','w11-method-name')}</td></tr>
         <tr><th scope="row">はい・いいえ<small>該当する数を数える</small></th>
         <td><b>表の割合 ↔ 50%</b><small>100回のうち何回が表？ 公平なら50%。</small>${reveal(1,ruby('母比率の検定'),'w11-method-name')}</td>
-        <td><b>自社 ↔ ライバル社</b><small>「満足した」と答えた客の割合は違う？</small>${reveal(1,ruby('母比率の差の検定'),'w11-method-name')}</td></tr></tbody></table>`+
+        <td><b>マック ↔ モス</b><small>ポテトに満足した客の割合は違う？</small>${reveal(1,ruby('母比率の差の検定'),'w11-method-name')}</td></tr></tbody></table>`+
         reveal(1,note('今回は重さ（g）。1店舗の平均を、表示の150 gと比べる。')),
         "The 145-gram weigh-in tells us where to start in Table 1 on p.140. Across the top is what we compare. Down the side is what we record. If we weigh fries, we can compare one shop with its 150-gram claim or compare two shops with each other. If each entry is yes or no, we can compare heads with 50%, like the coin, or compare the share of satisfied customers at two companies. [Reveal the test names.] Follow the top-left cell today. That’s the one-sample t test when the population variance is unknown.",
         {theme:'w11-methods-slide'}),
       slide('workflow','150 gの表示を、どう確かめる？','Seven steps for a hypothesis test','139–142',
         `<div class="w11-road">${[[0,3],[3,7]].map(([start,end],group)=>{
-          const list=`<ol start="${start+1}">${testPhases.slice(start,end).map(([number,full,,example],i)=>
-            `<li class="w11-phase-${start+i+1}"><b>${number}</b><div><strong>${ruby(full)}</strong><small>${ruby(example)}</small></div></li>`).join('')}</ol>`;
+          const list=`<ol start="${start+1}">${testPhases.slice(start,end).map(([full,,example],i)=>
+            `<li>${phaseNumber(start+i+1)}<div><strong>${ruby(full)}</strong><small>${ruby(example)}</small></div></li>`).join('')}</ol>`;
           return group?reveal(1,list):list;
         }).join('')}</div>`,
         "We’ve chosen which question to ask. Here’s the route for the 150-gram claim. First pick the test, state what’s being compared, and fix the 5% rule. [Reveal steps four through seven.] Then weigh eight servings, set the cutoffs, compute t, and make the call. Track the highlighted number along the top as we go through the actual example.",
@@ -795,11 +800,23 @@
         reveal(1,verdict('今回は、表示と違うと言い切れない。',
           `8食の標本平均は ${h.mean} g。t = ${f(h.stat,3)} は ±${cutoff} の間にあるため、両側5%では「母平均は150 g」という帰無仮説を棄却できない。この標本では、平均重量が表示と異なるという証拠が足りない。`)),
         `This t of ${f(h.stat,3)} lies inside the cutoffs. At 5% the wider variation leaves insufficient evidence that the shop’s mean differs from 150 grams. Both samples averaged ${h.mean} grams. The spread changed what a six-gram gap could tell us.`),
-      worked(7,'ramen-spread',`同じ平均${s.mean} g。違うばらつき。`,'Same mean, different evidence','145',
+      worked(7,'ramen-spread',`平均はどちらも${s.mean} g。判断も同じ？`,'Same mean, different decision','145',
         weightPlot([{label:'最初の例',data:friesSample},{label:'チャレンジ',data:friesPractice}])+
-        note('表示との差はどちらも6 g。ばらつきが大きいと、t は0に近づく。')+
-        labLink('test','平均を固定して、ばらつきを動かす'),
-        "The top row huddles around 144 grams. In the bottom row the same average came from much more scattered portions. In the exploration, move between these rows and watch how the standard error changes. Then switch from what a scale measures to what a customer can tell us.")
+        note(`どちらも8食。表示${s.mu} gとの差は ${f(s.mean-s.mu,0)} g。`)+
+        reveal(1,`<div class="w11-spread-compare">${[[s,'最初の例','ばらつき 小'],[h,'チャレンジ','ばらつき 大']].map(([test,label,spread])=>{
+          const reject=Math.abs(test.stat)>test.crit;
+          return `<div>
+            <h3>${label} <small>${spread}</small></h3>
+            <p>${ruby('標準誤差')} ${f(test.se,4)} g</p>
+            ${math(T`t\approx\frac{${test.mean-test.mu}}{${f(test.se,4)}}\approx${f(test.stat,3)}`)}
+            ${reveal(2,`<p class="w11-spread-decision${reject?' rejects':''}"><strong>${ruby(reject?'帰無仮説を棄却':'帰無仮説を棄却できない')}</strong>
+              <small>${ruby(reject?'左の棄却域に入る':'左右の臨界値の間に入る')}</small></p>`)}
+          </div>`;
+        }).join('')}</div>`,'w11-spread-wrap')+
+        reveal(2,`<div class="w11-spread-close">${note(`同じ両側5%の臨界値 ±${cutoff}。ばらつきが大きいと、同じ差でも t は0に近づく。`)}
+          ${labLink('test','平均を固定して、ばらつきを動かす')}</div>`),
+        `Start with the two dot rows. They both average ${s.mean} grams, six below the label. [Reveal the t calculations.] A six-gram gap is about ${f(Math.abs(s.stat),2)} standard errors in the tightly clustered sample and only ${f(Math.abs(h.stat),2)} in the wider sample. [Reveal the decisions.] Both use the same cutoffs. The first t lands beyond −${cutoff}, so we reject the claim. The second is between the cutoffs, so we fail to reject it. Try moving the spread in the exploration while the mean stays fixed.`,
+        {theme:'w11-spread-slide'})
     );
   }
   function proportionValues([x1,n1,x2,n2]){
@@ -812,9 +829,9 @@
       `<div><span>${surveyLabels[i]} <b>${f(count/n*100,0)}%</b></span><span class="w11-rate-track" aria-hidden="true"><i style="--rate:${count/n*100}%"></i></span><small>${count} / ${n}人</small></div>`).join('')}</div>`;
   }
   function surveySetup(){
-    return hypothesisPair(math(T`\pi_2-\pi_1=0`)+note('2社の母比率の差は0'),
-      math(T`\pi_2-\pi_1\ne0`)+note('2社の母比率に差がある'))+
-      note('π₁（パイ1）は自社、π₂（パイ2）はライバル社の母比率。');
+    return hypothesisPair(math(T`\pi_2-\pi_1=0`)+note('マックとモスのポテトの満足率は等しい。'),
+      math(T`\pi_2-\pi_1\ne0`)+note('マックとモスのポテトの満足率は異なる。'))+
+      note(`π₁（パイ1）は${surveyLabels[0]}、π₂（パイ2）は${surveyLabels[1]}の母比率。`);
   }
   function zCutoffs(step){
     return given('両側5% → 上側0.02500を探す。')+
@@ -837,10 +854,10 @@
     const den=(pool,sizes)=>T`\sqrt{\class{w11-eq-pool}{${pool}}\class{w11-eq-sizes}{${sizes}}}`;
     const pool='p(1-p)', filledPool=`${p}(1-${p})`, sizes='(1/n_1+1/n_2)', filledSizes=`(1/${n1}+1/${n2})`;
     return statWork([
-      ['自社 p₁',f(s.p1),'','num'],['ライバル社 p₂',f(s.p2),'','num'],
-      ['全体 p',p,'','pool'],['自社 n₁',n1,'人','sizes'],['ライバル社 n₂',n2,'人','sizes']
+      [`${surveyLabels[0]} p₁`,f(s.p1),'','num'],[`${surveyLabels[1]} p₂`,f(s.p2),'','num'],
+      ['全体 p',p,'','pool'],[`${surveyLabels[0]} n₁`,n1,'人','sizes'],[`${surveyLabels[1]} n₂`,n2,'人','sizes']
     ],tracked('z',num,den(pool,sizes)),[
-      ['num',tracked('z',rates,den(pool,sizes)),`比率の差は <b>${gap}</b>。ライバル社から自社を引く。`],
+      ['num',tracked('z',rates,den(pool,sizes)),`比率の差は <b>${gap}</b>。モスの満足率からマックの満足率を引く。`],
       ['pool',tracked('z',rates,den(filledPool,sizes)),`2社を合わせた <b>p = ${p}</b> を入れる。`],
       ['sizes',tracked('z',rates,den(filledPool,filledSizes)),`2社の人数を入れると、標準誤差は <b>約 ${f(s.se,6)}</b>。`],
       ['result',T`z\approx\frac{${gap}}{${f(s.se,6)}}\approx${f(s.stat,3)}`,'比率の差を、標準誤差で割る。']
@@ -849,63 +866,65 @@
   function zFinding(s){
     const reject=Math.abs(s.stat)>s.crit;
     const gap=Math.round(Math.abs(s.p1-s.p2)*100);
-    const lead=`自社${f(s.p1*100,0)}%、ライバル社${f(s.p2*100,0)}%。標本では${gap}ポイントの差だった。`;
+    const lead=`この仮想調査では、マック${f(s.p1*100,0)}%、モス${f(s.p2*100,0)}%。標本では${gap}ポイント差。`;
     return reject
-      ? verdict('この人数なら、差があると言える。',
-        `${lead} z = ${f(s.stat,3)} は左の臨界値 −1.96 を下回る。両側5%で「2社の母比率は等しい」という帰無仮説を棄却する。この調査では、2社の満足率が異なるという証拠がある。`)
+      ? verdict('ポテトの満足率に差がある。',
+        `${lead} z = ${f(s.stat,3)} は左の臨界値 −1.96 を下回る。両側5%で「マックとモスのポテトの満足率は等しい」という帰無仮説を棄却する。この仮想データからは、マックとモスのポテトの満足率が異なると判断する。`)
       : verdict(`${gap}ポイント差。判断はまだ保留。`,
-        `${lead} z = ${f(s.stat,3)} は −1.96 と +1.96 の間にある。両側5%では「2社の母比率は等しい」という帰無仮説を棄却できない。この調査では、2社の満足率が異なるという証拠が足りない。`);
+        `${lead} z = ${f(s.stat,3)} は −1.96 と +1.96 の間にある。両側5%では「マックとモスのポテトの満足率は等しい」という帰無仮説を棄却できない。この仮想データでは、マックとモスのポテトの満足率が異なると判断するには証拠が足りない。`);
   }
   function proportionsBlock(){
     const s=twoZ(...survey),h=twoZ(...surveyPractice);
     const [x1,n1,x2,n2]=survey,[hx1,hn1,hx2,hn2]=surveyPractice;
     const gapPoints=Math.round(Math.abs(s.p2-s.p1)*100);
     const rate1=f(s.p1*100,0),rate2=f(s.p2*100,0);
-    return section('自社とライバル社：母比率の差の検定',
-      slide('ramen-bowl','「このポテトに満足しましたか？」','From weights to customer satisfaction','',
-        `<div class="w11-survey-options">
-          <div><span aria-hidden="true">✓</span><b>満足した</b><small>1</small></div>
-          <div><span aria-hidden="true">−</span><b>満足していない</b><small>0</small></div></div>`+
-        reveal(1,note('自社とライバル社。それぞれの客に、同じ質問をする。')),
-        "The scale tells us what a portion weighs. It can’t tell us if somebody was happy with their fries. Suppose you work for one seller and a rival sells the same type of fries. Ask the customers of both companies the same yes-or-no question. [Reveal the two groups.] This time we compare the share of customers who say yes.",
+    return section('マックとモス：ポテトの満足率',
+      slide('ramen-bowl','次は、食べた人に聞く。','McDonald’s vs. MOS Burger','',
+        `<div class="w11-survey-photos">${surveyFries.map(([src,href],i)=>`
+          <figure><a href="${esc(href)}" target="_blank" rel="noopener">
+            <img src="${esc(src)}" alt="${surveyLabels[i]}のフライドポテト">
+          </a><figcaption><b>${surveyLabels[i]}</b><small>${photoCredit(href,'公式メニュー写真')}</small></figcaption></figure>`).join('')}</div>`+
+        reveal(1,`<div class="w11-survey-prompt"><b>「このポテトに満足しましたか？」</b>
+          <small>はい ／ いいえ　・　授業用の仮想調査</small></div>`),
+        'We just weighed eight orders at McDonald’s. Now imagine asking people who actually ate fries at McDonald’s or MOS Burger. [Reveal the question.] Each customer rates the fries they bought from one shop. We ask the same yes-or-no question in both shops. The survey and its results are fictional.',
         {theme:'w11-survey-slide'}),
       worked(1,'proportion-question','なぜ、この検定は z？','Why a two-proportion z test?','145–147',
-        `<div class="w11-survey-groups"><b>自社</b><span>と</span><b>ライバル社</b></div>
-          <p class="w11-question-line">「満足した」人の割合は、2社で違う？</p>`+
-        note('同じ質問で、各社100人を独立に無作為抽出。授業用の仮想調査。')+
+        `<div class="w11-survey-groups"><b>${surveyLabels[0]}</b><span>と</span><b>${surveyLabels[1]}</b></div>
+          <p class="w11-question-line">ポテトに「満足した」人の割合は違う？</p>`+
+        note('授業用の仮想調査。ポテトを買った客から各社100人を独立に無作為抽出。')+
         reveal(1,`<div class="w11-test-reason">
           <div><small>はい・いいえ</small><b>2社の割合</b></div><span aria-hidden="true">→</span>
           <div><small>標本数が十分</small><b>${ruby('正規分布で近似')}</b></div><span aria-hidden="true">→</span>
           <div><small>2つの母比率の差</small><b><em>z</em> 検定</b></div>
         </div>`),
-        "Each customer gives a yes or no, so each group contributes a proportion. We have independent samples of a hundred from each company. The proportions are away from zero and one, which gives enough yes and no responses to approximate the distribution of the difference by a normal curve. That’s why we use a two-proportion z test. See p.147, footnote 1. We still follow the same seven steps.",
+        "Ask McDonald’s and MOS Burger customers the same question about the fries they bought. Picture two independent random samples of a hundred customers each. The proportions are away from zero and one, which gives enough yes and no responses to approximate the distribution of the difference by a normal curve. That’s why we use a two-proportion z test. See p.147, footnote 1. We still follow the same seven steps.",
         {theme:'w11-why-z-slide'}),
       phaseDeck('proportion-givens','仮説を決めて、回答を開く','146–147',
-        phaseScene(0,2,'2社の満足率は、同じか？','Null and alternative hypotheses',surveySetup())+
+        phaseScene(0,2,'マックとモスの満足率は、同じか？','Null and alternative hypotheses',surveySetup())+
         phaseScene(2,3,'差があるか。両側で見る。','Set the significance level',
           math(T`\alpha=0.05=0.025+0.025`,'hero')+note('差の向きは決めない。左右に同じ面積をとる。'))+
         phaseScene(3,4,'「満足」と答えた人数','Two independent samples',
           proportionValues(survey)+note('同じ質問への「はい」を数える。次に、判定の境界を決める。')),
-        `π₁ is the true satisfied share at our company. π₂ is the rival’s. [Reveal both hypotheses.] H₀ sets the difference at zero and H₁ allows it in either direction. [Set alpha.] Both tails count, 2.5% each. [Reveal the survey counts.] We observed ${x1} yes responses out of ${n1} here and ${x2} out of ${n2} for the rival.`),
+        `π₁ is the true share of McDonald’s fries customers who are satisfied. π₂ is the equivalent share at MOS Burger. [Reveal both hypotheses.] H₀ sets the difference at zero and H₁ allows it in either direction. [Set alpha.] Both tails count, 2.5% each. [Reveal the survey counts.] We observed ${x1} yes responses out of ${n1} at McDonald’s and ${x2} out of ${n2} at MOS Burger.`),
       worked(5,'proportion-formula','z の臨界値を表で探す','Critical values and rejection region','147–148・202',
         zCutoffs(1),
         "Find 0.02500 inside the standard normal table. Row 1.9 and column .06 give 1.96. Because we’re testing for a difference in either direction, the two cutoffs are −1.96 and +1.96. [Reveal the table and cutoffs.] Now we can compute the observed z for the survey."),
       worked(6,'pool','2社それぞれの比率と、全体の p','Sample proportions and pooled proportion','147–148',
         zPrep(survey,s),
-        `[Reveal the rates.] The separate proportions are ${x1}/${n1} and ${x2}/${n2}. Those go in the numerator. [Reveal the formula for the common rate.] Under H₀ we use one rate for both companies. [Reveal the replacement.] Combine the ${x1+x2} yes responses among all ${n1+n2} customers to get ${f(s.pooled)}. This one goes in the denominator.`),
+        `[Reveal the rates.] The separate proportions are ${x1}/${n1} for McDonald’s and ${x2}/${n2} for MOS Burger. Those go in the numerator. [Reveal the formula for the common rate.] Under H₀ we use one rate for both companies. [Reveal the replacement.] Combine the ${x1+x2} yes responses among all ${n1+n2} customers to get ${f(s.pooled)}. This one goes in the denominator.`),
       worked(6,'z-insert',`${gapPoints}ポイント差を、z に入れる`,'From counts to test statistic','147',
         zSubstitution(survey,s),
-        `[Reveal the top.] Subtract ${rate1}% from ${rate2}%. [Reveal the pooled rate.] Replace both occurrences of p in p times one minus p. [Reveal the sample sizes.] Now replace the two n’s. The full square root is the standard error. [Reveal z.] We divide the eight-point difference by that error and get ${f(s.stat,3)}.`,
+        `[Reveal the top.] Subtract McDonald’s ${rate1}% from MOS Burger’s ${rate2}%. [Reveal the pooled rate.] Replace both occurrences of p in p times one minus p. [Reveal the sample sizes.] Now replace the two n’s. The full square root is the standard error. [Reveal z.] We divide the eight-point difference by that error and get ${f(s.stat,3)}.`,
         {theme:'w11-stat-slide w11-z-insert'}),
       worked(7,'z-decision',`z = ${f(s.stat,3)} は、どこに落ちる？`,'Decision at the 5% level','147–148・202',
         `<div class="w11-large-plot">${curve({stat:s.stat})}</div>`+
         reveal(1,zFinding(s)),
-        `The sample rates were ${rate1}% and ${rate2}%. Put z of ${f(s.stat,3)} on the curve. It sits inside −1.96 and +1.96. We fail to reject equal population proportions at 5%. These respondents show an eight-point gap, and we lack enough evidence to conclude the companies’ true satisfaction rates differ.`),
+        `In the fictional survey, McDonald’s had ${rate1}% satisfied and MOS Burger had ${rate2}%. Put z of ${f(s.stat,3)} on the curve. It sits inside −1.96 and +1.96. We fail to reject equal population proportions at 5%. These respondents show an eight-point gap, and we lack enough evidence to conclude the true fries satisfaction rates at McDonald’s and MOS Burger differ.`),
       worked(4,'z-challenge','新しい調査で、差は見える？','Challenge 2','145–148・202',
         clock(2,8)+proportionValues(surveyPractice)+given(`新しい仮想調査。各社 ${hn1} 人を独立に無作為抽出。満足率の差を両側5%で検定。`)+
-        tasks('仮説を書き、分布表で臨界値を読む。','p₁、p₂、全体のpを求め、zを計算する。','2社の満足率について結論を書く。')+
+        tasks('仮説を書き、分布表で臨界値を読む。','p₁、p₂、全体のpを求め、zを計算する。','マックとモスのポテトの満足率について結論を書く。')+
         hint(zFormula,poolFormula)+link(zTable,'標準正規分布表を開く'),
-        "Give students eight minutes on a new set of customers. The question still asks whether the companies differ at 5%. They should show the two rates, the pooled rate, their z calculation, and the conclusion. [Start the timer.]",
+        "Give students eight minutes on a new set of customers. The question still asks whether fries satisfaction differs between McDonald’s and MOS Burger at 5%. They should show the two rates, the pooled rate, their z calculation, and the conclusion. [Start the timer.]",
         {challenge:true,theme:'w11-challenge w11-phased-challenge',mount:timerMount}),
       phaseDeck('z-challenge-work','2社の回答から z へ','147–148・202',
         phaseScene(0,2,'新しい標本でも、仮説は同じ','Challenge 2 · Hypotheses',surveySetup())+
@@ -919,12 +938,12 @@
       worked(7,'z-challenge-decision',`z = ${f(h.stat,3)} は、どこに落ちる？`,'Challenge 2 · Decision','148・202',
         `<div class="w11-large-plot">${curve({stat:h.stat})}</div>`+
         reveal(1,zFinding(h)),
-        `Here z is ${f(h.stat,3)}, beyond the left cutoff. [Reveal the decision.] At 5% we have evidence that the companies differ. The observed gap is still eight percentage points. What changed was the amount of data behind it.`),
+        `Here z is ${f(h.stat,3)}, beyond the left cutoff. [Reveal the decision.] In the fictional follow-up, we have evidence at 5% that satisfaction with the fries differs between McDonald’s and MOS Burger. The observed gap is still eight percentage points. What changed was the amount of data behind it.`),
       worked(7,'size-and-p',`差はずっと${gapPoints}ポイント`,'Same gap, different sample sizes','149–150',
-        `<div class="w11-rate-contrast"><b>${rate1}<small>%</small></b><span>対</span><b>${rate2}<small>%</small></b></div>
+        `<div class="w11-rate-contrast"><div><span>${surveyLabels[0]}</span><b>${rate1}<small>%</small></b></div><div><span>${surveyLabels[1]}</span><b>${rate2}<small>%</small></b></div></div>
         <p class="w11-question-line">各${surveySizes[0]}人 → 各${surveySizes[1]}人 → 各${surveySizes[2]}人</p>`+
         labLink('proportions','割合を固定して、回答者数を変える'),
-        "Open the survey exploration. Keep 82% and 74% fixed and increase the number surveyed. Watch the denominator shrink, z move away from zero, and the p-value get smaller. The gap stays eight percentage points. This is the distinction in Table 5 and on p.150.")
+        "Open the survey exploration. Keep McDonald’s at 82% and MOS Burger at 74% and increase the number surveyed. Watch the denominator shrink, z move away from zero, and the p-value get smaller. The gap stays eight percentage points. This is the distinction in Table 5 and on p.150.")
     );
   }
   function lecture(){
@@ -933,9 +952,9 @@
         slide('decision-recap','どこで、何を決めた？','From setup to decision','138–142・145・147・148–150',
           `<dl class="w11-recap"><div><dt>手順</dt><dd>検定方式・仮説・有意水準から判断まで（pp.139–142）</dd></div>
           <div><dt>母平均の検定</dt><dd>ポテトの平均重量と150 g（pp.143–145）</dd></div>
-          <div><dt>母比率の差の検定</dt><dd>自社とライバル社の満足率（pp.145–148）</dd></div>
+          <div><dt>母比率の差の検定</dt><dd>マックとモスのポテトの満足率（pp.145–148）</dd></div>
           <div><dt>p値と判断</dt><dd>棄却域に入るか、p値が有意水準を下回るか（pp.148–150）</dd></div></dl>${link('../textbook-guide.html?p#week-11','教科書ページ対応表')}`,
-          "The tea asked whether chance could explain the result. We used the same reasoning to check a 150-gram claim with t and compare customer satisfaction with z. In the quiz, decide which question you are looking at before reaching for the formula. The AL gives you fresh data for the two textbook tests."),
+          "The tea asked whether chance could explain the result. We used the same reasoning to check a 150-gram claim with t and compare fries satisfaction at McDonald’s and MOS Burger with z. In the quiz, decide which question you are looking at before reaching for the formula. The AL gives you fresh data for the two textbook tests."),
         slide('exam-style-quiz','期末試験形式クイズ','Three questions · 20 minutes','',
           clock(null,20)+`<p class="w11-say">3問・20分</p>${note('教科書・ノート・分布表を使ってよい。答えだけでなく、途中の計算と判断を書く。')}${link('../week11/quiz.html?p','クイズを開く')}`,
           "You have 20 minutes for three exam-style questions. Work on your own. You can use your textbook, notes, and tables. Show how you got there, and write the decision in the words of the problem. [Open the quiz in a new tab and start the timer. Keep the answers closed while students work.]",{theme:'w11-challenge',mount:timerMount}),

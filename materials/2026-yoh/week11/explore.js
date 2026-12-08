@@ -136,7 +136,7 @@
     const rate1=x1/n1,rate2=x2/n2,gap=f(rate2-rate1);
     const sample=()=>[Math.round(rate1*n),n,Math.round(rate2*n),n];
     layout('同じ満足率、違う回答者数','Same gap, different evidence',
-      '自社82%とライバル社74%。8ポイントの差は固定し、各社の人数を変える。両側5%。',
+      '仮想調査でマック82%、モス74%。ポテトの満足率は固定し、各社の回答者数を変える。両側5%。',
       buttons(surveySizes.map(size=>`各${size}人`)),
       '<div data-rates></div><div data-graph></div>',
       row('2群の母比率 → z',math(tracked('z','p_2-p_1',T`\sqrt{p(1-p)(1/n_1+1/n_2)}`),'w11-original')),
