@@ -115,17 +115,22 @@
     const critLabel=(v,align)=>`<path d="M${x(v)} ${y(v)}V158" stroke="${ranges.limit}" stroke-width="1.4" stroke-dasharray="3 3"/>
       <text class="${lookup?'w11-after-lookup':''}" x="${x(v)}" y="179" text-anchor="${align}" fill="${ranges.limit}">${v<0?'−':'+'}${f(Math.abs(v),df?4:2)}</text>
       ${lookup?`<text class="w11-before-lookup" x="${x(v)}" y="179" text-anchor="${align}" fill="${ranges.limit}">?</text>`:''}`;
-    const marker=(value,label)=>`<g fill="${ranges.observed}">
-      <path d="M${x(value)} ${y(value)}V156" stroke="${ranges.observed}" stroke-width="2.4"/>
-      <circle cx="${x(value)}" cy="${y(value)}" r="4.5"/>
-      <text x="${Math.max(52,Math.min(744,x(value)))}" y="207" text-anchor="middle" font-weight="750">${label} = ${pm(value)}</text></g>`;
-    const statLabel = stat===null?'':marker(stat,df?'t':'z');
-    const comparisonLabels = comparison.map(({value,label})=>marker(value,label)).join('');
+    function marker({value,label,step,align='middle'}){
+      const point=x(value), text=`${label} = ${pm(value)}`;
+      const labelX=align==='middle'?Math.max(52,Math.min(744,point)):point+(align==='start'?22:-22);
+      const gate=step?` class="reveal" data-step="${step}" role="img" aria-label="${esc(text)}"`:'';
+      const leader=align==='middle'?'':`<path d="M${point} 156L${labelX} 169V195" fill="none" stroke="${ranges.observed}" stroke-width="1.3"/>`;
+      return `<g fill="${ranges.observed}"${gate}>
+        <path d="M${point} ${y(value)}V156" stroke="${ranges.observed}" stroke-width="2.4"/>
+        <circle cx="${point}" cy="${y(value)}" r="4.5"/>${leader}
+        <text x="${labelX}" y="207" text-anchor="${align}" font-weight="750">${text}</text></g>`;
+    }
+    const statLabel = stat===null?'':marker({value:stat,label:df?'t':'z'});
+    const comparisonLabels = comparison.map(marker).join('');
     const tailText=(v,text)=>`<text x="${(x(v)+x(v<0?-max:max))/2}" y="124" text-anchor="middle" fill="${ranges.observed}">${text}</text>`;
     const tails=red?'':(side!=='right'?tailText(-threshold,f(alpha*100/(side==='two'?2:1),1)+'%'):'')+
        (side!=='left'?tailText(threshold,f(alpha*100/(side==='two'?2:1),1)+'%'):'');
-    const alt=(df?'自由度'+df+'のt分布':'標準正規分布')+'。'+(red?'観測値以上に極端な両端を着色。':'棄却域を着色。')+(stat===null?'':'観測値 '+pm(stat))+
-      comparison.map(({value,label})=>` ${label} = ${pm(value)}。`).join('');
+    const alt=(df?'自由度'+df+'のt分布':'標準正規分布')+'。'+(red?'観測値以上に極端な両端を着色。':'棄却域を着色。')+(stat===null?'':'観測値 '+pm(stat));
     const mirror=red&&side==='two'&&stat!==0?`<path d="M${x(-stat)} ${y(-stat)}V158" stroke="${ranges.formula}" stroke-width="2" stroke-dasharray="5 3"/>`:'';
     const tailLabels=red&&tailProbability!==null?[1,-1].map(sign=>{
       const stop=sign*Math.abs(stat);
@@ -133,10 +138,17 @@
       return `<path d="M${labelX} 117L${x(stop)} ${y(stop)-4}" fill="none" stroke="${ranges.formula}"/>
         <text x="${labelX}" y="110" text-anchor="middle" fill="${ranges.formula}">${f(tailProbability,6)}</text>`;
     }).join(''):'';
-    return `<svg class="w11-curve" viewBox="0 0 800 220" role="img" aria-label="${esc(alt)}">
+    return `<svg class="w11-curve" viewBox="0 0 800 220" role="${comparison.length?'group':'img'}" aria-label="${esc(alt)}">
       ${fill}<path d="M55 153H745" stroke="#819196"/><polyline points="${samples(-max,max)}" fill="none" stroke="#203d41" stroke-width="2.1"/>
       <g font-size="16" font-family="system-ui, sans-serif">${side!=='right'?critLabel(-threshold,'middle'):''}${side!=='left'?critLabel(threshold,'middle'):''}
       <text x="400" y="179" text-anchor="middle" fill="#54676a">0</text>${tails}${mirror}${tailLabels}${statLabel}${comparisonLabels}</g></svg>`;
+  }
+  function comparisonDecision(test){
+    const reject=Math.abs(test.stat)>test.crit;
+    const decision=reject?'帰無仮説を棄却':'帰無仮説を棄却できない';
+    const location=reject?(test.stat<0?'左の棄却域に入る':'右の棄却域に入る'):'左右の臨界値の間に入る';
+    return reveal(3,`<p class="w11-spread-decision${reject?' rejects':''}"><strong>${ruby(decision)}</strong>
+      <small>${ruby(location)}</small></p>`);
   }
   function tExcerpt(df){
     const qs=[.05,.025,.01];
@@ -811,23 +823,18 @@
             ${weightPlot([{label:'最初の例',data:friesSample},{label:'チャレンジ',data:friesPractice}])}
             ${note(`どちらも8食。表示${s.mu} gとの差は ${f(s.mean-s.mu,0)} g。`)}
           </div>
-          ${reveal(1,curve({df:s.df,comparison:[
-            {value:s.stat,label:'t₁'},{value:h.stat,label:'t₂'}
-          ]}),'w11-spread-plot')}
-        </div>`+
-        reveal(1,`<div class="w11-spread-compare">${[[s,'最初の例','ばらつき 小'],[h,'チャレンジ','ばらつき 大']].map(([test,label,spread],i)=>{
-          const reject=Math.abs(test.stat)>test.crit;
-          return `<div>
-            <h3>${label} <small>${spread}</small></h3>
+          <div class="w11-spread-plot">${curve({df:s.df,comparison:[
+            {value:s.stat,label:'t₁',step:1},{value:h.stat,label:'t₂',step:2}
+          ]})}</div>
+        </div>
+        <div class="w11-spread-compare">${[[s,'最初の例','ばらつき 小'],[h,'チャレンジ','ばらつき 大']].map(([test,label,spread],i)=>
+          reveal(i+1,`<h3>${label} <small>${spread}</small></h3>
             <p>${ruby('標準誤差')} ${f(test.se,4)} g</p>
             ${math(T`t_${i+1}\approx\frac{${test.mean-test.mu}}{${f(test.se,4)}}\approx${f(test.stat,3)}`)}
-            ${reveal(2,`<p class="w11-spread-decision${reject?' rejects':''}"><strong>${ruby(reject?'帰無仮説を棄却':'帰無仮説を棄却できない')}</strong>
-              <small>${ruby(reject?'左の棄却域に入る':'左右の臨界値の間に入る')}</small></p>`)}
-          </div>`;
-        }).join('')}</div>`,'w11-spread-wrap')+
-        reveal(2,`<div class="w11-spread-close">${note(`同じ両側5%の臨界値 ±${cutoff}。ばらつきが大きいと、同じ差でも t は0に近づく。`)}
+            ${comparisonDecision(test)}`)).join('')}</div>`+
+        reveal(3,`<div class="w11-spread-close">${note(`同じ両側5%の臨界値 ±${cutoff}。ばらつきが大きいと、同じ差でも t は0に近づく。`)}
           ${labLink('test','平均を固定して、ばらつきを動かす')}</div>`),
-        `Start with the two dot rows. They both average ${s.mean} grams, six below the label. [Reveal both t calculations and the curve.] A six-gram gap is about ${f(Math.abs(s.stat),2)} standard errors in the tightly clustered sample and only ${f(Math.abs(h.stat),2)} in the wider sample. Point to both markers on the same curve. [Reveal the decisions.] The first t lands beyond −${cutoff}, so we reject the claim. The second is between the cutoffs, so we fail to reject it. Try moving the spread in the exploration while the mean stays fixed.`,
+        `Start with the two dot rows and the empty t curve. Both samples average ${s.mean} grams, six below the label. [Reveal t₁.] In the tighter sample that gap is about ${f(Math.abs(s.stat),2)} standard errors. Point to its marker. [Reveal t₂.] In the wider sample the same gap is only ${f(Math.abs(h.stat),2)} standard errors. Point to the second marker. [Reveal the decisions.] The first t falls below −${cutoff}, so we reject the 150-gram claim. The second falls between the cutoffs, so we fail to reject it.`,
         {theme:'w11-spread-slide'})
     );
   }
@@ -951,11 +958,25 @@
         `<div class="w11-large-plot">${curve({stat:h.stat})}</div>`+
         reveal(1,zFinding(h)),
         `Here z is ${f(h.stat,3)}, beyond the left cutoff. [Reveal the decision.] In the fictional follow-up, we have evidence at 5% that satisfaction with the fries differs between McDonald’s and MOS Burger. The observed gap is still eight percentage points. What changed was the amount of data behind it.`),
-      worked(7,'size-and-p',`差はずっと${gapPoints}ポイント`,'Same gap, different sample sizes','149–150',
-        `<div class="w11-rate-contrast"><div><span>${surveyLabels[0]}</span><b>${rate1}<small>%</small></b></div><div><span>${surveyLabels[1]}</span><b>${rate2}<small>%</small></b></div></div>
-        <p class="w11-question-line">各${surveySizes[0]}人 → 各${surveySizes[1]}人 → 各${surveySizes[2]}人</p>`+
-        labLink('proportions','割合を固定して、回答者数を変える'),
-        "Open the survey exploration. Keep McDonald’s at 82% and MOS Burger at 74% and increase the number surveyed. Watch the denominator shrink, z move away from zero, and the p-value get smaller. The gap stays eight percentage points. This is the distinction in Table 5 and on p.150.")
+      worked(7,'size-and-p',`同じ${gapPoints}ポイント差。判断は？`,'Same gap, different sample sizes','149–150',
+        `<div class="w11-spread-charts">
+          <div class="w11-spread-weights">
+            <div class="w11-rate-contrast"><div><span>${surveyLabels[0]}</span><b>${rate1}<small>%</small></b></div><div><span>${surveyLabels[1]}</span><b>${rate2}<small>%</small></b></div></div>
+            ${note('ポテトの満足率（仮想調査）')}
+          </div>
+          <div class="w11-spread-plot">${curve({comparison:[
+            {value:s.stat,label:'z₁',step:1,align:'start'},{value:h.stat,label:'z₂',step:2,align:'end'}
+          ]})}</div>
+        </div>
+        <div class="w11-spread-compare">${[[s,n1],[h,hn1]].map(([test,n],i)=>
+          reveal(i+1,`<h3>各社 ${n} 人</h3>
+            <p>${ruby('標準誤差')} ${f(test.se,5)}</p>
+            ${math(T`z_${i+1}\approx\frac{${f(test.p2-test.p1)}}{${f(test.se,5)}}\approx${f(test.stat,3)}`)}
+            ${comparisonDecision(test)}`)).join('')}</div>`+
+        reveal(3,`<div class="w11-spread-close">${note('回答者が増えると標準誤差が小さくなり、同じ8ポイント差でも |z| は大きくなる。')}
+          ${labLink('proportions','割合を固定して、回答者数を変える')}</div>`),
+        `Both fictional surveys show ${rate1}% satisfaction at McDonald’s and ${rate2}% at MOS Burger. [Reveal z₁.] With ${n1} customers per shop, z is ${pm(s.stat)}, between the cutoffs. [Reveal z₂.] With ${hn1} per shop, the same eight-point gap is divided by a smaller standard error. Point to z of ${pm(h.stat)}, now below −1.96. [Reveal the decisions.] Only the larger sample gives evidence of a difference at the 5% level. Open the exploration to try more sample sizes.`,
+        {theme:'w11-spread-slide'})
     );
   }
   function lecture(){
