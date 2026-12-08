@@ -400,9 +400,15 @@
         `<div class="w11-stamp"><b>${waitLimit}</b><span>分</span></div><p class="w11-say">前に10人いるとき、<br>平均の待ち時間は20分と違う？</p>${rule()}${note('教科書の例はポテトの母平均と150 g（p.143）。ここでは待ち時間と20分。')}${note(observationNote+' 授業用の仮想データ。待ち時間は正規分布に従うと仮定し、母分散は未知。')}`,
         "The book’s first worked test on p.143 asks whether the average portion of fries differs from 150 grams. Same setup here, except I’m testing an average wait against 20 minutes. We’ll use simulated visits between four and five, on different Tuesdays through Fridays, with ten people ahead. Start the clock at the end of the line, stop it at seating. We assume independent, normally distributed waits and unknown population variance. We’ll set the two-sided significance level at 5% before opening the five waits.",{theme:'w11-bottle'}),
       slide('hypotheses','帰無仮説と対立仮説','Null and alternative hypotheses','139–141',
-        `<div class="w11-two-statements"><div><small>帰無仮説 · Null hypothesis</small>${math(T`H_0:\ \mu=${waitLimit}`)}<p>平均20分</p></div>
-        ${reveal(1,`<small>対立仮説 · Alternative hypothesis</small>${math(T`H_1:\ \mu\ne${waitLimit}`)}<p>平均20分と異なる</p>`)}</div>${note('μ（ミュー）は、この条件で並ぶときの母平均。今回の5回だけの平均とは別。')}`,
-        "I start by assuming the long-run average for visits like these is 20 minutes. That’s H₀, the null hypothesis. [Reveal H₁.] My alternative is that the average differs from 20, in either direction. The letter μ, pronounced “mu,” means the average over comparable visits. We haven’t calculated the average of our five visits yet."),
+        `<div class="w11-two-statements w11-hypotheses">
+          <div>
+            <h3><span>H₀</span> ${ruby('帰無仮説')}</h3><small lang="en">Null hypothesis</small>
+            ${math(T`\mu=${waitLimit}`)}<p>${ruby('母平均は20分')}</p>
+          </div>
+          ${reveal(1,`<h3><span>H₁</span> ${ruby('対立仮説')}</h3><small lang="en">Alternative hypothesis</small>
+            ${math(T`\mu\ne${waitLimit}`)}<p>${ruby('母平均は20分と異なる')}</p>`)}
+        </div>${note('μ（ミュー）は、この条件で並ぶときの母平均。')}`,
+        "Read the left heading: H₀ is the null hypothesis. For the ramen line, it says the population mean wait is 20 minutes. [Reveal H₁.] H₁ is the alternative hypothesis. It says the population mean differs from 20 minutes, in either direction. μ, pronounced “mu,” is the average over comparable visits."),
       slide('tails','片側か、両側か','One-sided and two-sided tests','140–142',
         `<div class="w11-question-line" data-tail-question></div><div data-plot></div>${chips(['20分と違う？','20分より長い？'])}
         ${note('有意水準 α＝0.05 は先に設定する。データを見てから片側と両側を変えない。')}`,

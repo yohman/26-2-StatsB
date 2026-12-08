@@ -215,6 +215,12 @@ body:has(#stage.w11-lesson) #reveal { grid-column:7; white-space:nowrap;font-siz
 .w11-two-statements>div:first-child { background:var(--w11-given);color:var(--w11-given-ink); }
 .w11-two-statements :is(small,p) { margin:0;font-size:.82em; }
 .w11-two-statements > div > b { display:block;font-size:clamp(1.3rem,3.1cqw,2.25rem);margin-top:.23em; }
+.w11-hypotheses { align-items:stretch; }
+.w11-hypotheses > div { padding:.65em .45em; }
+.w11-hypotheses h3 { margin:0;font-size:clamp(1.03rem,2.7cqw,2rem);line-height:1.45; }
+.w11-hypotheses h3 span { margin-inline-end:.15em;font-weight:800; }
+.w11-hypotheses small { display:block;color:var(--w11-muted);font-size:.72em; }
+.w11-hypotheses .w11-math { font-size:clamp(1.55rem,5.4cqw,4.2rem); }
 .w11-prep-split { width:min(100%,54rem);margin:0 auto; }
 .w11-lookup-layout { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);width:min(100%,54rem); }
 .w11-lookup-layout .w11-after-lookup { visibility:hidden; }
