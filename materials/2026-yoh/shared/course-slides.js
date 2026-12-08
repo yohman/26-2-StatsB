@@ -8,10 +8,13 @@
   const plan = window.fullLecturePlans[week];
   const reviewMode = params.get('view') === 'review';
   const thumbnail = params.get('thumb') === '1';
+  const fullViewport = week === 11 && !thumbnail;
   const canOrganize = !!plan && !reviewMode && !thumbnail && params.has('p');
   if (thumbnail) document.body.classList.add('slide-thumbnail-document');
+  if (fullViewport) document.body.classList.add('w11-viewport');
   const lesson = review && !reviewMode ? window.completeLecture(week,review) : review;
   const stage = $('#stage');
+  const stageWrap = $('#stage-wrap');
   if (!lesson) {
     stage.textContent = '授業予定から週を選んでください。';
     $('#agenda').href = '../../../agenda.html';
@@ -522,6 +525,7 @@
       syncMath(body);
     }
     updateReveal();
+    if (fullViewport) stageWrap.scrollTop = 0;
     $('#page').value = index + 1;
     $('#first').disabled = $('#prev').disabled = index === 0;
     $('#last').disabled = index === slides.length - 1;
@@ -801,8 +805,9 @@
     if (toc.open || guard.open || figureDialog.open || organizer.open || event.target.closest('input,select,textarea') ||
        (event.key === ' ' && event.target.closest('button,a,summary'))) return;
     const slideBody = event.target.closest('.slide-body');
-    if (slideBody && ['PageUp','PageDown','Home','End'].includes(event.key) &&
-        slideBody.scrollHeight > slideBody.clientHeight) return;
+    const scrollArea = fullViewport ? event.target.closest('#stage-wrap') : slideBody;
+    if (scrollArea && ['PageUp','PageDown','Home','End'].includes(event.key) &&
+        scrollArea.scrollHeight > scrollArea.clientHeight) return;
     if (['ArrowRight',' ','PageDown'].includes(event.key)) { event.preventDefault(); next(); }
     if (['ArrowLeft','PageUp'].includes(event.key)) { event.preventDefault(); previous(); }
     if (event.key === 'Home') go(0);

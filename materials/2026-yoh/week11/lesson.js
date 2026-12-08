@@ -572,7 +572,7 @@
       slide('tea-conclusion','ブリストル、8杯すべて正解','The perfect-score account','148–150',
         teaVerdict(),
         'In the account we’re following, Bristol got all eight right. [Reveal the grid.] There are 70 complete ways to sort the cups at random. Just one gives this result. [Reveal the comparison.] Under H₀, the chance of doing this well is 1 in 70, about 1.43%. That falls below the 5% cutoff we chose before the tasting. [Reveal the conclusion.] We reject H₀, that she was sorting at random. The result is evidence she could taste the difference. Historical accounts disagree about the exact score. [Advance through four imagined results.] Each time, the bright gold represents exactly this score. The light gold represents higher scores. Count both to get the chance of doing at least this well by guessing. At six correct, it’s 17 out of 70. At four, 53. At two, 69. At zero, all 70. Only a perfect score clears the 5% rule. On the next slide, try entering one wrong and see why we skipped it. Original experiment design: '+bookFisher+' · Accounts of the result: '+historyBristol,
-        {theme:'w11-night w11-tea-verdict',head:false}),
+        {theme:'w11-tea-verdict',head:false}),
       slide('tea-odds','もし、全問正解でなかったら？','What if she missed a cup?','119・148–150',
         `<div class="w11-tea-what-controls"><p>間違えた杯数</p>${chips(Array.from({length:9},(_,i)=>i+'杯'),1)}</div>
         <div class="w11-tea-what-layout"><div data-what-if-chart></div><div data-what-if-result aria-live="polite"></div></div>`+
