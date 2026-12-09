@@ -728,26 +728,6 @@
       <p><code>=T.DIST.2T(${stat},${s.df})</code></p>
     </div>`;
   }
-  function intervalWork(s){
-    const margin=s.crit*s.se, low=s.mean-margin, high=s.mean+margin, at=x=>70+(x-135)*36;
-    const m=f(margin,4), a=f(low), b=f(high);
-    return statFacts([
-      ['標本平均',s.mean,'g'],['t分布表',f(s.crit,4),''],['標準誤差','約 '+f(s.se,4),'g']
-    ])+keyFormula(T`\bar{x}\pm t_{0.025}(n-1)\sqrt{${varianceEstimate}/n}`,'w11-key-inline')+
-      reveal(1,math(T`t_{0.025}(${s.df})\times \mathrm{SE}\approx ${f(s.crit,4)}\times ${f(s.se,4)}\approx ${m}\;\mathrm{g}`,'w11-ci-margin'))+
-      reveal(2,`<div class="w11-ci-bounds">${[-1,1].map((side,i)=>`<div><small>${i?'上限':'下限'}</small>
-        ${math(T`${s.mean}${side<0?'-':'+'}${m}\approx${i?b:a}\;\mathrm{g}`)}</div>`).join('')}</div>`)+
-      reveal(3,`<svg class="w11-ci-result" viewBox="0 0 800 122" role="img" aria-label="95%信頼区間は${a}〜${b} g。表示150 gは外側。">
-        <path d="M58 84H750" stroke="#899d9d"/>
-        <path d="M${at(low)} 56H${at(high)}" stroke="#97b9ae" stroke-width="8"/>
-        <path d="M${at(low)} 44V68 M${at(high)} 44V68" stroke="#20645d" stroke-width="4"/>
-        <path d="M${at(s.mu)} 31V87" stroke="#a34a22" stroke-width="2" stroke-dasharray="5 4"/>
-        <circle cx="${at(s.mean)}" cy="56" r="6" fill="#314c6a"/>
-        <g font-size="20" text-anchor="middle"><text x="${at(low)}" y="107" fill="#20645d">${a}</text>
-        <text x="${at(s.mean)}" y="39">${s.mean}</text><text x="${at(high)}" y="107" fill="#20645d">${b}</text>
-        <text x="${at(s.mu)}" y="22" fill="#a34a22">${s.mu} g</text></g>
-        </svg>${note('表示の150 gは、母平均の95%信頼区間の外。両側5%で棄却。')}`,'w11-ci-finish');
-  }
   function tBlock(){
     const s=oneT(friesSample,friesTarget), h=oneT(friesPractice,friesTarget);
     const cutoff=f(s.crit,4);
@@ -848,10 +828,6 @@
         {theme:'w11-tail-slide',mount:el=>choices(el,i=>{
           el.querySelectorAll('[data-tail-panel]').forEach((panel,j)=>{panel.hidden=i!==j;});
         })}),
-      worked(7,'ci-bridge','144 gから、95%信頼区間へ','The matching 95% confidence interval','133–135・203',
-        intervalWork(s),
-        `Start at our sample mean of ${s.mean} grams. The table gave us ${cutoff} in the upper 0.025 column with seven degrees of freedom. Our estimated standard error was about ${f(s.se,4)} grams. [Reveal the margin.] Multiply them. [Reveal the bounds.] Subtract this margin for the lower endpoint and add it for the upper endpoint. [Reveal the interval.] The claimed 150 grams sits outside these bounds, which gives the same decision as the two-sided 5% test.`,
-        {theme:'w11-ci-slide'}),
       worked(4,'t-challenge','別の8食。表示どおりの平均？','Challenge 1','143–145・203',
         clock(1,8)+weighIns(friesPractice)+given('平均重量の表示は150 g。独立な正規標本、母分散は未知。両側5%。')+
         tasks('仮説、自由度、臨界値を書く。','標本平均・標本不偏分散を求め、tを計算する。','平均150 gという表示について結論を書く。')+

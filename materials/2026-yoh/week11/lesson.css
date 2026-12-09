@@ -603,14 +603,6 @@ body.w11-viewport .w11-opening-frame { position:absolute;inset:0; }
 .w11-tail-math p { color:var(--w11-muted);font-size:.79em; }
 .w11-tail-math .w11-eq-result { color:var(--w11-purple);font-weight:750; }
 .w11-tail-math code { display:inline-block;margin-top:.32em;padding:.18em .48em;background:var(--w11-formula);color:var(--w11-formula-ink);font-size:.94em; }
-.w11-ci-margin { font-size:clamp(.79rem,2.13cqw,1.62rem);color:var(--w11-cool); }
-.w11-ci-bounds { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;width:min(100%,49rem); }
-.w11-ci-bounds > div { border-block-start:1px solid var(--w11-rule);color:var(--w11-answer-ink);padding:.3em .36em; }
-.w11-ci-bounds small { font-size:.75em;color:var(--w11-muted); }
-.w11-ci-bounds .w11-math { font-size:clamp(.82rem,2.08cqw,1.58rem); }
-.w11-ci-finish { width:min(100%,32rem); }
-.w11-ci-result { display:block;width:100%;height:auto;color:var(--w11-ink); }
-#stage.w11-test-flow.w11-ci-slide > .slide-body { gap:clamp(.2rem,.5cqw,.45rem);padding-block-end:clamp(.7rem,1.35cqw,1.05rem); }
 #stage.w11-test-flow.w11-phased-challenge > .slide-body { gap:clamp(.28rem,.72cqw,.55rem);padding-block:clamp(.75rem,1.55cqw,1.2rem) 1.1rem; }
 .w11-phased-challenge .w11-survey-data .w11-scale-display { font-size:clamp(1.42rem,3.6cqw,2.75rem); }
 #stage.w11-test-flow.w11-spread-slide > .slide-body { gap:clamp(.26rem,.77cqw,.59rem); }
