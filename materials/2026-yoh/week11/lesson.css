@@ -344,24 +344,6 @@ body.w11-viewport .w11-opening-frame { position:absolute;inset:0; }
 .w11-tea-verdict-compare > div:last-child b,.w11-tea-verdict-compare span { color:var(--w11-ink); }
 .w11-tea-verdict-call { margin:.18em 0 0;color:var(--w11-answer-ink);font-size:clamp(1.15rem,3.3cqw,2.42rem);font-weight:800;line-height:1.2; }
 #stage.w11-tea-verdict .w11-small { font-size:.71em; }
-#stage.w11-tea-what-if > .slide-body { gap:clamp(.42rem,1.1cqw,.86rem);padding-block:clamp(.85rem,2.5cqw,1.9rem); }
-.w11-tea-what-controls p { margin:0 0 .3em;color:var(--w11-muted);font-size:.8em; }
-#stage.w11-tea-what-if .w11-switches { gap:.25em; }
-#stage.w11-tea-what-if .w11-switches button { padding:.32em .62em; }
-.w11-tea-what-layout { width:min(100%,51rem);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:clamp(.8rem,3cqw,2.35rem);min-height:clamp(8rem,20cqw,15rem); }
-.w11-tea-odd-swap { display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.35em;padding:.65em .48em;background:#f1ede4; }
-.w11-tea-odd-swap b,.w11-tea-odd-swap span { display:block; }
-.w11-tea-odd-swap span { color:var(--w11-muted);font-size:.72em; }
-.w11-tea-miss-times { color:var(--w11-warm);font-size:1.65em; }
-.w11-tea-what-score { margin:0 0 .3em;font-size:clamp(1.05rem,2.7cqw,1.9rem);font-weight:750;line-height:1.3; }
-.w11-tea-limit-note { margin:.23em 0 0;color:var(--w11-muted);font-size:.8em; }
-.w11-tea-what-prob { font-size:clamp(.9rem,2.5cqw,1.78rem);color:var(--w11-warm); }
-.w11-tea-what-call { margin:0;font-weight:700;font-size:.88em;color:var(--w11-muted); }
-.w11-tea-what-call.rejects { color:var(--w11-cool); }
-@media(max-width:590px) {
-  .w11-tea-what-layout { grid-template-columns:minmax(0,1fr); }
-  #stage.w11-tea-what-if .w11-switches button { padding:.27em .43em; }
-}
 #stage.w11-coin-slide > .slide-body { gap:clamp(.45rem,1.25cqw,.95rem);padding-block:clamp(.64rem,2.4cqw,1.85rem); }
 .w11-coin-layout { width:min(100%,56rem);display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.42fr);align-items:center;gap:clamp(.7rem,4.3cqw,3.1rem); }
 .w11-coin-observed { width:min(100%,15rem);margin:auto; }

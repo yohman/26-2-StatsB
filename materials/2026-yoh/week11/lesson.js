@@ -225,34 +225,6 @@
         finale+comparison+decision+note(`${score}杯ちょうどの${count}通り ＋ それより多く正解する${first}通り ＝ ${tail}通り。`),'w11-tea-scenario');
     }).join('');
   }
-  function teaWhatIfMount(el){
-    const chart=el.querySelector('[data-what-if-chart]');
-    const result=el.querySelector('[data-what-if-result]');
-    return choices(el,wrong=>{
-      const right=8-wrong;
-      if(wrong%2){
-        chart.innerHTML=`<div class="w11-tea-odd-swap">
-          <div><b class="w11-milk-text">ミルク先の1杯</b><span>${ruby('紅茶先と回答')}</span></div>
-          <div class="w11-tea-miss-times" aria-hidden="true">⇄</div>
-          <div><b class="w11-tea-text">${ruby('紅茶先の1杯')}</b><span>ミルク先と回答</span></div>
-        </div>`;
-        result.innerHTML=`<p class="w11-tea-what-score">${wrong}杯だけ間違うことはない</p>
-          ${note('4杯ずつに分けると、1杯ずつ入れ違う。間違った杯数は必ず偶数。')}`;
-        return;
-      }
-      const count=tailsFrom(right);
-      const tailCounts=teaCases.filter(outcome=>outcome.score>=right).map(outcome=>outcome.count).join("+");
-      const alpha=.05;
-      const reject=count/teaTotal<=alpha;
-      const relation=reject?'<':'>';
-      const probability = count===teaTotal ? '=100' : T`\approx${f(100*count/teaTotal,2)}`;
-      chart.innerHTML=teaBars(right);
-      result.innerHTML=`<p class="w11-tea-what-score">${wrong}杯間違い ／ ${right}杯正解</p>
-        <p class="w11-tea-limit-note">偶然で${right}杯以上正解する確率</p>
-        ${math(T`\frac{${tailCounts}}{${teaTotal}}${probability}\%${relation}5\%`,'w11-tea-what-prob')}
-        <p class="w11-tea-what-call${reject?' rejects':''}">${ruby(reject?'帰無仮説 H₀ を棄却':'帰無仮説 H₀ は棄却できない')}</p>`;
-    },1);
-  }
   function teaScoreExample(){
     const scoreRow = (label,answer,cups,step) => `<div class="w11-score-row">
       <div><h3>${label}</h3><small>${ruby(answer==='M'?'「ミルク先」と回答':'「紅茶先」と回答')}</small></div>
@@ -616,7 +588,7 @@
           note('同じ4杯なら、並べる順番を変えても1通り。')),
         "We have two labeled groups of four. [Reveal the split.] Label these four cups milk-first. That automatically labels the other four tea-first. This determines all eight answers before we know how many are right. [Reveal the formula.] There are eight choices for the first cup, then seven, six, and five. Each set appears 24 times in that count because there are 24 orders for the same four cups. Divide by 24 to get 70 complete answers. Under pure guessing each is equally likely."),
       slide('tea-all-combinations','70通り、全部並べる','All 70 ways to sort the eight cups','119',
-        teaSelections(),
+        teaSelections()+labLink('tea','偶然の70通りを試す'),
         'Each miniature is the same eight cups. Filled circles are the four cups called milk-first. The other four circles are the cups called tea-first. Each miniature is one complete answer. There are seventy different selections, and now we can ask how many give exactly six correct.',
         {theme:'w11-tea-atlas-slide'}),
       slide('tea-six','8杯すべてを採点する','How the two groups score six','',
@@ -637,7 +609,7 @@
       slide('tea-six-grid','6杯正解は、何通り？','Exactly six correct','119',
         sixCorrectGrid()+
         reveal(3,math(T`4\times4=16\ \text{通り}`,'w11-swap-count')+note('4行 × 各4通り。どのマスも8杯の回答で、正解は6杯。')),
-        'Read the top-left outcome first. M1 is a real milk-first cup assigned to tea-first, and T1 is a real tea-first cup assigned to milk-first. The two crosses mark those mistakes. Each mini diagram shows all eight answers, four in each group. Across the first row only the mistaken tea-first cup changes. [Reveal one row at a time.] Now the mistaken milk-first cup changes too. Four rows of four gives sixteen ways to get exactly six right.',
+        'Read the top-left outcome first. M1 is a real milk-first cup assigned to tea-first, and T1 is a real tea-first cup assigned to milk-first. The two crosses mark those mistakes. Errors come in pairs because the two groups must each contain four cups. Each mini diagram shows all eight answers, four in each group. Across the first row only the mistaken tea-first cup changes. [Reveal one row at a time.] Now the mistaken milk-first cup changes too. Four rows of four gives sixteen ways to get exactly six right.',
         {theme:'w11-tea-swap-slide w11-tea-omissions'}),
       slide('tea-bar-six','棒の高さは、選び方の数','From the grid to the six-correct bar','119',
         teaBars(null,[6])+teaBarWork([6])+note('4 × 4 で数えた16通りが、6杯正解の棒になる。'),
@@ -653,14 +625,8 @@
         {theme:'w11-tea-chart-slide'}),
       slide('tea-conclusion','ブリストル、8杯すべて正解','The perfect-score account','148–150',
         teaVerdict(),
-        'In the account we’re following, Bristol got all eight right. [Reveal the grid.] There are 70 complete ways to sort the cups at random. Just one gives this result. [Reveal the comparison.] Under H₀, the chance of doing this well is 1 in 70, about 1.43%. That falls below the 5% cutoff we chose before the tasting. [Reveal the conclusion.] We reject H₀, that she was sorting at random. The result is evidence she could taste the difference. Historical accounts disagree about the exact score. [Advance through four imagined results.] Each time, the bright gold represents exactly this score. The light gold represents higher scores. Count both to get the chance of doing at least this well by guessing. At six correct, it’s 17 out of 70. At four, 53. At two, 69. At zero, all 70. Only a perfect score clears the 5% rule. On the next slide, try entering one wrong and see why we skipped it. Original experiment design: '+bookFisher+' · Accounts of the result: '+historyBristol,
+        'In the account we’re following, Bristol got all eight right. [Reveal the grid.] There are 70 complete ways to sort the cups at random. Just one gives this result. [Reveal the comparison.] Under H₀, the chance of doing this well is 1 in 70, about 1.43%. That falls below the 5% cutoff we chose before the tasting. [Reveal the conclusion.] We reject H₀, that she was sorting at random. The result is evidence she could taste the difference. Historical accounts disagree about the exact score. [Advance through four imagined results.] Each time, the bright gold represents exactly this score. The light gold represents higher scores. Count both to get the chance of doing at least this well by guessing. At six correct, it’s 17 out of 70. At four, 53. At two, 69. At zero, all 70. Only a perfect score clears the 5% rule. Next we’ll use the same idea to ask whether a coin’s result is unusual. Original experiment design: '+bookFisher+' · Accounts of the result: '+historyBristol,
         {theme:'w11-tea-verdict',head:false}),
-      slide('tea-odds','もし、全問正解でなかったら？','What if she missed a cup?','119・148–150',
-        `<div class="w11-tea-what-controls"><p>間違えた杯数</p>${chips(Array.from({length:9},(_,i)=>i+'杯'),1)}</div>
-        <div class="w11-tea-what-layout"><div data-what-if-chart></div><div data-what-if-result aria-live="polite"></div></div>`+
-        labLink('tea','偶然の70通りを試す'),
-        'Start with one wrong. Both piles have to contain four cups. If she sends one actual milk-first cup to the tea-first pile, a tea-first cup has to go the other way. That makes two mistakes at once. [Select two wrong.] Six correct means we count six or better under guessing: 16 ways to get six plus one way to get eight, 17 out of 70, about 24.29%. Since that’s above 5%, we fail to reject guessing. Try four or more wrong. Less accuracy makes the observed result easier for guessing to match or beat.',
-        {theme:'w11-tea-what-if',mount:teaWhatIfMount}),
       slide('hypothesis','表が35回。少なすぎる？','Could a fair coin do this?','118・138–139',
         coinExample(),
         'Bristol’s result mattered because we knew how often random sorting could match it. The textbook opens Chapter 2, Section 4 with the same question in a new setting. Picture a friend who flips a coin a hundred times and gets 35 heads. The dots group what we actually saw. [Reveal H₀.] Start by assuming independent tosses of a fair coin. We’d average 50 heads. [Reveal the distribution.] Each bar is the chance of that many heads if we ran the full 100 tosses again. Here we are asking whether heads came up too rarely, so take 35 and every count below it. [Reveal the single bar.] Use the binomial formula from p.118. Choose which 35 of the 100 tosses came up heads, then multiply by 0.5 for each of those 35 heads and each of the 65 tails. This gives about 0.0864% for exactly 35 heads. [Reveal the sum.] Use that same calculation for each count from zero through 35 and add those bars. Every term has 100 factors of 0.5. The total is 0.00175882 as a probability, or about 0.18%. In Excel, BINOM.DIST(35,100,0.5,TRUE) calculates that same sum. In tea, unusual meant unusually many correct. Here it means unusually few heads. The book later shows how to look in both directions. Now take that question to the McDonald’s by Minami-Kashiwa Station. Imagine the menu claims that a small fries averages 150 grams.',
@@ -1093,10 +1059,11 @@
           "The homework uses those same two decisions with new data. One sheet asks about an average potato weight. The other compares the proportions of satisfied people at two companies. Use the blank worksheet, show your work in Excel, and submit through UNIPA.")
       )
     ];
-    const earlierTeaOrder = {'tea-conclusion':'tea-odds','tea-odds':'tea-conclusion'};
     return {title:'統計的仮説検定',challenges:[],
-      legacyPageAnchors:sections.flatMap(group=>group.items.map(item=>earlierTeaOrder[item.anchor]||item.anchor))
-        .filter(anchor=>anchor!=='tea-all-combinations'),
+      anchorAliases:{'tea-odds':'tea-conclusion'},
+      // Both former tea verdict pages resolve to the remaining verdict for old numbered links.
+      legacyPageAnchors:sections.flatMap(group=>group.items.flatMap(({anchor})=>
+        anchor==='tea-conclusion'?[anchor,anchor]:[anchor])).filter(anchor=>anchor!=='tea-all-combinations'),
       sections:[downtownOpening(),...sections]};
   }
   window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,f};

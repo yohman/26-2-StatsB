@@ -824,7 +824,8 @@
   // Week 11 links issued before the opening was restored used the old page numbers.
   const oldAnchor = lesson.legacyPageAnchors?.[pageParam - 1];
   const linkedAnchor = location.hash.slice(1) || oldAnchor;
-  const requestedSlide = slides.findIndex(slide => slide.anchor && slide.anchor === linkedAnchor);
+  const requestedAnchor = lesson.anchorAliases?.[linkedAnchor] ?? linkedAnchor;
+  const requestedSlide = slides.findIndex(slide => slide.anchor && slide.anchor === requestedAnchor);
   if (requestedSlide >= 0 && (!params.has('page') || lesson.legacyPageAnchors)) index = requestedSlide;
   render();
 })();
