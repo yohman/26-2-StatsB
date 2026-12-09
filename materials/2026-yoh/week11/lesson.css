@@ -419,7 +419,7 @@ body.w11-viewport .w11-opening-frame { position:absolute;inset:0; }
 .w11-hypotheses .w11-math { font-size:clamp(1.55rem,5.4cqw,4.2rem); }
 .w11-prep-split { width:min(100%,54rem);margin:0 auto; }
 .w11-lookup-layout { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);width:min(100%,54rem); }
-.w11-lookup-layout .w11-after-lookup { visibility:hidden; }
+.w11-curve .w11-after-lookup { visibility:hidden; }
 .w11-lookup-layout:has(>.reveal.shown) .w11-after-lookup { visibility:visible; }
 .w11-lookup-layout:has(>.reveal.shown) .w11-before-lookup { visibility:hidden; }
 .w11-lookup { min-width:0;margin:0;background:var(--w11-lookup);color:var(--w11-lookup-ink);padding:.45em .58em;border-radius:.44rem; }
@@ -802,6 +802,20 @@ body.w11-viewport .w11-opening-frame { position:absolute;inset:0; }
 .w11-lab .w11-bar-column>small { font-size:.92rem; }
 .w11-lab .w11-bar-column .w11-draw-count { color:var(--w11-muted);font-variant-numeric:tabular-nums;font-size:.78rem; }
 .w11-lab .w11-last-draw .w11-draw-count { background:var(--w11-given);font-weight:800;color:var(--w11-given-ink); }
+.w11-tea-live-draw { padding:.65rem .8rem;background:#fffaf3; }
+.w11-tea-live-draw p { margin:.35rem 0;color:var(--w11-muted);font-size:.82rem; }
+.w11-tea-live-row { display:flex;flex-wrap:wrap;align-items:center;gap:.32rem .5rem;margin:.4rem 0;font-size:.8rem; }
+.w11-tea-live-row > span { min-width:7em;color:var(--w11-muted); }
+.w11-tea-live-cups { display:flex;gap:.23rem; }
+.w11-tea-live-cup { display:grid;justify-items:center; }
+.w11-tea-live-cup .right { color:#205847; }
+.w11-tea-live-cup .wrong { color:#942f27; }
+.w11-lab .w11-tea-live-score { font-size:clamp(1.17rem,2.45vw,1.65rem);margin:.4rem 0 .2rem; }
+.w11-tea-live-frequency:not(:empty) { margin:.8rem 0 .25rem;padding:.48rem;background:#edf3ee;text-align:center; }
+.w11-tea-live-frequency > span { color:var(--w11-muted);font-size:.8rem; }
+.w11-tea-live-frequency .w11-math { margin:.22rem 0; }
+.w11-tea-theory-heading { margin:.9rem 0 .25rem;font-size:.94rem; }
+[data-tea-status]:empty { min-height:0;margin:0; }
 .w11-run-note { min-height:2.65em; margin:.45rem 0 0;font-size:.83rem;color:var(--w11-muted); }
 .w11-lab .w11-lab-beat { margin:0 0 .55rem; }
 .w11-lab-beat h3 { margin:0 0 .2rem; font-size:.94rem; }

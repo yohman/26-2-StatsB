@@ -49,52 +49,95 @@
     return draw;
   }
   function tea(){
-    let score=6, trials=0, matches=0, index=0, timer=0;
-    const outcomes=[0,2,4,6,8].flatMap((s,i)=>Array([1,16,36,16,1][i]).fill(s));
+    const {teaCups,teaPicks,cupMark}=W;
     const counts=Array(5).fill(0);
-    layout('6杯正解は、どれくらい珍しい？','What guessing looks like',
-      '8杯から4杯を無作為に選ぶ。帰無仮説は「味で区別できない」。片側5%。',
+    let threshold=6,trials=0,latest=[],milkHits=0,timer=0;
+    layout('偶然で、何杯正解できる？','What guessing looks like',
+      '8杯のうち4杯を「ミルク先」と答える。残り4杯は「紅茶先」。帰無仮説は「味で区別できない」。片側5%。',
       buttons(['6杯以上','8杯すべて']),
-      '<div data-tea-exact></div><div class="w11-switches"><button type="button" data-draw="1">偶然で1回</button><button type="button" data-draw="70">偶然で70回</button><button type="button" data-reset aria-label="記録をリセット">↺</button></div><p class="w11-run-note" data-tea-status role="status"></p>',
-      row('偶然の確率',math(T`p=\frac{\text{同じかそれ以上の正解数を出す選び方}}{\text{すべての選び方}}`,'w11-original')),
+      `<div data-tea-exact></div>
+      <div class="w11-switches"><button type="button" data-draw="1">偶然で1回</button><button type="button" data-draw="70">偶然で70回</button><button type="button" data-reset aria-label="記録をリセット">↺</button></div>
+      <div class="w11-tea-live-frequency" data-tea-frequency></div>
+      <p class="w11-run-note" data-tea-status role="status"></p>`,
+      `<section class="w11-lab-beat w11-tea-live-draw" aria-label="最後の試行">
+        <h3>最後の試行</h3><div data-tea-draw></div>
+      </section>
+      <h3 class="w11-tea-theory-heading" data-tea-theory></h3>
+      `+math(T`p=\frac{\text{同じかそれ以上の正解数を出す選び方}}{\text{すべての選び方}}`,'w11-original'),
       '教科書 pp.119・148–150');
-    function chart(){
-      const hits = tailsFrom(score);
-      find('[data-tea-exact]').innerHTML=teaBars(score);
-      root.querySelectorAll('[data-score]').forEach((col,i)=>{
-        col.insertAdjacentHTML('beforeend',`<small class="w11-draw-count" aria-label="試行の回数">${counts[i]||'–'}</small>`);
-        if (trials && i===index) col.classList.add('w11-last-draw');
-      });
-      find('[data-tea-status]').textContent=trials
-        ? `最後は${2*index}杯正解。試行で${score}杯以上は ${matches} / ${trials}回。`
-        : '上の棒は全70通り。各棒の下段に、試行で出た回数がたまる。';
-      return hits;
+
+    function drawWork(){
+      const work=find('[data-tea-draw]');
+      if(!trials){
+        work.innerHTML='<p>1回試すと、選んだ4杯と答え合わせがここに出ます。</p>';
+        return;
+      }
+      const teaGuess=teaCups.filter(cup=>!latest.includes(cup));
+      const teaHits=teaGuess.filter(cup=>cup.startsWith('T')).length;
+      const scoreRow=(cups,group,label,hits)=>`<div class="w11-tea-live-row">
+        <span>${label}と回答</span>
+        <div class="w11-tea-live-cups">${cups.map(([actual,id])=>{
+          const correct=actual===group;
+          return `<span class="w11-tea-live-cup" aria-label="${actual}${id}、${correct?'正解':'不正解'}">
+            ${cupMark(actual,id)}<b class="${correct?'right':'wrong'}" aria-hidden="true">${correct?'✓':'×'}</b>
+          </span>`;
+        }).join('')}</div>
+        <b>${hits}杯正解</b>
+      </div>`;
+      work.innerHTML=`<p class="w11-score-legend"><b class="w11-milk-text">M：実際にミルク先</b>
+        <b class="w11-tea-text">T：実際に紅茶先</b></p>
+        ${scoreRow(latest,'M','ミルク先',milkHits)}
+        ${scoreRow(teaGuess,'T','紅茶先',teaHits)}
+        ${math(T`${milkHits} + ${teaHits} = ${milkHits+teaHits}\ \text{杯正解（全8杯）}`,'w11-tea-live-score')}`;
     }
-    pick(i=>{score=[6,8][i];matches=counts.slice(score/2).reduce((sum,n)=>sum+n,0);chart();show();});
+    function chart(){
+      find('[data-tea-exact]').innerHTML=teaBars(threshold);
+      find('.w11-tea-axis').textContent='正解した杯数 · 下段はシミュレーションで出た回数';
+      root.querySelectorAll('[data-score]').forEach((col,i)=>{
+        col.insertAdjacentHTML('beforeend',`<small class="w11-draw-count" aria-label="試行の回数">${counts[i]}</small>`);
+        if(trials && i===milkHits) col.classList.add('w11-last-draw');
+      });
+      const terms=counts.slice(threshold/2);
+      const matches=terms.reduce((sum,n)=>sum+n,0);
+      find('[data-tea-frequency]').innerHTML=trials
+        ? `<span>${threshold}杯以上の割合（シミュレーション）</span>`+
+          math(T`\frac{${terms.join('+')}}{${trials}}\approx${f(matches/trials*100,2)}\%`)
+        : '';
+      find('[data-tea-status]').textContent=trials
+        ? `最後は${2*milkHits}杯正解。累計${trials}試行。`
+        : '';
+      find('[data-tea-theory]').textContent=`${threshold}杯以上の確率（理論値）`;
+      drawWork();
+    }
+    pick(i=>{threshold=[6,8][i];chart();show();});
     const show=staged(()=>{
-      const hits=tailsFrom(score), p=hits/teaTotal;
-      return [row('色のついた棒を足す',math(T`p=\frac{${score===6?'16+1':'1'}}{${teaTotal}}\approx${f(p*100,2)}\%`,'w11-substitution')),
-        row('5%と比べる',decision(p,score===6?'6杯以上は偶然でもよく出る。':'8杯正解は、順番を味で見分けられたという証拠になる。'))];
+      const hits=tailsFrom(threshold),p=hits/teaTotal;
+      return [row('色のついた棒を足す',math(T`p=\frac{${threshold===6?'16+1':'1'}}{${teaTotal}}\approx${f(p*100,2)}\%`,'w11-substitution')),
+        row('5%と比べる',decision(p,threshold===6?'6杯以上は偶然でもよく出る。':'8杯正解は、順番を味で見分けられたという証拠になる。'))];
     },['組合せ数を代入','5%と比較']);
+    const runButtons=[...root.querySelectorAll('[data-draw]')];
+    function draw(){
+      latest=teaPicks[Math.floor(Math.random()*teaPicks.length)];
+      milkHits=latest.filter(cup=>cup.startsWith('M')).length;
+      counts[milkHits]++;
+      trials++;
+    }
+    function stop(){
+      clearInterval(timer);
+      timer=0;
+      runButtons.forEach(button=>button.disabled=false);
+    }
     function run(n){
-      const draw = ()=>{
-        index=outcomes[Math.floor(Math.random()*teaTotal)]/2;
-        counts[index]++;trials++;matches+=Number(2*index>=score);
-      };
-      if (n===1){draw();chart();return;}
-      root.querySelectorAll('[data-draw]').forEach(button=>button.disabled=true);
+      if(n===1){draw();chart();return;}
+      runButtons.forEach(button=>button.disabled=true);
       timer=window.setInterval(()=>{
         for(let i=0;i<5;i++) draw();
         chart();
         if((n-=5)===0) stop();
       },65);
     }
-    function stop(){
-      clearInterval(timer);timer=0;
-      root.querySelectorAll('[data-draw]').forEach(button=>button.disabled=false);
-    }
-    root.querySelectorAll('[data-draw]').forEach(button=>button.addEventListener('click',()=>run(Number(button.dataset.draw))));
-    find('[data-reset]').addEventListener('click',()=>{stop();counts.fill(0);trials=matches=0;chart();});
+    runButtons.forEach(button=>button.addEventListener('click',()=>run(Number(button.dataset.draw))));
+    find('[data-reset]').addEventListener('click',()=>{stop();counts.fill(0);trials=0;chart();});
     chart();
   }
   function coin(){

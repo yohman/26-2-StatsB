@@ -190,6 +190,9 @@
       </div><div class="w11-tea-axis">正解した杯数</div></figure>`;
   }
   const teaIds=[1,2,3,4];
+  const teaCups=['M','T'].flatMap(group=>teaIds.map(i=>group+i));
+  const teaPicks=Array.from({length:2**teaCups.length},(_,mask)=>
+    teaCups.filter((_,i)=>mask & (1<<i))).filter(selected=>selected.length===4);
   const cupMark=(group,id,cls='')=>`<span class="w11-cup-mark ${group==='M'?'milk':'tea'} ${cls}">${group}${id}</span>`;
   function teaVerdict(){
     const cases=[...teaCases].reverse();
@@ -245,15 +248,12 @@
         note('M1を紅茶先、T1をミルク先と答えたので、間違いは2杯。'));
   }
   function teaSelections(){
-    const cups = ['M','T'].flatMap(group=>teaIds.map(i=>group+i));
-    const selections = Array.from({length:2**cups.length},(_,mask)=>
-      cups.filter((_,i)=>mask & (1<<i))).filter(selected=>selected.length===4);
     return `<div class="w11-tea-mini-legend">
       <span class="w11-milk-text">上段 実際はミルク先</span><span class="w11-tea-text">${ruby('下段 実際は紅茶先')}</span>
       <span>${ruby('● ミルク先と回答　○ 紅茶先と回答')}</span></div>
       <ol class="w11-tea-atlas" aria-label="8杯から選ぶ4杯の組合せ、全70通り">
-      ${selections.map(selected=>`<li aria-label="${selected.join('、')}" title="${selected.join('、')}">
-        ${cups.map(cup=>`<span aria-hidden="true" class="w11-tea-mini-cup ${cup[0]==='M'?'milk':'tea'}${selected.includes(cup)?' picked':''}"></span>`).join('')}
+      ${teaPicks.map(selected=>`<li aria-label="${selected.join('、')}" title="${selected.join('、')}">
+        ${teaCups.map(cup=>`<span aria-hidden="true" class="w11-tea-mini-cup ${cup[0]==='M'?'milk':'tea'}${selected.includes(cup)?' picked':''}"></span>`).join('')}
       </li>`).join('')}</ol>`;
   }
   function sixCorrectGrid(){
@@ -1074,5 +1074,5 @@
         anchor==='tea-conclusion'?[anchor,anchor]:[anchor])).filter(anchor=>anchor!=='tea-all-combinations'),
       sections:[downtownOpening(),...sections]};
   }
-  window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,coinTosses,coinCutoff,coinProbabilities,coinTail,f};
+  window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,teaCups,teaPicks,cupMark,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,coinTosses,coinCutoff,coinProbabilities,coinTail,f};
 })();
