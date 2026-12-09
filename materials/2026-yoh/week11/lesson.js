@@ -519,14 +519,21 @@
         <p class="w11-coin-key"><span>表 ${heads}回</span><span>裏 ${tosses-heads}回</span></p>
       </div>
       <div class="w11-coin-explanation">
-        <div class="w11-coin-bridge"><small>ブリストルの紅茶と同じ問い</small><p>偶然だけで、ここまで<ruby>偏<rt>かたよ</rt></ruby>る？</p></div>
-        ${reveal(1,`<p class="w11-coin-assume"><b>H₀</b>　公平なら、表の確率は50%。<br><small>100回投げると、平均で表は50回。</small></p>`)}
-        ${reveal(2,chart)}
-        ${reveal(3,`<p class="w11-coin-math-label">${ruby('二項分布')} <span>Binomial distribution · p.118</span></p>`+
-          math(T`\Pr(X=${heads}\mid H_0)=\binom{${tosses}}{${heads}}(0.5)^{${heads}}(0.5)^{${tosses-heads}}\approx${f(probabilities[heads]*100,4)}\%`,'w11-coin-prob'),'w11-coin-exact')}
-        ${reveal(4,`<p class="w11-coin-math-label">${heads}回以下の棒を足す</p>`+
-          math(T`\Pr(X\leq ${heads}\mid H_0)=\sum_{k=0}^{${heads}}\binom{${tosses}}{k}(0.5)^{${tosses}}`,'w11-coin-prob')+
-          math(T`=0.00175882\ldots\approx${f(tail*100)}\%`,'w11-coin-total'),'w11-coin-sum')}
+        <div class="w11-coin-bridge w11-coin-panel"><small>ブリストルの紅茶と同じ問い</small>
+          <p>公平なコインで、ここまで表が少なくなる？</p></div>
+        ${reveal(1,`<div class="w11-coin-hypotheses">
+          ${hypothesisPair(math(T`\pi=0.50`)+note('公平なコイン'),math(T`\pi<0.50`)+note('表が出にくいコイン'))}
+          ${note('π（パイ）は1回で表が出る確率。表が少ない側を、5%で検定する。')}
+        </div>`,'w11-coin-panel')}
+        ${reveal(2,chart+`<div class="w11-coin-calculations">
+          ${reveal(3,`<p class="w11-coin-math-label">${ruby('二項分布')} <span>Binomial distribution · p.118</span></p>`+
+            math(T`\Pr(X=${heads}\mid H_0)=\binom{${tosses}}{${heads}}(0.5)^{${heads}}(0.5)^{${tosses-heads}}\approx${f(probabilities[heads]*100,4)}\%`,'w11-coin-prob'),'w11-coin-exact')}
+          ${reveal(4,`<p class="w11-coin-math-label">公平だと仮定して、表が${heads}回以下になる確率（p値）</p>`+
+            math(T`\Pr(X\leq ${heads}\mid H_0)=\sum_{k=0}^{${heads}}\binom{${tosses}}{k}(0.5)^{${tosses}}`,'w11-coin-prob')+
+            math(T`=${f(tail,8)}\ldots\approx${f(tail*100)}\%`,'w11-coin-total'),'w11-coin-sum')}
+          ${reveal(5,verdict(`${f(tail*100)}% ＜ 5%　→　帰無仮説を棄却`,
+            `公平なコインで表が${heads}回以下になる確率は約${f(tail*100)}%。5%水準では、このコインは表が出にくいと判断する。`),'w11-coin-verdict')}
+        </div>`,'w11-coin-panel')}
       </div>
     </div>`;
   }
@@ -627,9 +634,9 @@
         teaVerdict(),
         'In the account we’re following, Bristol got all eight right. [Reveal the grid.] There are 70 complete ways to sort the cups at random. Just one gives this result. [Reveal the comparison.] Under H₀, the chance of doing this well is 1 in 70, about 1.43%. That falls below the 5% cutoff we chose before the tasting. [Reveal the conclusion.] We reject H₀, that she was sorting at random. The result is evidence she could taste the difference. Historical accounts disagree about the exact score. [Advance through four imagined results.] Each time, the bright gold represents exactly this score. The light gold represents higher scores. Count both to get the chance of doing at least this well by guessing. At six correct, it’s 17 out of 70. At four, 53. At two, 69. At zero, all 70. Only a perfect score clears the 5% rule. Next we’ll use the same idea to ask whether a coin’s result is unusual. Original experiment design: '+bookFisher+' · Accounts of the result: '+historyBristol,
         {theme:'w11-tea-verdict',head:false}),
-      slide('hypothesis','表が35回。少なすぎる？','Could a fair coin do this?','118・138–139',
+      slide('hypothesis','このコインは公平？','Are heads unusually rare?','118・138–142',
         coinExample(),
-        'Bristol’s result mattered because we knew how often random sorting could match it. The textbook opens Chapter 2, Section 4 with the same question in a new setting. Picture a friend who flips a coin a hundred times and gets 35 heads. The dots group what we actually saw. [Reveal H₀.] Start by assuming independent tosses of a fair coin. We’d average 50 heads. [Reveal the distribution.] Each bar is the chance of that many heads if we ran the full 100 tosses again. Here we are asking whether heads came up too rarely, so take 35 and every count below it. [Reveal the single bar.] Use the binomial formula from p.118. Choose which 35 of the 100 tosses came up heads, then multiply by 0.5 for each of those 35 heads and each of the 65 tails. This gives about 0.0864% for exactly 35 heads. [Reveal the sum.] Use that same calculation for each count from zero through 35 and add those bars. Every term has 100 factors of 0.5. The total is 0.00175882 as a probability, or about 0.18%. In Excel, BINOM.DIST(35,100,0.5,TRUE) calculates that same sum. In tea, unusual meant unusually many correct. Here it means unusually few heads. The book later shows how to look in both directions. Now take that question to the McDonald’s by Minami-Kashiwa Station. Imagine the menu claims that a small fries averages 150 grams.',
+        'Bristol’s result mattered because we could calculate what random sorting would produce. Apply the same reasoning to a coin. Our question is whether it lands heads less often than a fair coin. We toss it 100 times independently and see 35 heads. [Reveal the hypotheses.] Under H₀ the coin is fair, so the chance of heads is 50% on each toss. Under H₁ it is below 50%. We test the low side at 5%. [Reveal the distribution.] A fair coin averages 50 heads across 100 tosses. We ask how often it would give 35 or fewer. [Reveal the single bar.] Use the binomial formula from p.118 to find the chance of exactly 35 heads, about 0.0864%. [Reveal the sum.] Add the bars from zero through 35. Under the fair-coin assumption, the total is about 0.18%. In Excel, BINOM.DIST(35,100,0.5,TRUE) gives the same result. [Reveal the conclusion.] The p-value describes the chance of a result this low if the coin is fair. Since it is below 5%, we reject fairness in the direction of too few heads. A general test of fairness would check for unusually few or unusually many heads. Now imagine that a McDonald’s near Minami-Kashiwa Station claims its small fries average 150 grams. We will look for a difference in either direction.',
         {theme:'w11-coin-slide'}),
     );
   }
