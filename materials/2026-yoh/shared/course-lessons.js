@@ -385,7 +385,7 @@
     14:deck('期末試験',[],
       section('試験当日',
         slide('期末試験','Final examination','', '<p class="lesson-story">2027年1月13日（水）<br>10:40–12:20</p>'+note('範囲・形式・持ち込みはUNIPAの最新案内を確認。'),
-          'Use the official UNIPA announcement for the examination rules. The practice material is for preparation.','', 'dark')),
+          'Use the official UNIPA announcement for the examination rules. The practice material is for preparation.',undefined,'dark')),
       section('直前の確認',examReview,
         slide('使う道具を、問いから選ぶ','Review by topic','',
           '<p>確率 → 数える対象と条件を確認</p><p>推定・検定 → 母数と仮定を確認</p><p>回帰 → 係数と単位を読む</p>'+
