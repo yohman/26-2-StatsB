@@ -494,10 +494,11 @@
         }}))
     );
   }
+  const coinTosses=100, coinCutoff=35;
+  const coinProbabilities=Array.from({length:coinTosses+1},(_,k)=>M.choose(coinTosses,k)*.5**coinTosses);
+  const coinTail=coinProbabilities.slice(0,coinCutoff+1).reduce((sum,p)=>sum+p,0);
   function coinExample(){
-    const tosses=100, heads=35, center=tosses/2;
-    const probabilities=Array.from({length:tosses+1},(_,k)=>M.choose(tosses,k)*.5**tosses);
-    const tail=probabilities.slice(0,heads+1).reduce((sum,p)=>sum+p,0);
+    const tosses=coinTosses,heads=coinCutoff,center=tosses/2,probabilities=coinProbabilities,tail=coinTail;
     const x=k=>24+k*5.52, floor=163, height=p=>p/probabilities[center]*133;
     const bars=probabilities.map((p,k)=>`<rect x="${x(k)-2.4}" y="${floor-height(p)}" width="4.8" height="${height(p)}" class="${k===heads?'edge':k<heads?'lower':''}"/>`).join('');
     const chart=`<figure class="w11-coin-plot"><figcaption>公平なコインを100回投げたとき</figcaption>
@@ -532,7 +533,7 @@
             math(T`\Pr(X\leq ${heads}\mid H_0)=\sum_{k=0}^{${heads}}\binom{${tosses}}{k}(0.5)^{${tosses}}`,'w11-coin-prob')+
             math(T`=${f(tail,8)}\ldots\approx${f(tail*100)}\%`,'w11-coin-total'),'w11-coin-sum')}
           ${reveal(5,verdict(`${f(tail*100)}% ＜ 5%　→　帰無仮説を棄却`,
-            `公平なコインで表が${heads}回以下になる確率は約${f(tail*100)}%。5%水準では、このコインは表が出にくいと判断する。`),'w11-coin-verdict')}
+            `公平なコインで表が${heads}回以下になる確率は約${f(tail*100)}%。5%水準では、このコインは表が出にくいと判断する。`)+labLink('coin','100回投げて確かめる'),'w11-coin-verdict')}
         </div>`,'w11-coin-panel')}
       </div>
     </div>`;
@@ -636,7 +637,7 @@
         {theme:'w11-tea-verdict',head:false}),
       slide('hypothesis','このコインは公平？','Are heads unusually rare?','118・138–142',
         coinExample(),
-        'Bristol’s result mattered because we could calculate what random sorting would produce. Apply the same reasoning to a coin. Our question is whether it lands heads less often than a fair coin. We toss it 100 times independently and see 35 heads. [Reveal the hypotheses.] Under H₀ the coin is fair, so the chance of heads is 50% on each toss. Under H₁ it is below 50%. We test the low side at 5%. [Reveal the distribution.] A fair coin averages 50 heads across 100 tosses. We ask how often it would give 35 or fewer. [Reveal the single bar.] Use the binomial formula from p.118 to find the chance of exactly 35 heads, about 0.0864%. [Reveal the sum.] Add the bars from zero through 35. Under the fair-coin assumption, the total is about 0.18%. In Excel, BINOM.DIST(35,100,0.5,TRUE) gives the same result. [Reveal the conclusion.] The p-value describes the chance of a result this low if the coin is fair. Since it is below 5%, we reject fairness in the direction of too few heads. A general test of fairness would check for unusually few or unusually many heads. Now imagine that a McDonald’s near Minami-Kashiwa Station claims its small fries average 150 grams. We will look for a difference in either direction.',
+        'Bristol’s result mattered because we could calculate what random sorting would produce. Apply the same reasoning to a coin. Our question is whether it lands heads less often than a fair coin. We toss it 100 times independently and see 35 heads. [Reveal the hypotheses.] Under H₀ the coin is fair, so the chance of heads is 50% on each toss. Under H₁ it is below 50%. We test the low side at 5%. [Reveal the distribution.] A fair coin averages 50 heads across 100 tosses. We ask how often it would give 35 or fewer. [Reveal the single bar.] Use the binomial formula from p.118 to find the chance of exactly 35 heads, about 0.0864%. [Reveal the sum.] Add the bars from zero through 35. Under the fair-coin assumption, the total is about 0.18%. In Excel, BINOM.DIST(35,100,0.5,TRUE) gives the same result. [Reveal the conclusion.] The p-value describes the chance of a result this low if the coin is fair. Since it is below 5%, we reject fairness in the direction of too few heads. A general test of fairness would check for unusually few or unusually many heads. [Open the exploration.] Try one batch of 100 tosses, then repeat the batch 10,000 times. Point to how few trials land in the shaded tail. Now imagine that a McDonald’s near Minami-Kashiwa Station claims its small fries average 150 grams. We will look for a difference in either direction.',
         {theme:'w11-coin-slide'}),
     );
   }
@@ -1073,5 +1074,5 @@
         anchor==='tea-conclusion'?[anchor,anchor]:[anchor])).filter(anchor=>anchor!=='tea-all-combinations'),
       sections:[downtownOpening(),...sections]};
   }
-  window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,f};
+  window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,coinTosses,coinCutoff,coinProbabilities,coinTail,f};
 })();

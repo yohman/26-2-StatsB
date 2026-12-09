@@ -97,6 +97,153 @@
     find('[data-reset]').addEventListener('click',()=>{stop();counts.fill(0);trials=matches=0;chart();});
     chart();
   }
+  function coin(){
+    const {coinTosses:tosses,coinCutoff:cutoff,coinProbabilities:probabilities,coinTail:tail}=W;
+    const counts=Array(tosses+1).fill(0);
+    const number=new Intl.NumberFormat('ja-JP',{maximumFractionDigits:1});
+    const countText=n=>number.format(n);
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let trials=0,hits=0,timer=0;
+    document.body.classList.add('w11-coin-lab');
+    document.title='Week 11 · 公平なコインを100回投げる';
+    root.innerHTML=`<header>
+        <h1>公平なコインで、表が${cutoff}回以下？</h1>
+        <p class="w11-lab-en">How rare are 35 heads or fewer?</p>
+      </header>
+      <p class="w11-coin-instructions"><b>1試行＝${tosses}回投げる</b><span>1回ごとに表が出る確率は50%</span></p>
+      <div class="w11-switches w11-coin-controls" aria-label="コイン投げの操作">
+        <button type="button" data-coin-run="1">100回投げる</button>
+        <button type="button" data-coin-run="100">100試行</button>
+        <button type="button" data-coin-run="10000">10,000試行</button>
+        <button type="button" data-coin-reset>記録を消す</button>
+      </div>
+      <div class="w11-coin-lab-grid">
+        <section class="w11-coin-sample" aria-label="最後の100回のコイン投げ">
+          <p class="w11-coin-lab-label">最後の試行</p>
+          <p class="w11-coin-sample-count"><b data-coin-heads>—</b><span> / ${tosses}回が表</span></p>
+          <div class="w11-coin-faces" data-coin-faces role="img" aria-label="まだコインを投げていません">
+            ${Array.from({length:tosses},()=>'<span aria-hidden="true"></span>').join('')}
+          </div>
+          <div class="w11-coin-legend"><span><i class="heads"></i>表</span><span><i class="tails"></i>裏</span></div>
+        </section>
+        <section class="w11-coin-lab-chart" aria-label="100回投げたときの表の回数の分布">
+          <div data-coin-histogram></div>
+          <div class="w11-coin-legend">
+            <span><i class="simulated"></i>シミュレーション</span>
+            <span><i class="theory"></i>二項分布</span>
+            <span><i class="threshold"></i>表${cutoff}回以下</span>
+          </div>
+          <dl class="w11-coin-summary">
+            <div><dt>シミュレーションで${cutoff}回以下</dt>
+              <dd><b data-coin-empirical>—</b><small data-coin-frequency>0 / 0試行</small></dd></div>
+            <div><dt>公平なコインで${cutoff}回以下</dt>
+              <dd><b>${percent(tail)}</b><small>1万試行で平均約${Math.round(tail*10000)}回</small></dd></div>
+          </dl>
+        </section>
+      </div>
+      <p class="w11-run-note" data-coin-status role="status"></p>
+      <details class="w11-coin-details"><summary>二項分布の計算を見る</summary>
+        ${math(T`\Pr(X\leq ${cutoff}\mid H_0)=\sum_{k=0}^{${cutoff}}\binom{${tosses}}{k}(0.5)^{${tosses}}\approx ${f(tail*100,4)}\%`)}
+        <p>公平なコインを${tosses}回投げたとき、表が${cutoff}回以下になる確率。</p>
+        <footer>教科書 pp.118・138–142</footer>
+      </details>`;
+    const runButtons=[...root.querySelectorAll('[data-coin-run]')];
+    const faces=find('[data-coin-faces]'),dots=[...faces.children];
+    const status=find('[data-coin-status]');
+    const sample=()=>Array.from({length:tosses},()=>Math.random()<.5);
+    const headsIn=flips=>flips.reduce((sum,heads)=>sum+Number(heads),0);
+    function showSample(flips,n=flips.length){
+      let heads=0;
+      dots.forEach((dot,i)=>{
+        dot.className=i<n?(flips[i]?'heads':'tails'):'';
+        if(i<n&&flips[i])heads++;
+      });
+      find('[data-coin-heads]').textContent=n===0?'—':heads;
+      faces.setAttribute('aria-label',n?`${n}回中、表${heads}回、裏${n-heads}回`:'まだコインを投げていません');
+    }
+    function record(flips){
+      const heads=headsIn(flips);
+      counts[heads]++;
+      trials++;
+      if(heads<=cutoff)hits++;
+    }
+    function drawChart(){
+      const rate=counts.map(n=>trials?n/trials:0);
+      const first=counts.findIndex(n=>n>0),last=counts.findLastIndex(n=>n>0);
+      const min=first<0?20:Math.max(0,Math.min(20,first-2));
+      const max=Math.min(tosses,Math.max(80,last+2));
+      const step=(652-53)/(max-min+1),base=220;
+      const ceiling=Math.ceil(Math.max(...rate,...probabilities)*20)/20;
+      const x=k=>53+(k-min+.5)*step;
+      const y=p=>base-p/ceiling*184;
+      const values=Array.from({length:max-min+1},(_,i)=>min+i);
+      const ticks=[min,30,cutoff,50,60,70,max];
+      find('[data-coin-histogram]').innerHTML=`<svg viewBox="0 0 676 267" role="img"
+        aria-label="公平なコインを${tosses}回投げる試行を${trials}回。表${cutoff}回以下は${hits}試行。曲線は二項分布。">
+        <rect x="53" y="36" width="${x(cutoff)+step/2-53}" height="184" class="w11-coin-tail-area"/>
+        ${[0,.5,1].map(r=>`<path d="M53 ${y(r*ceiling)}H652" class="w11-coin-chart-grid"/>
+          <text x="45" y="${y(r*ceiling)+4}" text-anchor="end">${countText(r*ceiling*100)}%</text>`).join('')}
+        ${values.filter(k=>counts[k]).map(k=>`<rect x="${x(k)-step*.4}" y="${y(rate[k])}"
+          width="${step*.8}" height="${base-y(rate[k])}" class="w11-coin-bin${k<=cutoff?' in-tail':''}">
+          <title>表${k}回：${countText(counts[k])}試行（${percent(rate[k])}）</title></rect>`).join('')}
+        <polyline class="w11-coin-theory" points="${values.map(k=>`${x(k)},${y(probabilities[k])}`).join(' ')}"/>
+        <path d="M${x(cutoff)+step/2} 36V220" class="w11-coin-tail-line"/>
+        ${ticks.map(k=>`<text x="${x(k)}" y="238" text-anchor="middle"${k===cutoff?' class="w11-coin-cutoff"':''}>${k}</text>`).join('')}
+        <text x="53" y="22">試行の割合</text>
+        <text x="652" y="258" text-anchor="end">表の回数（1試行あたり）</text>
+      </svg>`;
+      find('[data-coin-empirical]').textContent=trials?percent(hits/trials):'—';
+      find('[data-coin-frequency]').textContent=`${countText(hits)} / ${countText(trials)}試行`;
+    }
+    function stop(){
+      clearTimeout(timer);
+      timer=0;
+      runButtons.forEach(button=>button.disabled=false);
+    }
+    function run(amount){
+      if(timer)return;
+      runButtons.forEach(button=>button.disabled=true);
+      status.textContent=amount===1?`${tosses}回投げています…`:`${countText(amount)}試行を追加しています…`;
+      if(amount===1){
+        const flips=sample();
+        let shown=0;
+        function tick(){
+          shown=motion.matches?tosses:Math.min(shown+10,tosses);
+          showSample(flips,shown);
+          if(shown<tosses){timer=setTimeout(tick,135);return;}
+          record(flips);
+          drawChart();
+          status.textContent=`表は${headsIn(flips)}回。ヒストグラムに1試行を追加しました。`;
+          stop();
+        }
+        tick();
+        return;
+      }
+      let remaining=amount;
+      const chunk=motion.matches?amount:Math.ceil(amount/25);
+      function tick(){
+        const n=Math.min(chunk,remaining);
+        let flips;
+        for(let i=0;i<n;i++){
+          flips=sample();
+          record(flips);
+        }
+        remaining-=n;
+        showSample(flips);
+        drawChart();
+        if(remaining){timer=setTimeout(tick,48);return;}
+        status.textContent=`${countText(amount)}試行を追加しました。表が${cutoff}回以下は累計${countText(hits)}試行。`;
+        stop();
+      }
+      tick();
+    }
+    runButtons.forEach(button=>button.addEventListener('click',()=>run(Number(button.dataset.coinRun))));
+    find('[data-coin-reset]').addEventListener('click',()=>{
+      stop();counts.fill(0);trials=0;hits=0;showSample([]);drawChart();
+      status.textContent='記録を消しました。';
+    });
+    drawChart();
+  }
   function spread(){
     let data=[...friesSample], s=W.oneT(data,friesTarget);
     layout('平均144 gのまま、ばらつきを変える','Same mean, different t',
@@ -160,7 +307,7 @@
     pick(i=>{n=surveySizes[i];draw();});
     draw();
   }
-  ({test:spread,proportions}[mode] || tea)();
+  ({coin,test:spread,proportions}[mode] || tea)();
   if (window.parent!==window) new ResizeObserver(()=>{
     parent.postMessage({type:'statsb-future-lab-height',height:Math.ceil(root.getBoundingClientRect().height)+16},location.origin);
   }).observe(root);
