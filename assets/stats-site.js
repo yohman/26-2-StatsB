@@ -799,6 +799,40 @@ function explorationFrame(week,item,url) {
   return `<iframe class="exploration-frame" title="${escapeHtml(item.ja)}" src="${escapeHtml(destination.href)}" allowfullscreen></iframe>`;
 }
 
+const explorationTopics = {
+  1: ['Inference & probability', '推測と確率'],
+  2: ['Random variables', '確率変数'],
+  3: ['Binomial & Poisson', '二項・ポアソン分布'],
+  4: ['Discrete practice', '離散分布の演習'],
+  5: ['Normal distribution', '正規分布'],
+  6: ['Sample means & t', '標本平均とt分布'],
+  7: ['Variance & Z / t', '分散とZ・t'],
+  8: ['Point estimation', '点推定'],
+  9: ['Confidence intervals', '信頼区間'],
+  10: ['Interval practice', '区間推定の演習'],
+  11: ['Hypothesis tests', '仮説検定'],
+  12: ['Regression', '回帰分析'],
+  13: ['Interpretation & review', '結果の解釈と復習']
+};
+
+function setupExplorationSidebar(menu,hasActivity) {
+  const sidebar = menu.closest('aside');
+  const toggle = document.querySelector('[data-exploration-toggle]');
+  const current = menu.querySelector('[aria-current="page"]');
+  const show = visible => {
+    sidebar.hidden = !visible;
+    toggle.setAttribute('aria-expanded',String(visible));
+    if (!visible || !current) return;
+    const link = current.getBoundingClientRect();
+    const bounds = menu.getBoundingClientRect();
+    if (link.top < bounds.top) menu.scrollTop += link.top - bounds.top;
+    if (link.bottom > bounds.bottom) menu.scrollTop += link.bottom - bounds.bottom;
+  };
+  toggle.hidden = false;
+  show(!hasActivity || !matchMedia('(max-width: 740px)').matches);
+  toggle.addEventListener('click',()=>show(sidebar.hidden));
+}
+
 function renderExplorations(weeks,root) {
   const url = new URL(location.href);
   const {previewAll} = agendaPreviewMode(url);
@@ -816,13 +850,19 @@ function renderExplorations(weeks,root) {
   if (item) back.searchParams.set('activity',`w${week.week}-${item.mode}`);
   agenda.href=back.href;
   const menu = document.querySelector('[data-exploration-menu]');
-  menu.innerHTML=available.map(row=>`<details${row===week?' open':''}><summary><b>${String(row.week).padStart(2,'0')}</b>
-      ${bilingual(escapeHtml(row.title_en),escapeHtml(row.title_ja))}</summary><ul>
-      ${catalog.weeks[row.week].map(entry=>{
+  menu.innerHTML=available.map(row=>{
+    const [en,ja] = explorationTopics[row.week] || [row.title_en,row.title_ja];
+    return `<details${row===week?' open data-current-week':''}>
+      <summary><span class="exploration-week-number">${String(row.week).padStart(2,'0')}</span>
+        <span>${bilingual(escapeHtml(en),escapeHtml(ja))}</span></summary>
+      <ul>${catalog.weeks[row.week].map(entry=>{
         const target=catalog.href(url,row.week,entry.mode,url);
         return `<li><a href="${escapeHtml(target)}"${entry===item?' aria-current="page"':''}>
           ${bilingual(escapeHtml(entry.en),escapeHtml(entry.ja))}</a></li>`;
-      }).join('')}</ul></details>`).join('');
+      }).join('')}</ul>
+    </details>`;
+  }).join('');
+  setupExplorationSidebar(menu,Boolean(item));
   if (!item) {
     root.innerHTML=`<p>${bilingual('Choose an available week from the menu.','メニューから公開済みの週を選んでください。')}</p>`;
     return;
@@ -836,10 +876,6 @@ function renderExplorations(weeks,root) {
   const part=url.searchParams.get('part');
   if (part==='continuous') root.querySelector('#w2-measure-tab')?.click();
   if (part==='dice'||part==='lottery') root.querySelector(`[data-example="${part}"]`)?.click();
-  const currentLink = menu.querySelector('[aria-current="page"]');
-  if (currentLink && currentLink.getBoundingClientRect().bottom > menu.getBoundingClientRect().bottom) {
-    menu.scrollTop += currentLink.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom;
-  }
 }
 
 async function loadAgenda() {

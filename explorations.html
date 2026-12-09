@@ -7,25 +7,29 @@
   <title>統計学B · やってみる</title>
   <link rel="icon" href="favicon.svg">
   <link rel="stylesheet" href="assets/stats-styles.css?v=exploration-pages">
-  <link rel="stylesheet" href="assets/exploration-catalog.css?v=1">
+  <link rel="stylesheet" href="assets/exploration-catalog.css?v=quiet-menu">
   <script src="assets/preview-access.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
 </head>
 <body class="exploration-page">
   <header class="exploration-top">
+    <button class="exploration-menu-toggle" type="button" aria-controls="exploration-sidebar"
+        aria-expanded="false" data-exploration-toggle hidden>
+      <span class="exploration-menu-icon" aria-hidden="true"></span>
+      <span class="lang-ja">週一覧</span><span class="lang-en">Weeks</span>
+    </button>
     <a data-exploration-back href="agenda.html"><span aria-hidden="true">←</span> <span class="lang-ja">授業予定へ戻る</span><span class="lang-en">Back to agenda</span></a>
     <a class="exploration-course" href="index.html">2026–2 Statistics B</a>
     <button class="language-toggle" type="button" data-language-toggle aria-label="Switch to English">EN</button>
   </header>
   <div class="exploration-layout">
-    <details class="exploration-side" open>
-      <summary><span class="lang-ja">やってみる</span><span class="lang-en">Explore</span></summary>
+    <aside class="exploration-side" id="exploration-sidebar" hidden>
       <nav data-exploration-menu aria-label="週別の探索 / Explorations by week"></nav>
-    </details>
+    </aside>
     <main class="exploration-content" data-exploration-content><p>読み込み中…</p></main>
   </div>
   <script src="assets/exploration-catalog.js?v=course-navigation"></script>
-  <script src="assets/stats-site.js?v=course-layout"></script>
+  <script src="assets/stats-site.js?v=quiet-menu"></script>
   <link rel="stylesheet" href="assets/week5-stopwatch.css?v=20261026-bell">
   <script src="assets/week5-stopwatch.js?v=20261026-bell"></script>
   <link rel="stylesheet" href="assets/week5-explorations.css?v=20261028-aligned">
