@@ -32,7 +32,7 @@
   const math = (formula,cls='') => {
     const markup = window.temml.renderToString(formula,{
       displayMode:true,
-      trust:context=>context.command==='\\class' && /^w11-eq-(num|den|symbol|pool|sizes|result)$/.test(context.class)
+      trust:context=>context.command==='\\class' && /^w11-eq-(num|den|symbol|pool|sizes|result|company-one|company-two)$/.test(context.class)
     });
     return `<div class="w11-math ${cls}">${markup}</div>`;
   };
@@ -634,9 +634,9 @@
     `<div data-fact="${focus}"><dt>${ruby(label)}</dt><dd>${value} <small>${unit}</small></dd></div>`).join('')}</dl>`;
   const statEquation = (label,formula) => `<div class="w11-stat-equation"><span>${label}</span>${math(formula)}</div>`;
   function statWork(facts,formula,steps,start=0){
-    return `<div class="w11-stat-work">
-      ${statFacts(facts)}
-      ${keyFormula(formula)}
+    return `<div class="w11-derivation w11-stat-work">
+      <div class="w11-derivation-symbol">${keyFormula(formula)}</div>
+      <div class="w11-source-rail">${statFacts(facts)}</div>
       <div class="w11-stat-replace">${steps.map(([focus,filled,caption],i)=>
         reveal(start+i+1,`<div data-focus="${focus}">${statEquation(focus==='result'?'計算':'代入',filled)}<p>${caption}</p></div>`,
           'w11-stat-calc')).join('')}</div>
@@ -769,7 +769,7 @@
         "The numerator is our sample average minus the claimed average. The denominator puts the gap in standard-error units. We estimate the standard error from these eight weights because the population variance is unknown.",{theme:'w11-formula'}),
       worked(6,'t-insert',`${s.mean} g と ${s.mu} g を、t に入れる`,'From sample to test statistic','145',
         tSubstitution(s),
-        `The four values from our claim and our weigh-ins are across the top. [Reveal the first substitution.] 144 grams minus the claimed 150 gives −6 grams. [Reveal the second substitution.] The square root of the sample variance divided by eight is about ${f(s.se,4)} grams. [Reveal t.] Divide the gap by that standard error. t is about ${f(s.stat,3)}. Now we know where to put it on the curve.`,
+        `The four values from our claim and our weigh-ins sit beside the formula. [Reveal the first substitution.] 144 grams minus the claimed 150 gives −6 grams. [Reveal the second substitution.] The square root of the sample variance divided by eight is about ${f(s.se,4)} grams. [Reveal t.] Divide the gap by that standard error. t is about ${f(s.stat,3)}. Now we know where to put it on the curve.`,
         {theme:'w11-stat-slide'}),
       worked(7,'t-decision',`t = ${f(s.stat,3)} は、どこに落ちる？`,'Decision at the 5% level','142・145',
         `<div class="w11-large-plot">${curve({df:s.df,stat:s.stat})}</div>`+
@@ -858,17 +858,29 @@
   }
   function zPrep(data,s,start=0){
     const [x1,n1,x2,n2]=data;
-    return keyFormula(poolFormula)+note('帰無仮説のもとでは、2社に共通する比率 p を使う。')+
-      statFacts([[`${surveyLabels[0]}（満足 / 回答）`,`${x1} / ${n1}`,'人'],
-        [`${surveyLabels[1]}（満足 / 回答）`,`${x2} / ${n2}`,'人']])+
-      `<div class="w11-proportion-prep">
-        ${reveal(start+1,`<div class="w11-two-rates">${[[x1,n1,s.p1],[x2,n2,s.p2]].map(([yes,n,rate],i)=>
-          `<div><small>${surveyLabels[i]}</small>${math(T`p_${i+1}=\frac{${yes}}{${n}}=${f(rate)}`)}</div>`).join('')}</div>`)}
-        <div class="w11-pool-replace">
-          ${reveal(start+2,statEquation('代入',T`p=\frac{${n1}\times${f(s.p1)}+${n2}\times${f(s.p2)}}{${n1}+${n2}}`),'w11-stat-calc')}
-          ${reveal(start+3,statEquation('計算',T`p=\frac{${x1}+${x2}}{${n1}+${n2}}=\frac{${x1+x2}}{${n1+n2}}=${f(s.pooled)}`),'w11-stat-calc')}
-        </div>
-      </div>`;
+    const first=term=>T`\class{w11-eq-company-one}{${term}}`;
+    const second=term=>T`\class{w11-eq-company-two}{${term}}`;
+    const pooled=(left,right,a,b)=>T`p=\frac{${first(left)}+${second(right)}}{${first(a)}+${second(b)}}`;
+    return `<div class="w11-derivation w11-pool-work">
+      <div class="w11-derivation-symbol">
+        ${keyFormula(pooled('n_1p_1','n_2p_2','n_1','n_2'))}
+        ${note('帰無仮説のもとでは、2社に共通する比率 p を使う。')}
+      </div>
+      <div class="w11-source-rail w11-pool-sources">
+        ${[[x1,n1,s.p1,'one'],[x2,n2,s.p2,'two']].map(([yes,n,rate,company],i)=>
+          `<section class="w11-pool-source">
+            <h3 class="w11-eq-company-${company}">${surveyLabels[i]}</h3>
+            <div class="w11-pool-source-slot">
+              <p class="w11-pool-count"><b>${yes}</b> / ${n} <small>人が満足</small></p>
+              ${reveal(start+1,math(T`p_${i+1}=\frac{${yes}}{${n}}=${f(rate)}`))}
+            </div>
+          </section>`).join('')}
+      </div>
+      <div class="w11-stat-replace">
+        ${reveal(start+2,statEquation('代入',pooled(T`${n1}\times${f(s.p1)}`,T`${n2}\times${f(s.p2)}`,n1,n2)),'w11-stat-calc')}
+        ${reveal(start+3,statEquation('計算',T`${pooled(x1,x2,n1,n2)}=\frac{${x1+x2}}{${n1+n2}}=\class{w11-eq-result}{${f(s.pooled)}}`),'w11-stat-calc')}
+      </div>
+    </div>`;
   }
   function zSubstitution(data,s,start=0){
     const [,n1,,n2]=data, num='p_2-p_1', rates=f(s.p2)+'-'+f(s.p1), p=f(s.pooled), gap=f(s.p2-s.p1);
@@ -932,7 +944,7 @@
         "Find 0.02500 inside the standard normal table. Row 1.9 and column .06 give 1.96. Because we’re testing for a difference in either direction, the two cutoffs are −1.96 and +1.96. [Reveal the table and cutoffs.] Now we can compute the observed z for the survey."),
       worked(6,'pool','2社を合わせた比率 p','Pooled proportion','147–148',
         zPrep(survey,s),
-        `Start with the formula for the pooled proportion. Under H₀ we estimate one common satisfaction rate for McDonald’s and MOS Burger. [Reveal the separate rates.] We use these two rates separately when we take the difference. [Reveal the substitution.] In the pooled formula, multiplying each rate by its sample size gives its yes count. [Reveal the result.] Combine ${x1+x2} yes answers across ${n1+n2} customers. The pooled p of ${f(s.pooled)} goes in the denominator of z on the next slide.`),
+        `Start with the formula for the pooled proportion. The blue terms belong to McDonald’s and the violet terms to MOS Burger. Under H₀ we estimate one common satisfaction rate. [Reveal the separate rates.] We use these two rates separately when we take the difference. [Reveal the substitution.] In the pooled formula, multiplying each rate by its sample size gives its yes count. [Reveal the result.] Combine ${x1+x2} yes answers across ${n1+n2} customers. The pooled p of ${f(s.pooled)} goes in the denominator of z on the next slide.`),
       worked(6,'z-insert','検定統計量 z','Two-proportion z statistic','147',
         zSubstitution(survey,s),
         `Start with the whole formula. The top is the observed gap and the square root below is its standard error under H₀. [Reveal the top.] Subtract McDonald’s ${rate1}% from MOS Burger’s ${rate2}%. [Reveal the pooled rate.] Replace both occurrences of p in p times one minus p. [Reveal the sample sizes.] Now replace the two n’s. The full square root is the standard error. [Reveal z.] We divide the eight-point difference by that error and get ${f(s.stat,3)}.`,
