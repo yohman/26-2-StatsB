@@ -293,21 +293,23 @@ function eventGridMarkup() {
 
 function montyHallMarkup() {
   return `<div class="monty-game" data-monty-game>
-    <div class="monty-intro"><div><p class="monty-kicker">${bilingual('Three doors. One prize.', '3つのドア、1つの当たり')}</p><h4>${bilingual('Monty Hall', 'モンティ・ホール')}</h4></div><p>${bilingual('Find the robot. Pick a door; the host opens a different door hiding a goat. Then decide whether to stay or switch.', 'ロボットを探そう。1つ選ぶと、司会者がヤギのドアを開けます。最後に、そのままにするか変更するかを決めます。')}</p></div>
+    <header class="monty-intro"><h4>${bilingual('Monty Hall', 'モンティ・ホール')}</h4><p>${bilingual('Find the robot. Pick a door; the host opens a different door hiding a goat. Then decide whether to stay or switch.', 'ロボットを探そう。1つ選ぶと、司会者がヤギのドアを開けます。最後に、そのままにするか変更するかを決めます。')}</p></header>
     <div class="monty-play-grid"><div class="monty-stage">
       <p class="monty-prompt" data-monty-prompt aria-live="polite">好きなドアを1つ選んでください。</p>
       <div class="monty-doors" role="group" aria-label="Three doors">${[1, 2, 3].map(number => `<button type="button" class="monty-door" data-monty-door="${number - 1}" aria-label="ドア${number}を選ぶ"><span class="monty-door-number">0${number}</span><span class="monty-door-face" aria-hidden="true"><span class="monty-door-symbol">?</span><span class="monty-door-handle"></span></span><span class="monty-door-caption" data-monty-caption>ドア ${number}</span></button>`).join('')}</div>
       <div class="monty-feedback-slot"><div class="monty-decision" data-monty-decision hidden><button type="button" data-monty-choice="stay">${bilingual('Stay with the first door', '最初のドアのまま')}</button><button type="button" data-monty-choice="switch">${bilingual('Switch to the other door', 'もう一方へ変更')}</button></div>
       <div class="monty-outcome" data-monty-outcome hidden><span class="monty-outcome-mark" data-monty-mark aria-hidden="true"></span><div><strong data-monty-result-title></strong><p data-monty-result></p></div><button type="button" data-monty-again>${bilingual('Next →', '次へ →')}</button></div></div>
+    </div>
+    <div class="monty-results"><div class="monty-results-head"><h5>${bilingual('Stay or switch?', 'そのまま？ 変更？')}</h5><p><strong data-monty-total>0</strong> ${bilingual('games played', '回プレイ')}</p></div>
       <div class="monty-batch"><label>${bilingual('Strategy', '作戦')} <select data-monty-strategy><option value="stay">そのまま</option><option value="switch">変更する</option></select></label><label>${bilingual('Number of games', '繰り返す回数')} <input type="number" data-monty-count min="1" max="10000" step="1" value="100" inputmode="numeric"></label><button type="button" data-monty-go>${bilingual('Run →', '実行する →')}</button><button type="button" class="monty-reset" data-monty-reset>${bilingual('Reset', 'リセット')}</button></div>
       <p class="monty-batch-status" data-monty-status aria-live="polite"></p>
-    </div>
-    <div class="monty-results"><div class="monty-results-head"><div><p class="monty-kicker">${bilingual('Results', '実験結果')}</p><h5>${bilingual('How does the win rate change?', '勝率はどう変わる？')}</h5></div><p><strong data-monty-total>0</strong> ${bilingual('games played', '回プレイ')}</p></div>
       <div class="monty-scoreline"><span>${bilingual('Overall win rate', '全体の勝率')} <strong data-monty-overall>—</strong></span><span><strong data-monty-wins>0</strong> ${bilingual('wins', '勝')}</span><span><strong data-monty-losses>0</strong> ${bilingual('losses', '敗')}</span></div>
       <div class="monty-chart-head"><strong>${bilingual('Cumulative win rate by strategy', '作戦ごとの累積勝率')}</strong><span>${bilingual('X: games played · Y: win rate', '横軸：試した回数　縦軸：当たった割合')}</span></div>
       <div class="monty-line-wrap"><svg class="monty-line-chart" data-monty-line-chart viewBox="0 0 760 225" role="img" aria-labelledby="monty-chart-title monty-chart-desc"><title id="monty-chart-title">作戦ごとの累積勝率</title><desc id="monty-chart-desc" data-monty-chart-desc>まだ結果がありません。</desc></svg></div>
       <div class="monty-chart-legend"><span class="monty-legend-stay">${bilingual('Line: stay', '線：そのまま')} <strong data-monty-stay-summary>—</strong></span><span class="monty-legend-switch">${bilingual('Line: switch', '線：変更する')} <strong data-monty-switch-summary>—</strong></span><span class="monty-legend-win">${bilingual('Dot: win', '点：勝ち')}</span><span class="monty-legend-loss">${bilingual('Dot: loss', '点：負け')}</span></div>
-      <p class="monty-theory">${bilingual('Theoretical win rate: stay', '理論上の勝率：そのまま')} <strong>${bilingual('about 33%', '約33%')}</strong> ／ ${bilingual('switch', '変更する')} <strong>${bilingual('about 67%', '約67%')}</strong>${bilingual('. Results vary with only a few games.', '。少ない回数では結果がばらつきます。')}</p>
+      <details class="monty-benchmark" data-monty-benchmark>
+      <summary>${bilingual('Compare with the theory','理論値と比べる')}</summary>
+      <p class="monty-theory">${bilingual('Theoretical win rate: stay', '理論上の勝率：そのまま')} <strong>${bilingual('about 33%', '約33%')}</strong> ／ ${bilingual('switch', '変更する')} <strong>${bilingual('about 67%', '約67%')}</strong>${bilingual('. Results vary with only a few games.', '。少ない回数では結果がばらつきます。')}</p></details>
       <div class="monty-winloss"><div><strong>${bilingual('Wins and losses', '勝ちと負けの内訳')}</strong><span>${bilingual('All games so far', 'これまでの全ゲーム')}</span></div><div class="monty-winloss-track" role="img" aria-label="まだ結果がありません" data-monty-winloss><span class="monty-win-fill" data-monty-win-bar></span><span class="monty-loss-fill" data-monty-loss-bar></span></div><div class="monty-winloss-key"><span>● ${bilingual('Wins', '勝ち')} <strong data-monty-win-count>0</strong></span><span>● ${bilingual('Losses', '負け')} <strong data-monty-loss-count>0</strong></span></div></div>
     </div></div>
   </div>`;
@@ -476,7 +478,7 @@ function distributionSimulationMarkup(type) {
 }
 
 
-function liveClassMarkup(){return `<section class="live-class-intro" style="padding:clamp(20px,4vw,50px);background:#f8f5ed;border:1px solid #cedbd2;border-radius:16px"><p style="font-size:13px;letter-spacing:.15em">OUR CLASS · OUR DATA</p><h3 style="font-size:clamp(30px,5vw,54px);line-height:1.2">ぴったり1秒。<br>クラスの記録で、統計を。</h3><p>名前を入れてプレイ。練習は何回でも、本番は1回だけ。<br>クラス全員を母集団に、ランダムに選んだ5人の記録で演習します。</p><a class="explore-link" style="display:inline-block;padding:16px 25px;background:#173d43;color:white;text-decoration:none;border-radius:8px" href="https://statsb-live-stopwatch.ykawano421126.chatgpt.site/" target="_blank" rel="noopener">ライブ教室を開く / Open live class ↗</a><details style="margin-top:25px"><summary>先生の進め方 / Teaching flow</summary><ol><li>先生のサインイン → クラスを作る。</li><li>クラスの参加リンクを共有。学生は名前を入れるだけ。</li><li>学生は練習後、本番を1回だけ計測して送信。</li><li>ダッシュボードを投影。名前と時間をラベル付きの円で表示。母平均はまだ公開しない。</li><li>全員そろったら「受付を終了して、5人を選ぶ」。オレンジで強調した5人が今回の標本。</li><li>冒頭は5人の平均だけを予想し、全員の平均は隠したまま講義へ。</li><li>講義で平均・不偏分散を学んだら、同じ教室に戻る。「答え合わせを始める」から一段ずつ確認し、「クラスの平均を公開して比較」へ。別の5人でも比べられます。</li><li>表の学習後、「5人の平均を標準化」へ。5人の平均のZ → 1人のZ → 5人の平均のTの順に進みます。同じ「次へ」で、対象・公式・計算・答え・表・面積を一画面ずつ確認。最後に3つを比較。</li></ol><p>管理リンクは保存して、学生には参加リンクだけを共有してください。表示名はニックネームでOK。氏名・学籍番号は不要です。</p><p>Z・Tは、クラスの数値を基準にした独立な正規モデルで練習します。実際の5人の重複なし抽出の確率ではありません。1人のZでは、クラスで実際に数えた割合も比較できます。</p></details></section>`;}
+function liveClassMarkup(){return `<section class="live-class-intro"><div class="live-class-time" aria-hidden="true">1.000000<span> s</span></div><header><h3>ぴったり1秒。</h3><p>名前を入れてプレイ。練習は何回でも、本番は1回だけ。<br>クラス全員を母集団に、ランダムに選んだ5人の記録で演習します。</p><a class="explore-link" href="https://statsb-live-stopwatch.ykawano421126.chatgpt.site/" target="_blank" rel="noopener">ライブ教室を開く / Open live class ↗</a></header><details><summary>先生の進め方 / Teaching flow</summary><ol><li>先生のサインイン → クラスを作る。</li><li>クラスの参加リンクを共有。学生は名前を入れるだけ。</li><li>学生は練習後、本番を1回だけ計測して送信。</li><li>ダッシュボードを投影。名前と時間をラベル付きの円で表示。母平均はまだ公開しない。</li><li>全員そろったら「受付を終了して、5人を選ぶ」。オレンジで強調した5人が今回の標本。</li><li>冒頭は5人の平均だけを予想し、全員の平均は隠したまま講義へ。</li><li>講義で平均・不偏分散を学んだら、同じ教室に戻る。「答え合わせを始める」から一段ずつ確認し、「クラスの平均を公開して比較」へ。別の5人でも比べられます。</li><li>表の学習後、「5人の平均を標準化」へ。5人の平均のZ → 1人のZ → 5人の平均のTの順に進みます。同じ「次へ」で、対象・公式・計算・答え・表・面積を一画面ずつ確認。最後に3つを比較。</li></ol><p>管理リンクは保存して、学生には参加リンクだけを共有してください。表示名はニックネームでOK。氏名・学籍番号は不要です。</p><p>Z・Tは、クラスの数値を基準にした独立な正規モデルで練習します。実際の5人の重複なし抽出の確率ではありません。1人のZでは、クラスで実際に数えた割合も比較できます。</p></details></section>`;}
 
 function explorationList(week) {
   const items = window.StatsExplorations?.weeks[week] || [];
@@ -775,11 +777,12 @@ function explorationFrame(week,item,url) {
   const folder = 'materials/2026-yoh/';
   let frame;
   if (item.demo) frame = `${folder}shared/course-slides.html?week=${week}&view=exploration&demo=${item.demo}`;
-  else if (week === 6) frame = `${folder}week06/explore.html?mode=${item.mode}&v=20261209-catalog`;
-  else if (week === 9) frame = `${folder}week09/curry-explore.html?mode=${item.mode}&v=luka-games`;
-  else if (week === 11) frame = `${folder}week11/explore.html?mode=${item.mode}&v=w11-compact-hat`;
-  else frame = `${folder}shared/explore.html?week=${week}&mode=${item.mode}&v=20261202-sample-art`;
+  else if (week === 6) frame = `${folder}week06/explore.html?mode=${item.mode}`;
+  else if (week === 9) frame = `${folder}week09/curry-explore.html?mode=${item.mode}`;
+  else if (week === 11) frame = `${folder}week11/explore.html?mode=${item.mode}`;
+  else frame = `${folder}shared/explore.html?week=${week}&mode=${item.mode}`;
   const destination = new URL(frame,url);
+  destination.searchParams.set('v','visual-first-3');
   if (url.searchParams.has('p')) destination.searchParams.set('p','');
   return `<iframe class="exploration-frame" title="${escapeHtml(item.ja)}" src="${escapeHtml(destination.href)}" allowfullscreen></iframe>`;
 }
@@ -854,6 +857,8 @@ function renderExplorations(weeks,root) {
   }
   document.title=`Week ${week.week} · ${item.ja}`;
   const render = legacyExplorations[week.week]?.[item.mode];
+  // Reuse the original activity styles without applying the agenda theme to navigation.
+  root.classList.toggle('agenda-page',Boolean(render));
   root.innerHTML=render ? render() : explorationFrame(week.week,item,url);
   root.classList.toggle('has-exploration-frame',!render);
   setupActivityTabs(root);

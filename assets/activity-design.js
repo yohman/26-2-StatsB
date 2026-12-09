@@ -7,7 +7,8 @@
       const formula = document.createElement('section');
       formula.className = 'example-formula-card';
       formula.append(root.querySelector('[data-example-formula]'), root.querySelector('[data-example-variance]'));
-      root.querySelector('.example-layout').before(formula);
+      if (root.closest('[data-exploration-content]')) root.querySelector('.example-summary').after(formula);
+      else root.querySelector('.example-layout').before(formula);
       root.querySelector('.example-layout > div:first-child').classList.add('activity-control-card');
     });
     document.querySelectorAll('[data-al-expectation="discrete"]').forEach(root => {
@@ -29,6 +30,7 @@
   let queued = false;
   function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; arrange(); }); }
   document.addEventListener('statsb:agenda-rendered', schedule);
-  new MutationObserver(schedule).observe(document.querySelector('[data-agenda]'), {childList:true,subtree:true});
+  const workspace = document.querySelector('[data-agenda], [data-exploration-content]');
+  if (workspace) new MutationObserver(schedule).observe(workspace, {childList:true,subtree:true});
   schedule();
 })();

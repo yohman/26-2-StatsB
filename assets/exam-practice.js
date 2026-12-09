@@ -17,7 +17,7 @@
     if(type==='coin') {
       const n=s.n||s.total||10, h=s.heads||0, p=s.p??.5;
       if(s.variant) {
-        return {question:t(`Toss a robot/goat coin ${n} times with robot probability ${percent(p)}. How many robot faces do we expect?`, `ロボットが出る確率${percent(p)}のコインを${n}回投げる。ロボットの期待回数は？`),given:String.raw`n=${n},\quad p=${fmt(p)}`,rule:String.raw`E(H)=np`,worked:String.raw`E(H)=${n}\times${fmt(p)}`,answer:String.raw`E(H)=${fmt(n*p)}`,meaning:t('This is an average across many sets, not a guaranteed count in one set. The practice chart shows the probability of each count. The fair-coin game below keeps p = 0.5.', '何セットも繰り返した平均であり、1セットの回数の保証ではありません。練習グラフは各回数の確率。下の公平なコインのゲームはp=0.5のままです。')};
+        return {question:t(`Toss a robot/goat coin ${n} times with robot probability ${percent(p)}. How many robot faces do we expect?`, `ロボットが出る確率${percent(p)}のコインを${n}回投げる。ロボットの期待回数は？`),given:String.raw`n=${n},\quad p=${fmt(p)}`,rule:String.raw`E(H)=np`,worked:String.raw`E(H)=${n}\times${fmt(p)}`,answer:String.raw`E(H)=${fmt(n*p)}`,meaning:t('This is an average across many sets, not a guaranteed count in one set. The practice chart shows the probability of each count. The fair-coin game uses p = 0.5.', '何セットも繰り返した平均であり、1セットの回数の保証ではありません。練習グラフは各回数の確率。公平なコインのゲームはp=0.5です。')};
       }
       question=t(`A fair robot/goat coin is tossed ${n} times. How many robot faces do we expect? What share did we observe?`, `公平なロボット／ヤギのコインを${n}回投げる。ロボットは平均何回？実際の割合は？`);
       given=String.raw`n=${n},\quad p=0.5`;
@@ -29,13 +29,13 @@
       const switching=s.strategy==='switch';
       if(s.variant) {
         const n=s.doors||3;
-        return {question:t(`${n} doors hide one robot. The host reveals ${n-2} unchosen goat doors. Stay or switch to the one remaining door: what is the win probability?`, `${n}枚のドアにロボット1体。司会者は選ばれていないヤギのドアを${n-2}枚開けます。残った1枚に変更すると勝率は？`),given:String.raw`N=${n},\quad\text{robot}=1`,rule:String.raw`\Pr(\mathrm{stay})=\frac1N,\quad\Pr(\mathrm{switch})=1-\frac1N`,worked:String.raw`\Pr(\mathrm{switch})=1-\frac1{${n}}=\frac{${n-1}}{${n}}`,answer:String.raw`\Pr(\mathrm{switch})\approx${fmt(100*(n-1)/n)}\%`,meaning:t('The host knows where the robot is, always reveals only goats, and leaves exactly one alternative. More doors make switching more valuable. The game below still has three doors.', '司会者は当たりを知り、ヤギだけを開け、変更先を必ず1枚残します。ドアが増えるほど変更が有利。下のゲームは3枚のままです。')};
+        return {question:t(`${n} doors hide one robot. The host reveals ${n-2} unchosen goat doors. Stay or switch to the one remaining door: what is the win probability?`, `${n}枚のドアにロボット1体。司会者は選ばれていないヤギのドアを${n-2}枚開けます。残った1枚に変更すると勝率は？`),given:String.raw`N=${n},\quad\text{robot}=1`,rule:String.raw`\Pr(\mathrm{stay})=\frac1N,\quad\Pr(\mathrm{switch})=1-\frac1N`,worked:String.raw`\Pr(\mathrm{switch})=1-\frac1{${n}}=\frac{${n-1}}{${n}}`,answer:String.raw`\Pr(\mathrm{switch})\approx${fmt(100*(n-1)/n)}\%`,meaning:t('The host knows where the robot is, always reveals only goats, and leaves exactly one alternative. More doors make switching more valuable. The game uses three doors.', '司会者は当たりを知り、ヤギだけを開け、変更先を必ず1枚残します。ドアが増えるほど変更が有利。ゲームではドアは3枚です。')};
       }
       question=t(`Three doors hide one robot and two goats. What is the win probability if you ${switching?'switch':'stay'} after the host reveals a goat?`, `3つのドアにロボット1体とヤギ2匹。司会者がヤギを見せたあと、${switching?'変更':'そのまま'}の勝率は？`);
-      given=String.raw`\text{robot}=1,\quad\text{doors}=3`;
-      rule=String.raw`\Pr(\mathrm{stay\ wins})=\frac13,\quad\Pr(\mathrm{switch\ wins})=1-\frac13`;
-      worked=switching?String.raw`1-\frac13=\frac23`:String.raw`\frac{1}{3}`;
-      answer=String.raw`\Pr(\mathrm{win})=\frac{${switching?2:1}}3\approx${switching?'66.67':'33.33'}\%`;
+      given=String.raw`N=3,\quad\text{robots}=1`;
+      rule=switching?String.raw`\Pr(\mathrm{win})=1-\frac{1}{N}`:String.raw`\Pr(\mathrm{win})=\frac{1}{N}`;
+      worked=switching?String.raw`\Pr(\mathrm{win})=1-\frac13=\frac23`:String.raw`\Pr(\mathrm{win})=\frac13`;
+      answer=String.raw`\Pr(\mathrm{win})\approx${switching?'66.67':'33.33'}\%`;
       meaning=t('The host knows the prize location, always opens an unchosen goat door, and always offers a switch. Switching wins exactly when the first choice was a goat. Compare formula probability with wins ÷ games—not with the share choosing a strategy.', '司会者は当たりを知り、選ばれていないヤギのドアを必ず開け、必ず変更を提案します。最初にヤギを選んだ場合に変更で勝てます。公式と比べるのは「勝ち数÷試合数」です。');
     } else if(type==='lineup'||type==='pairs') {
       const n=type==='pairs'?(s.n||22):s.n,k=type==='pairs'?2:s.k;
@@ -90,7 +90,7 @@
         rule=String.raw`E(X)=\sum_x x\Pr(X=x)`;
         worked=String.raw`E(X)=${values.map((x,i)=>String.raw`(${x})\times${type==='al-discrete'?String.raw`\frac{${counts[i]}}{${cards}}`:fmt(weights[i])}`).join('+')}\approx${fmt(mean)}`;
         answer=type==='lottery'?String.raw`E(\mathrm{profit})=${fmt(mean)}-${cost}=${fmt(mean-cost)}\ \text{yen}`:type==='delivery'?String.raw`E(X)=${fmt(mean)},\quad\mathrm{Var}(X)=${fmt(variance)}`:String.raw`E(X)\approx${fmt(mean)}`;
-        meaning=t('Practice variant: the probability chart and calculation use these new values. The original activity below retains the textbook/worksheet numbers. Reset to return to the original worked example.', '別の数値で練習中。練習グラフと計算は変更後の値を使います。下の元のアクティビティは教科書・課題の数値のまま。元に戻すと最初の例に戻ります。');
+        meaning=t('Practice variant: the probability chart and calculation use these new values. The original activity uses the textbook or worksheet numbers. Reset to return to the original worked example.', '別の数値で練習中。練習グラフと計算は変更後の値を使います。元のアクティビティは教科書・課題の数値のまま。元に戻すと最初の例に戻ります。');
         return {question,given,rule,worked,answer,meaning};
       }
       given=String.raw`x\in\{${values.join(',')}\},\quad\sum_x\Pr(X=x)=1`;
@@ -138,7 +138,7 @@
         question=t(`Keep the same event memberships, but put ${s.oCount} tickets labeled o and one of each p–w in a bag (${8+s.oCount} tickets). All tickets are equally likely. Find Pr(${expr}).`, `事象の構成はそのまま、oのくじだけ${s.oCount}枚、p〜wは各1枚の袋に変更（合計${8+s.oCount}枚）。どのくじも同じ確率。Pr(${expr})は？`);
         given=String.raw`\text{o tickets}=${s.oCount},\quad\text{total tickets}=${8+s.oCount}`;
         rule=conditional?String.raw`\Pr(${a}\mid ${b})=\frac{\text{matching tickets}}{\text{tickets in }${b}}`:String.raw`\Pr(E)=\frac{\text{matching tickets}}{\text{all tickets}}`;
-        meaning=t('Count tickets, not distinct labels. The practice chart shows the new label probabilities; the original Figure 6 grid below still assumes one of each outcome. Its event memberships stay unchanged.', '数えるのはラベルの種類ではなく、くじの枚数。練習グラフは新しい確率です。下の元の図6は各結果1つずつのままで、事象の構成も変えません。');
+        meaning=t('Count tickets, not distinct labels. The practice chart shows the new label probabilities; the original Figure 6 grid still assumes one of each outcome. Its event memberships stay unchanged.', '数えるのはラベルの種類ではなく、くじの枚数。練習グラフは新しい確率です。元の図6は各結果1つずつのままで、事象の構成も変えません。');
       }
     } else return null;
     return {question,given,rule,worked,answer,meaning};
@@ -170,10 +170,13 @@
   function attach(root) {
     if(root.dataset.examPractice||!root.children.length)return;
     root.dataset.examPractice='true';
-    const box=document.createElement('section');box.className='exploration-exam';
+    const standalone = root.closest('[data-exploration-content]');
+    const box=document.createElement(standalone?'details':'section');box.className='exploration-exam';
+    const title = standalone ? 'summary' : 'header';
     box.setAttribute('aria-label','Worked exam question / 試験問題の解き方');
-    box.innerHTML='<header></header><p data-exam-question></p><label data-exam-control hidden><span></span><input type="range" min="0" max="20" step="1" value="2" data-exam-k><output></output></label><div class="exploration-exam-grid"><article data-exam-given></article><article data-exam-worked></article><article data-exam-answer></article></div><p data-exam-meaning></p>';
-    root.firstElementChild.after(box);
+    box.innerHTML=`<${title} class="exploration-exam-title"></${title}>`+'<p data-exam-question></p><label data-exam-control hidden><span></span><input type="range" min="0" max="20" step="1" value="2" data-exam-k><output></output></label><div class="exploration-exam-grid"><article data-exam-given></article><article data-exam-worked></article><article data-exam-answer></article></div><p data-exam-meaning></p>';
+    if(standalone)root.append(box);
+    else root.firstElementChild.after(box);
     let signature='',timer;
     function update() {
       const [type,original]=state(root),lang=document.documentElement.dataset.language||'ja',en=lang==='en';
@@ -186,7 +189,7 @@
       const lesson=build(type,s,lang);if(!lesson)return;
       const control=box.querySelector('[data-exam-control]');control.hidden=!root.matches('[data-week2-families]');
       if(!control.hidden) {const input=control.querySelector('input');input.max=type==='poisson'?20:s.n;input.value=s.k;control.querySelector('span').textContent=en?'Exam question: count k':'問題で求める回数 k';control.querySelector('output').textContent=s.k;}
-      box.querySelector('header').textContent=en?'EXAM PRACTICE · Question → formula → answer':'試験の練習 · 問題 → 公式 → 答え';
+      box.querySelector('.exploration-exam-title').textContent=en?'Worked example':'例題の解き方';
       box.querySelector('[data-exam-question]').textContent=lesson.question;
       const math=tex=>`<div data-display-math="${escape(tex)}" aria-label="${escape(tex)}"></div>`;
       box.querySelector('[data-exam-given]').innerHTML=`<b>① ${en?'Given':'与えられた値'}</b>${math(lesson.given)}`;

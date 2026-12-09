@@ -1,0 +1,269 @@
+/* The catalog supplies navigation. The activity supplies the visual identity. */
+.exploration-content.agenda-page {
+  --course-paper:#fff;
+  --course-ink:#19282b;
+  --course-muted:#546461;
+  --course-crimson:#9b5738;
+  background:#fff;
+  container:exploration-workspace / inline-size;
+  padding:clamp(1rem,2.8vw,2.65rem);
+}
+.exploration-content.agenda-page > section,
+.exploration-content.agenda-page > div { min-width:0; max-width:90rem; margin-inline:auto; }
+.exploration-content.agenda-page :is(.event-intro,.test-intro,.coin-simulation-intro,.week2-lab-heading,.batting-intro,.combination-intro) h4 {
+  margin:.15rem 0 .35rem;
+  color:var(--course-ink);
+  font-size:clamp(1.55rem,3.35cqw,2.7rem);
+  letter-spacing:-.035em;
+}
+.exploration-content.agenda-page .section-kicker { color:var(--course-muted); font-weight:500; }
+.exploration-content.agenda-page :is(.activity-formula-card,.example-lab,.week2-compare-card) {
+  min-width:0;
+}
+.exploration-content.agenda-page :is(.activity-formula-card,.exploration-exam) mjx-container[display] {
+  max-inline-size:100%;
+  overflow-x:auto;
+}
+.exploration-content.agenda-page :is(.activity-formula-card,.exploration-exam) [data-display-math] {
+  min-width:0;
+}
+.exploration-content.agenda-page .exploration-exam {
+  padding:.75rem 0;
+  margin:1.15rem 0 0;
+  border:0;
+  border-block-start:1px solid #d9e2df;
+  border-radius:0;
+}
+.exploration-exam-title {
+  width:fit-content;
+  color:#395750;
+  font-size:.86rem;
+  font-weight:600;
+  cursor:pointer;
+}
+.exploration-content.agenda-page .exploration-exam[open] { padding-block-end:1.35rem; }
+.exploration-content.agenda-page .exploration-exam[open] .exploration-exam-title { margin-block-end:.7rem; }
+.exploration-content.agenda-page .exploration-exam-grid > article {
+  background:#f4f6f5;
+  border:0;
+  padding:.7rem .9rem;
+}
+.exploration-content.agenda-page .exploration-exam-grid > [data-exam-answer] { background:#eaf3ef; }
+.exploration-content.agenda-page .example-number-options {
+  color:#2f4540;
+  border:0;
+  border-radius:0;
+  background:#f4f7f5;
+}
+
+/* Keep the game board large. The results sit alongside and respond to each choice. */
+.exploration-content.agenda-page .monty-intro {
+  display:block;
+  margin:0 0 clamp(.9rem,2.6cqw,1.65rem);
+}
+.exploration-content.agenda-page .monty-intro h4 {
+  color:#182a33;
+  font:700 clamp(2rem,5cqw,4.25rem)/1.06 Fraunces,'Noto Serif JP',Georgia,serif;
+  letter-spacing:-.06em;
+  margin:0 0 .46rem;
+}
+.exploration-content.agenda-page .monty-intro p { max-width:66ch; font-size:clamp(.81rem,1.52cqw,.99rem); }
+.exploration-content.agenda-page .monty-play-grid {
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  gap:clamp(.9rem,3.25cqw,2.2rem);
+}
+.exploration-content.agenda-page .monty-stage {
+  color:#f4f3e8;
+  background:radial-gradient(ellipse at 52% 0%,#304e62 0%,#172a37 72%);
+  padding:clamp(.8rem,2.8cqw,2rem);
+}
+.exploration-content.agenda-page .monty-stage.has-won { box-shadow:inset 0 0 0 2px #5bb59f; }
+.exploration-content.agenda-page .monty-prompt {
+  font-size:clamp(.83rem,1.7cqw,1.14rem);
+  font-weight:600;
+  min-height:2.85em;
+  height:auto;
+  margin:0 0 clamp(.55rem,1.5cqw,1.15rem);
+}
+.exploration-content.agenda-page .monty-doors { gap:clamp(.45rem,1.8cqw,1.35rem); }
+.exploration-content.agenda-page .monty-door-number {
+  color:#d4ddd9;
+  text-align:center;
+  font-size:.82rem;
+  font-weight:500;
+}
+.exploration-content.agenda-page .monty-door-caption { color:#d4ddd9;font-size:clamp(.65rem,1.3cqw,.8rem);font-weight:500; }
+.exploration-content.agenda-page .monty-door-face {
+  aspect-ratio:4 / 5.1;
+  border:2px solid #7eaaa8;
+  border-radius:48% 48% 2px 2px / 32% 32% 2px 2px;
+  background:linear-gradient(148deg,#42696e,#294652 75%);
+  box-shadow:inset 0 0 0 6px #ffffff12,0 4px 0 #10222a;
+}
+.exploration-content.agenda-page .monty-door:not(:disabled):is(:hover,:focus-visible) .monty-door-face {
+  box-shadow:inset 0 0 0 6px #ffffff1a,0 8px 0 #10222a;
+}
+.exploration-content.agenda-page .monty-door:is(.is-picked,.is-final) .monty-door-face { outline:2px solid #edbd76;outline-offset:3px; }
+.exploration-content.agenda-page .monty-door.is-open .monty-door-face {
+  background:#eee9df;
+  border-color:#c9bba5;
+  box-shadow:inset 0 0 0 6px #d7cbbc,0 4px 0 #10222a;
+}
+.exploration-content.agenda-page .monty-door.is-host .monty-door-face { background:#ddd8cd; }
+.exploration-content.agenda-page .monty-door.is-winner .monty-door-face { outline-color:#92e6d2;background:#dcebe2; }
+.exploration-content.agenda-page .monty-door-symbol { color:#efe1b9; font-size:clamp(1.7rem,5.75cqw,4.4rem); }
+.exploration-content.agenda-page .monty-door-handle { width:.42rem;height:.42rem;background:#e7ad5e; }
+.exploration-content.agenda-page .monty-feedback-slot { min-height:5.2rem;height:auto; }
+.exploration-content.agenda-page .monty-decision button { background:#405864; }
+.exploration-content.agenda-page .monty-decision button:last-child { background:#ebbf83;color:#232a2a; }
+.exploration-content.agenda-page .monty-outcome { color:#263637;min-height:4.65rem; }
+.exploration-content.agenda-page .monty-outcome.is-win { color:white; }
+.exploration-content.agenda-page .monty-results { background:white;padding:.2rem 0 0; }
+.exploration-content.agenda-page .monty-results-head h5 { font-size:clamp(1rem,2.3cqw,1.6rem); }
+.exploration-content.agenda-page .monty-batch { padding:.5rem 0 0;background:white;gap:.38rem .55rem; }
+.exploration-content.agenda-page .monty-batch label { font-weight:500; }
+.exploration-content.agenda-page .monty-batch :is(select,input) {
+  min-height:2.35rem;background:#f4f6f5;border:1px solid #d3ddda;
+}
+.exploration-content.agenda-page .monty-batch button { min-height:2.35rem; }
+.exploration-content.agenda-page .monty-batch [data-monty-go] { background:#285952; }
+.exploration-content.agenda-page .monty-batch .monty-reset { background:#edf0ef; }
+.exploration-content.agenda-page .monty-line-wrap,.exploration-content.agenda-page .monty-winloss-track { background:#f5f8f6; }
+.exploration-content.agenda-page .monty-chart-grid { stroke:#dce5e0; }
+.exploration-content.agenda-page .monty-chart-reference-label { fill:#526761; }
+.exploration-content.agenda-page .monty-chart-legend { font-size:.75rem; }
+.exploration-content.agenda-page .monty-benchmark { margin:.6rem 0; }
+.exploration-content.agenda-page .monty-benchmark summary {
+  cursor:pointer;color:#395e54;font-size:.82rem;width:fit-content;
+}
+.exploration-content.agenda-page .monty-benchmark p { margin:.35rem 0; }
+.exploration-content.agenda-page .monty-winloss { border-color:#dbe4df; }
+
+/* Give the original visualizations room at the width available next to the catalog. */
+@container exploration-workspace (max-width:760px) {
+  .exploration-content.agenda-page :is(.monty-play-grid,.event-workspace,.coin-demo-grid,.batting-play-area,.test-workspace) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .exploration-content.agenda-page :is(.event-grid-card,.event-figure) { position:static; }
+  .exploration-content.agenda-page .monty-doors { max-width:30rem; }
+  .exploration-content.agenda-page .monty-results { margin-block-start:.25rem; }
+}
+@container exploration-workspace (max-width:520px) {
+  .exploration-content.agenda-page .exploration-exam-grid { grid-template-columns:minmax(0,1fr); }
+  .exploration-content.agenda-page .exploration-exam-grid > [data-exam-given] { display:block; }
+}
+
+/* Self-contained labs keep their own model colors and controls. */
+body.exploration-surface { background:white; }
+body.exploration-surface > main {
+  max-width:90rem;
+  min-width:0;
+  padding-inline:clamp(.8rem,2.6vw,2.4rem);
+}
+body.exploration-surface header > h1 {
+  color:#192a31;
+  letter-spacing:-.04em;
+  font-size:clamp(1.48rem,4vw,2.65rem);
+  line-height:1.21;
+}
+body.exploration-surface header :is(.en,.english,.w11-lab-en) {
+  font-size:clamp(.74rem,1.55vw,.88rem);
+  font-weight:400;
+  letter-spacing:0;
+}
+body.exploration-surface header .question { color:#526461;font-size:clamp(.86rem,1.7vw,1.04rem); }
+body.exploration-surface :is(.math,.w11-math) {
+  max-width:100%;
+  overflow-x:auto;
+}
+body.exploration-surface :is(.chart,.w11-lab-visual,.visual,.galton-panel,.bias-evidence,.shoal-history) {
+  min-width:0;
+  border:0;
+}
+body.exploration-surface :is(.chart,.w11-lab-visual) { background:#f5f8f6; }
+body.exploration-surface .w11-lab-visual:has(.w11-tea-plot) { background:#faf6ee; }
+body.exploration-surface .bias-lab .bias-evidence { background:#f5f8f7; padding:clamp(.55rem,1.8vw,1.25rem); }
+body.exploration-surface .bias-lab .bias-controls { background:#fff; }
+body.exploration-surface .shoal-lab .shoal-history { padding:.65rem;background:#f2f7f6; }
+body.exploration-surface .chart > svg { max-width:100%; }
+body.exploration-surface .steps > .step { min-width:0;background:#f6f8f7;border:0; }
+body.exploration-surface .steps > .step:last-child { background:#ecf4ef; }
+body.exploration-surface .step h3 { font-weight:550; }
+body.exploration-surface :is(.table-wrap,.sample-grid,.formulas,.layout,.split) { min-width:0; }
+body.exploration-surface :is(.split,.layout) > * { min-width:0; }
+body.exploration-surface .table-wrap { max-width:100%; }
+body.exploration-surface .layout .visual { background:#f5f8f7; }
+body.exploration-surface :is(.galton-panel,.sampling-lab .sample-box) { border-radius:0; }
+body.exploration-surface .galton-panel { background:#172e40; }
+body.exploration-surface .w11-lab-work :is(.w11-lab-beat,.w11-math) { min-width:0; }
+@media (max-width:650px) {
+  body.exploration-surface .w11-lab-layout { grid-template-columns:minmax(0,1fr); }
+}
+
+/* Keep lived examples legible up front, with the derivation within reach. */
+.exploration-content.agenda-page .example-lab {
+  padding:0;background:white;
+}
+.exploration-content.agenda-page .example-lab header h4 {
+  font-size:clamp(1.45rem,3.2cqw,2.45rem);
+}
+.exploration-content.agenda-page .example-lab :is(.activity-control-card,.example-chart-card,.example-details) {
+  border:0;border-radius:0;background:#f5f7f6;
+}
+.exploration-content.agenda-page .example-lab .activity-control-card { background:#eaf2ef; }
+.exploration-content.agenda-page .example-lab .example-chart-card svg {
+  height:clamp(7rem,18cqw,12rem);
+}
+.exploration-content.agenda-page .example-lab .example-metric { background:#f5f7f6;border-radius:0; }
+.exploration-content.agenda-page .example-lab .example-formula-card { margin-top:.65rem!important; }
+.exploration-content.agenda-page .live-class-intro {
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  gap:clamp(1rem,3cqw,3rem);align-items:center;
+}
+.live-class-time {
+  display:flex;align-items:baseline;justify-content:center;
+  padding:clamp(1.25rem,6cqw,5rem) .65rem;
+  background:#162d35;color:#e5dcb8;
+  font:500 clamp(1.8rem,6.9cqw,5rem)/1 'DM Mono',monospace;letter-spacing:-.07em;
+}
+.live-class-time span { margin-inline-start:.25em;font-size:.4em; }
+.exploration-content.agenda-page .live-class-intro h3 {
+  margin:0;font-size:clamp(1.6rem,4cqw,3.3rem);line-height:1.15;
+}
+.live-class-intro header p { color:#52625f;font-size:.94rem; }
+.live-class-intro .explore-link {
+  display:inline-block;width:fit-content;padding:.65rem .9rem;
+  background:#1c534b;color:white;text-decoration:none;font-size:.89rem;
+}
+.live-class-intro details {
+  grid-column:1/-1;border-block-start:1px solid #e0e5e2;padding:.75rem 0;color:#4d625b;font-size:.87rem;
+}
+.live-class-intro summary { cursor:pointer;width:fit-content; }
+@container exploration-workspace (max-width:520px) {
+  .exploration-content.agenda-page .live-class-intro { grid-template-columns:minmax(0,1fr); }
+}
+
+body.exploration-surface .galton-panel canvas {
+  width:auto;height:min(47dvh,29rem);max-width:100%;object-fit:contain;
+}
+@media(max-width:540px) {
+  body.exploration-surface .galton-panel canvas { width:100%;height:auto; }
+}
+body.exploration-surface .regression-view {
+  display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);
+  align-items:center;gap:clamp(.8rem,2vw,1.85rem);
+}
+body.exploration-surface .regression-lab .error:empty { display:none; }
+body.exploration-surface .regression-lab .chart { min-height:0; }
+body.exploration-surface .regression-current {
+  padding:clamp(.65rem,2vw,1.25rem);background:#f8f4ea;
+}
+body.exploration-surface .regression-current .math { font-size:clamp(1.05rem,2.25vw,1.6rem); }
+body.exploration-surface .regression-current p { color:#615a51;font-size:.81rem;margin:0; }
+body.exploration-surface .regression-current small { font-size:.72em;color:#666b63; }
+body.exploration-surface .regression-current strong {
+  color:#9b592f;font:500 clamp(1.55rem,4.4vw,3.3rem)/1.05 Georgia,serif;font-variant-numeric:tabular-nums;
+}
+@media(max-width:700px) {
+  body.exploration-surface .regression-view { grid-template-columns:minmax(0,1fr); }
+}

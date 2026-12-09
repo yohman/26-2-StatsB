@@ -37,6 +37,7 @@
     const resetButton = root.querySelector('[data-monty-reset]');
     const status = root.querySelector('[data-monty-status]');
     const lineChart = root.querySelector('[data-monty-line-chart]');
+    const benchmark = root.querySelector('[data-monty-benchmark]');
     const chartDescription = root.querySelector('[data-monty-chart-desc]');
     const score = {
       stay:{ plays:0, wins:0, history:[], outcomes:[] },
@@ -81,12 +82,14 @@
       const y = percent => bottom - percent * (bottom - top);
       lineChart.replaceChildren(title, description);
 
-      [0, .33, .5, .67, 1].forEach(level => {
-        lineChart.append(makeSvg('line', { x1:left, y1:y(level), x2:right, y2:y(level), class:level === .33 || level === .67 ? 'monty-chart-reference' : 'monty-chart-grid' }));
+      (benchmark.open ? [0, 1/3, .5, 2/3, 1] : [0, .5, 1]).forEach(level => {
+        lineChart.append(makeSvg('line', { x1:left, y1:y(level), x2:right, y2:y(level), class:level === 1/3 || level === 2/3 ? 'monty-chart-reference' : 'monty-chart-grid' }));
         if (level === 0 || level === .5 || level === 1) lineChart.append(makeSvg('text', { x:left - 8, y:y(level) + 4, 'text-anchor':'end', class:'monty-chart-axis-label' }, `${Math.round(level * 100)}%`));
       });
-      lineChart.append(makeSvg('text', { x:right - 3, y:y(.67) - 5, 'text-anchor':'end', class:'monty-chart-reference-label' }, t('Switch 67%', '変更 67%')));
-      lineChart.append(makeSvg('text', { x:right - 3, y:y(.33) - 5, 'text-anchor':'end', class:'monty-chart-reference-label' }, t('Stay 33%', 'そのまま 33%')));
+      if (benchmark.open) {
+        lineChart.append(makeSvg('text', { x:right - 3, y:y(2/3) - 5, 'text-anchor':'end', class:'monty-chart-reference-label' }, t('Switch 67%', '変更 67%')));
+        lineChart.append(makeSvg('text', { x:right - 3, y:y(1/3) - 5, 'text-anchor':'end', class:'monty-chart-reference-label' }, t('Stay 33%', 'そのまま 33%')));
+      }
       (width < 520 ? [0, .5, 1] : [0, .25, .5, .75, 1]).forEach(fraction => {
         const trial = Math.round(maxTrials * fraction);
         lineChart.append(makeSvg('text', { x:x(trial), y:bottom + 19, 'text-anchor':fraction === 0 ? 'start' : fraction === 1 ? 'end' : 'middle', class:'monty-chart-axis-label' }, String(trial)));
@@ -267,6 +270,7 @@
       }, 60);
     }
 
+    benchmark.addEventListener('toggle', drawChart);
     doors.forEach((door, index) => door.addEventListener('click', () => chooseDoor(index)));
     root.querySelectorAll('[data-monty-choice]').forEach(button => button.addEventListener('click', () => finish(button.dataset.montyChoice)));
     again.addEventListener('click', () => { status.textContent = ''; newRound(); });
@@ -275,6 +279,7 @@
       stopBatch();
       ['stay', 'switch'].forEach(strategy => { score[strategy] = { plays:0, wins:0, history:[], outcomes:[] }; });
       batchFrame = 0;
+      benchmark.open = false;
       root.dataset.montyBatchFrame = '0';
       status.textContent = t('Results reset.', '結果をリセットしました。');
       newRound();

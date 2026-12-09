@@ -63,7 +63,7 @@
     root.dataset.numberControls='true';
     const panel=document.createElement('details');panel.className='example-number-options';
     panel.innerHTML='<summary></summary><p data-number-note></p><div class="example-number-body"><div class="example-number-fields"></div><button type="button" data-number-reset></button><div data-number-chart hidden></div></div>';
-    if(exam)exam.querySelector('header').after(panel);else root.querySelector('[data-dist-scenario]').before(panel);
+    if(exam)exam.querySelector('.exploration-exam-title').after(panel);else root.querySelector('[data-dist-scenario]').before(panel);
     let type='',mode='',defaults={},variant={},signature='',refreshing=false,queued=false;
     const fields=panel.querySelector('.example-number-fields');
     const current=()=>dist?[root.dataset.distributionType,{}]:window.StatsExamPractice.read(root);
@@ -83,7 +83,7 @@
       panel.querySelector('summary').textContent=t('Change the numbers','数値を変えてみる');
       panel.querySelector('[data-number-reset]').textContent=t('Restore original values','元の数値に戻す');
       panel.querySelector('[data-number-reset]').hidden=mode==='events';
-      panel.querySelector('[data-number-note]').textContent=mode==='live'?t('Change a given value: the question, substitution, answer and original chart update together. Changing model settings starts a fresh comparison.', '与えられた数値を変えると、問題・代入・答え・元のグラフが連動します。モデルの設定を変えると比較を新しく始めます。'):mode==='variant'?t('Practice variant only. These controls change the worked example and practice chart here; the original textbook game or AL worksheet below stays unchanged.', '別の数値で練習。ここにある計算と練習グラフだけを変更します。下の元のゲーム・教科書・AL課題の数値は変わりません。'):t('Figure 6 has fixed membership, so its numbers must not be invented. Choose a different event in the grid below to change the matching count and denominator.', '図6の構成は固定なので数を勝手には変えません。下のグリッドで別の事象を選ぶと、該当数と分母が変わります。');
+      panel.querySelector('[data-number-note]').textContent=mode==='live'?t('Change a given value: the question, substitution, answer and original chart update together. Changing model settings starts a fresh comparison.', '与えられた数値を変えると、問題・代入・答え・元のグラフが連動します。モデルの設定を変えると比較を新しく始めます。'):mode==='variant'?t('These controls change this worked example and its chart. The original simulation keeps its settings.', 'ここで数値を変えると、例題の計算とグラフが変わります。元のシミュレーションはそのままです。'):t('Figure 6 has fixed membership, so its numbers must not be invented. Choose a different event in the grid to change the matching count and denominator.', '図6の構成は固定なので数を勝手には変えません。グリッドで別の事象を選ぶと、該当数と分母が変わります。');
       const key=JSON.stringify([type,en,live.map(f=>{const x=root.querySelector(f.selector);return [f.selector,x.tagName,x.min,x.max,x.step,x.disabled,x.tagName==='SELECT'?[...x.options].map(o=>[o.value,o.text]):null];})]);
       if(changed){defaults={};variant={};delete root.dataset.examVariant;}
       if(key!==signature) {
