@@ -309,92 +309,155 @@
   function teaMount(el){
     const tray=el.querySelector('.w11-cups');
     const cups=[...tray.querySelectorAll('[data-cup]')];
-    const out=el.querySelector('[data-tea-result]');
-    const check=el.querySelector('[data-check-tea]');
+    const status=el.querySelector('[data-tea-result]');
+    const action=el.querySelector('[data-tea-action]');
     const key=el.querySelector('[data-cup-key]');
     const unsorted=tray.querySelector('[data-unsorted]');
-    const sortedGroups=tray.querySelector('[data-sorted]');
+    const groups=tray.querySelector('[data-sorted]');
     const milkGroup=tray.querySelector('[data-sort-milk]');
     const teaGroup=tray.querySelector('[data-sort-tea]');
-    const demo=el.querySelector('[data-demo-tea]');
-    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-    let picked=new Set(), actual=new Set(), done=false, demoTimer=0;
-    const randomFour=()=>new Set([0,1,2,3,4,5,6,7].reduce((a,_,i)=>{
-      const j=i+Math.floor(Math.random()*(8-i));[a[i],a[j]]=[a[j],a[i]];return a;
-    },[0,1,2,3,4,5,6,7]).slice(0,4));
-    function draw(){
-      const sorted=picked.size===4;
-      const move=sorted===sortedGroups.hidden;
-      const before=move&&!reducedMotion.matches?cups.map(cup=>cup.getBoundingClientRect()):null;
-      if(move){
-        const focused=document.activeElement;
-        unsorted.hidden=sorted;
-        sortedGroups.hidden=!sorted;
-        if(sorted){
-          milkGroup.append(...cups.filter((_,i)=>picked.has(i)));
-          teaGroup.append(...cups.filter((_,i)=>!picked.has(i)));
-        }else unsorted.append(...cups);
-        if(cups.includes(focused)) focused.focus({preventScroll:true});
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const actions={
+      pick:'例で4杯を選ぶ', sort:'選んだ4杯を手前へ', milk:'ミルク先の組を答え合わせ',
+      tea:'紅茶先の組を答え合わせ', done:'もう一度'
+    };
+    const picked=new Set();
+    let phase='pick', actual, working='', timer=0;
+    const randomFour=()=>{
+      const indices=cups.map((_,i)=>i);
+      for(let i=0;i<4;i++){
+        const j=i+Math.floor(Math.random()*(indices.length-i));
+        [indices[i],indices[j]]=[indices[j],indices[i]];
       }
-      tray.classList.toggle('is-revealed',done);
-      key.hidden=!done;
+      return new Set(indices.slice(0,4));
+    };
+    const later=(callback,delay)=>{timer=setTimeout(callback,delay);};
+    function finish(){
+      working='';
+      draw();
+    }
+    function draw(){
+      const sorted=unsorted.hidden;
+      const showMilk=phase==='tea'||phase==='done';
+      const showTea=phase==='done';
+      let milkHits=0,teaHits=0;
+      key.hidden=!(showMilk||showTea);
       cups.forEach((button,i)=>{
         const selected=picked.has(i);
         const milkFirst=actual.has(i);
         const correct=selected===milkFirst;
+        const show=selected?showMilk:showTea;
         const order=milkFirst?'ミルク先':'紅茶先';
         const verdict=correct?'正解':'不正解';
+        const disabled=sorted||!!working||(!selected&&picked.size===4);
+        if(correct){
+          if(selected) milkHits++;
+          else teaHits++;
+        }
         button.setAttribute('aria-pressed',String(selected));
-        button.setAttribute('aria-disabled',String(done||!!demoTimer||(!selected&&sorted)));
+        button.setAttribute('aria-disabled',String(disabled));
         const answer=selected?'ミルク先と回答':sorted?'紅茶先と回答':'未分類';
-        button.setAttribute('aria-label',`カップ ${i+1}。${answer}。${done?` 実際は${order}。${verdict}。`:''}`);
-        button.dataset.order=done?(milkFirst?'milk':'tea'):'';
-        button.dataset.verdict=done?(correct?'correct':'wrong'):'';
+        button.setAttribute('aria-label',`カップ ${i+1}。${answer}。${show?` 実際は${order}。${verdict}。`:''}`);
+        button.dataset.order=show?(milkFirst?'milk':'tea'):'';
+        button.dataset.verdict=show?(correct?'correct':'wrong'):'';
         const orderLabel=button.querySelector('.w11-cup-order');
-        orderLabel.hidden=!done;
-        orderLabel.textContent=done?order:'';
+        orderLabel.hidden=!show;
+        orderLabel.textContent=order;
         const verdictLabel=button.querySelector('.w11-cup-verdict');
-        verdictLabel.hidden=!done;
-        verdictLabel.querySelector('b').textContent=done?(correct?'✓':'×'):'';
-        verdictLabel.querySelector('span').textContent=done?verdict:'';
+        verdictLabel.hidden=!show;
+        verdictLabel.querySelector('b').textContent=correct?'✓':'×';
+        verdictLabel.querySelector('span').textContent=verdict;
       });
-      check.disabled=done||!sorted||!!demoTimer;
-      demo.disabled=!!demoTimer;
-      if(!done)out.textContent=sorted?'ミルク先 4杯 ＋ 紅茶先 4杯 ＝ 8杯の回答':
-        `ミルク先の組：${picked.size} / 4杯`;
-      if(before) cups.forEach((cup,i)=>{
-        cup.getAnimations().forEach(anim=>anim.cancel());
-        const after=cup.getBoundingClientRect();
-        cup.animate([{transform:`translate(${before[i].left-after.left}px,${before[i].top-after.top}px)`},
-          {transform:'translate(0,0)'}],{duration:460,easing:'cubic-bezier(.2,.7,.2,1)'});
-      });
+      const messages={
+        pick:picked.size?`ミルク先：${picked.size} / 4杯`:'カップを押して、自分で選ぶこともできます。',
+        sort:'選んだ4杯を手前へ。残った4杯は「紅茶先」と回答。',
+        milk:'8杯すべての回答がそろった。まず手前の4杯を確認する。',
+        tea:`ミルク先と答えた4杯のうち、${milkHits}杯正解。次は奥の4杯。`,
+        done:`ミルク先の組で${milkHits}杯 ＋ 紅茶先の組で${teaHits}杯 ＝ ${milkHits+teaHits}杯正解（全8杯）`
+      };
+      action.textContent=working?'進行中…':actions[phase];
+      action.setAttribute('aria-disabled',String(!!working));
+      status.textContent=working||messages[phase];
     }
-    function stopDemo(){clearTimeout(demoTimer);demoTimer=0;}
-    function reset(){stopDemo();done=false;actual=randomFour();picked.clear();draw();}
-    cups.forEach((b,i)=>b.onclick=()=>{if(done||demoTimer)return;if(picked.has(i))picked.delete(i);else if(picked.size<4)picked.add(i);draw();});
-    check.onclick=()=>{
-      if(picked.size!==4||done||demoTimer)return;
-      done=true;
-      const milkHits=[...picked].filter(i=>actual.has(i)).length;
-      const teaHits=cups.filter((_,i)=>!picked.has(i)&&!actual.has(i)).length;
-      out.textContent=`ミルク先の組で${milkHits}杯 ＋ 紅茶先の組で${teaHits}杯 ＝ ${milkHits+teaHits}杯正解（全8杯）`;
+    function reset(){
+      clearTimeout(timer);
+      picked.clear();
+      actual=randomFour();
+      phase='pick';
+      working='';
+      unsorted.hidden=false;
+      groups.hidden=true;
+      unsorted.append(...cups);
       draw();
-    };
-    demo.onclick=()=>{
-      if(demoTimer)return;
-      done=false;actual=new Set([0,1,2,3]);picked.clear();
+    }
+    function pickExample(){
+      picked.clear();
+      actual=new Set([0,1,2,3]);
       const example=[1,2,3,4];
-      function nextPick(){
-        picked.add(example[picked.size]);
-        demoTimer=picked.size<4?setTimeout(nextPick,240):0;
+      if(motion.matches){
+        example.forEach(i=>picked.add(i));
+        phase='sort';
         draw();
+        return;
       }
-      if(reducedMotion.matches){example.forEach(i=>picked.add(i));draw();}
-      else {demoTimer=setTimeout(nextPick,240);draw();}
+      function nextPick(){
+        const cup=example[picked.size];
+        picked.add(cup);
+        working=`${cup+1}番を選んだ。ミルク先：${picked.size} / 4杯`;
+        draw();
+        if(picked.size<4) later(nextPick,820);
+        else later(()=>{phase='sort';finish();},780);
+      }
+      nextPick();
+    }
+    function sortCups(){
+      const before=motion.matches?null:cups.map(cup=>cup.getBoundingClientRect());
+      const milk=cups.filter((_,i)=>picked.has(i)), tea=cups.filter((_,i)=>!picked.has(i));
+      phase='milk';
+      unsorted.hidden=true;
+      groups.hidden=false;
+      milkGroup.append(...milk);
+      teaGroup.append(...tea);
+      [milk,tea].forEach(group=>group.forEach((cup,i)=>cup.style.setProperty('--reveal-index',i)));
+      if(before) working='選んだ4杯を手前へ。残った4杯は奥の組へ。';
+      draw();
+      if(!before) return;
+      cups.forEach((cup,i)=>{
+        const after=cup.getBoundingClientRect();
+        cup.animate([
+          {transform:`translate(${before[i].left-after.left}px,${before[i].top-after.top}px)`},
+          {transform:'translate(0,0)'}
+        ],{duration:1080,delay:picked.has(i)?milk.indexOf(cup)*125:0,fill:'backwards',easing:'cubic-bezier(.22,.65,.28,1)'});
+      });
+      later(finish,1455);
+    }
+    function revealGroup(next,message){
+      phase=next;
+      if(!motion.matches){
+        working=message;
+        later(finish,1250);
+      }
+      draw();
+    }
+    cups.forEach((button,i)=>button.onclick=()=>{
+      if(working||unsorted.hidden)return;
+      if(picked.has(i)) picked.delete(i);
+      else if(picked.size<4) picked.add(i);
+      phase=picked.size===4?'sort':'pick';
+      draw();
+    });
+    action.onclick=()=>{
+      if(working)return;
+      switch(phase){
+        case 'pick': pickExample(); break;
+        case 'sort': sortCups(); break;
+        case 'milk': revealGroup('tea','手前の4杯の、実際の順番を開く。'); break;
+        case 'tea': revealGroup('done','奥の4杯の、実際の順番を開く。'); break;
+        case 'done': reset(); break;
+      }
     };
-    el.querySelector('[data-reset-tea]').onclick=reset;
     reset();
-    return stopDemo;
+    return ()=>clearTimeout(timer);
   }
   function timerMount(el){
     const btn=el.querySelector('[data-timer]'), reset=el.querySelector('[data-clock-reset]');
@@ -509,20 +572,23 @@
         reveal(3,note('偶然で「同じか、それ以上の正解数」が出る確率が5%以下なら、H₀を棄却。')),
         "Suppose Bristol really is guessing. There is still a chance we might get fooled by a good score and say she can taste the difference. The significance level is the most risk of that mistake we’re willing to allow. We set it before seeing her score. H₀ says she assigns the eight cups to two groups of four by guessing. [Reveal H₁.] H₁ says she can taste the difference and do better than guessing. [Reveal α.] We’ll use 5% as the ceiling on that risk. [Reveal the rule.] If someone guessing would get her score or higher at most 5% of the time, we reject H₀.",
         {theme:'w11-rule'}),
-      slide('tea-pick','8杯を、4杯ずつに分ける','Sort all eight cups','',given('4杯をタップして「ミルク先」と回答。残り4杯は「紅茶先」と回答。')+
-        `<div class="w11-cups" role="group" aria-label="8杯をミルク先4杯と紅茶先4杯に分ける">
-        <div class="w11-cup-grid" data-unsorted>${Array.from({length:8},(_,i)=>`<button type="button" data-cup style="--cup-index:${i}" aria-label="カップ ${i+1}" aria-pressed="false">
+      slide('tea-pick','8杯を、4杯ずつに分ける','Sort all eight cups','',given('「ミルク先」だと思う4杯を選ぶ。残りの4杯は「紅茶先」。')+
+        `<div class="w11-tea-controls">
+          <button type="button" data-tea-action>例で4杯を選ぶ</button>
+          <p class="w11-tea-result" data-tea-result role="status" aria-atomic="true"></p>
+        </div>
+        <div class="w11-cups" role="group" aria-label="8杯をミルク先4杯と紅茶先4杯に分ける">
+        <div class="w11-cup-grid" data-unsorted>${Array.from({length:8},(_,i)=>`<button type="button" data-cup aria-label="カップ ${i+1}" aria-pressed="false">
           <span class="w11-cup-picture" aria-hidden="true"><b>${i+1}</b></span>
           <strong class="w11-cup-order" hidden></strong>
           <span class="w11-cup-verdict" hidden><b aria-hidden="true"></b><span></span></span>
         </button>`).join('')}</div>
         <div class="w11-sorted-cups" data-sorted hidden>
-          <div class="w11-sort-bin tea"><h3>${ruby('紅茶先と回答')}<small>奥に残った4杯</small></h3><div class="w11-cup-grid" data-sort-tea></div></div>
+          <div class="w11-sort-bin tea"><h3>紅茶先と回答<small>奥に残った4杯</small></h3><div class="w11-cup-grid" data-sort-tea></div></div>
           <div class="w11-sort-bin milk"><h3>ミルク先と回答<small>手前に出した4杯</small></h3><div class="w11-cup-grid" data-sort-milk></div></div>
         </div></div>
-        <p class="w11-small" data-cup-key hidden>各カップの下に実際の順番を表示。カップの下の層が先。</p>
-        <p class="w11-tea-result" data-tea-result role="status"></p><div class="w11-switches"><button type="button" data-demo-tea>例を再生</button><button type="button" data-check-tea disabled>実際の順番を開く</button><button type="button" data-reset-tea>混ぜ直す</button></div>`,
-        "Bristol tastes every cup, then sorts them into two groups of four. [Play the example or tap four cups.] Move the four I call milk-first to the front. The four still at the back are my tea-first answers. I have now answered for all eight. [Reveal the actual order.] Each cup shows what went in first and whether I was right. Read the two subtotals. In the example, three are right in each group, for six out of eight. Next we’ll count the possible ways to make the two groups.",{mount:teaMount,theme:'w11-tea'}),
+        <p class="w11-small" data-cup-key hidden>カップの下の層が、実際に先に入れたもの。</p>`,
+        "Bristol tasted all eight cups. [Start the example, or tap four cups yourself.] The highlighted cups are our four milk-first guesses. [Move the cups.] Those four move to the front. The other four go in the tea-first row, so we’ve answered for all eight. [Check the front row.] The bottom layer shows what went in first. Count the check marks in that row. [Check the back row.] Now add the two subtotals. In the example, three are correct in each row, for six out of eight. Next we’ll count how many ways there are to choose the four cups.",{mount:teaMount,theme:'w11-tea w11-tea-pick'}),
       slide('tea-total','4杯ずつ、何通りに分けられる？','Counting the two groups','119',
         `<div class="w11-combo-sort">
           ${['milk','tea'].map((group,j)=>`<div class="w11-combo-bin ${group}">
