@@ -435,6 +435,17 @@ body.w11-viewport .w11-opening-frame { position:absolute;inset:0; }
 }
 #stage.w11-lesson .w11-lookup .w11-link,.w11-quiz .w11-lookup .w11-link { display:block;margin:.4em 0 0; background:#fff9; }
 #stage.w11-lesson .w11-link:hover,.w11-quiz .w11-link:hover { text-decoration:underline; }
+#stage.w11-lesson .w11-explore-link {
+  display:inline-flex;align-items:center;justify-content:center;gap:.55em;max-width:100%;margin:.28em auto;
+  padding:.46em .75em;border-radius:.35rem;background:#205954;color:#fff;text-decoration:none;
+  font-size:clamp(.81rem,1.55cqw,1.02rem);font-weight:680;line-height:1.45;text-align:left;
+}
+#stage.w11-lesson .w11-explore-link small {
+  background:#ffffff24;color:inherit;padding:.13em .36em;border-radius:.18em;white-space:nowrap;font-size:.78em;
+}
+#stage.w11-lesson .w11-explore-link:hover { background:#174640; }
+#stage.w11-lesson .w11-explore-link:focus-visible { outline:2px solid #205954;outline-offset:3px; }
+
 .w11-data-table { background:var(--w11-given);color:var(--w11-given-ink);font-size:clamp(.76rem,1.36cqw,1.06rem); }
 .w11-data-table :is(th,td) { padding:.26em .22em;text-align:center;border:0; }
 #stage.w11-lesson .w11-data-table :is(th,td) { font-size:clamp(.76rem,1.47cqw,1.12rem); }

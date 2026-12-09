@@ -39,8 +39,9 @@
   };
   const keyFormula = (formula,variant='') => math(formula,`w11-key-formula ${variant}`.trim());
   const tracked = (symbol,num,den,equals='') => T`\class{w11-eq-symbol}{${symbol}=}\frac{\class{w11-eq-num}{${num}}}{\class{w11-eq-den}{${den}}}${equals}`;
-  const link = (href,label) => `<a class="w11-link" href="${href}" target="_blank" rel="noopener">${label}</a>`;
-  const labLink = (mode,label) => link(`../../../agenda.html?p&activity=w11-${mode}#week-11`,label+' ↗');
+  const link = (href,label,style='w11-link') => `<a class="${style}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
+  const labLink = (mode,label) => link(`../week11/explore.html?mode=${encodeURIComponent(mode)}`,
+    `<small>やってみる</small><span>${esc(label)}</span><span aria-hidden="true">↗</span>`,'w11-explore-link');
   const rule = (side='両側') => given(`${side}5% ／ 有意水準 α＝0.05`);
   const note = content => `<p class="w11-small">${ruby(content)}</p>`;
   const heading = (ja,en='') => `<header class="w11-heading"><h2>${ruby(ja)}</h2>${en?`<p class="english">${esc(en)}</p>`:''}</header>`;
