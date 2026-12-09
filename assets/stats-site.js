@@ -9,11 +9,6 @@ const escapeHtml = value => String(value || '').replace(/[&<>"']/g, character =>
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[character]));
 const encodeHref = href => encodeURI(href);
-// The textbook guide is a reviewed local resource, not arbitrary embedded HTML.
-const textbookReferenceMarkup = value => {
-  const match = String(value).match(/^\[([^\]]+)\]\((materials\/2026-yoh\/textbook-guide\.html\?p#week-\d{2})\)$/);
-  return match ? `<a href="${escapeHtml(match[2])}" target="_blank" rel="noopener">${escapeHtml(match[1])} ↗</a>` : escapeHtml(value);
-};
 const inlineMathMarkup = (source, fallback = source) => `<span data-inline-math="${escapeHtml(source)}">${escapeHtml(fallback)}</span>`;
 const extension = href => (href.split('?')[0].split('.').pop() || 'file').toUpperCase();
 const bilingual = (english, japanese) => `<span class="lang-en">${english}</span><span class="lang-ja" lang="ja">${japanese}</span>`;
@@ -54,7 +49,6 @@ function parseWeek(source, file) {
     week:Number(meta.week),
     prepare:section('Prepare'),
     inClass:section('In class'),
-    textbook:parseAgenda(section('Textbook')),
     materials:parseMaterials(section('Materials'))
   };
 }
@@ -90,8 +84,12 @@ function combineWeekOne(weeks) {
     orientationTitleEn:orientation.title_en,
     orientationTitleJa:orientation.title_ja,
     agenda:[...parseAgenda(orientation.inClass), ...parseAgenda(weekOne.inClass)],
-    textbook:[...orientation.textbook, ...weekOne.textbook],
-    materials:[...orientation.materials, ...weekOne.materials],
+    materials:[
+      ...weekOne.materials,
+      ...orientation.materials.filter(item=>extension(item.href)==='PDF').map(item=>({
+        ...item, label:item.label.replace(/\s+\(PDF\)$/,''), type:'resource'
+      }))
+    ],
     prepare_en:`${orientation.prepare_en} ${weekOne.prepare_en}`,
     prepare:`${orientation.prepare}\n\n${weekOne.prepare}`
   }).sort((first, second) => first.week - second.week);
@@ -205,7 +203,7 @@ function activityResource(item, week) {
   return `<div class="activity-resource"><strong class="activity-resource-name" title="${escapeHtml(name)}">${displayName}</strong><span class="activity-resource-type">${escapeHtml(type)}</span><div class="activity-resource-actions"><a class="activity-resource-preview" href="${preview}"${target} aria-label="${escapeHtml(name)} · Preview / プレビュー${tabLabel}">${previewFile ? bilingual('Preview', 'プレビュー') : bilingual('Open', '開く')}</a><a class="activity-resource-download" href="${encodeHref(item.href)}" download aria-label="${escapeHtml(name)} · Download / ダウンロード">${bilingual('Download', 'ダウンロード')}</a></div></div>`;
 }
 
-function slideCard(deck, week) {
+function slideCard(deck, week, caption) {
   const image = slideThumbnail(deck, week);
   const link = deck.preview ? (extension(deck.preview) === 'HTML'
     ? deck.preview + (new URLSearchParams(location.search).has('p') ? (deck.preview.includes('?') ? '&p' : '?p') : '')
@@ -215,7 +213,7 @@ function slideCard(deck, week) {
   const title = titleParts.length === 2 ? bilingual(escapeHtml(titleParts[1]), escapeHtml(titleParts[0])) : escapeHtml(deck.label);
   const browsable = link && /\.pdf$/i.test(deck.preview);
   const cover = browsable ? `<div class="slide-browser"><a class="slide-cover" href="${link}" aria-label="${escapeHtml(deck.label)}">${image ? `<img src="${encodeHref(image)}" alt="" loading="lazy">` : `<span data-slide-placeholder>${bilingual('Slide preview','スライドプレビュー')}</span>`}<canvas data-slide-canvas hidden role="img"></canvas></a><div class="slide-browse-controls"><button type="button" data-slide-first title="最初のスライド / First slide" aria-label="${escapeHtml(deck.label)}: 最初のスライド / First slide" disabled>${window.slideNavIcon?.('first')||'⏮'}</button><button type="button" data-slide-previous title="前のスライド / Previous slide" aria-label="${escapeHtml(deck.label)}: 前のスライド / Previous slide" disabled>${window.slideNavIcon?.('previous')||'‹'}</button><span data-slide-status aria-live="polite">1</span><button type="button" data-slide-next title="次のスライド / Next slide" aria-label="${escapeHtml(deck.label)}: 次のスライド / Next slide">${window.slideNavIcon?.('next')||'›'}</button><button type="button" data-slide-last title="最後のスライド / Last slide" aria-label="${escapeHtml(deck.label)}: 最後のスライド / Last slide">${window.slideNavIcon?.('last')||'⏭'}</button></div></div>` : (link && image ? `<a class="slide-cover" href="${link}"><img src="${encodeHref(image)}" alt="${escapeHtml(deck.label)}" loading="lazy"></a>` : '');
-  return `<article class="slide-card${cover ? '' : ' slide-card--no-cover'}"${browsable ? ` data-slide-pdf="${escapeHtml(deck.preview)}" data-slide-title="${escapeHtml(deck.label)}"` : ''}>${cover}<div class="slide-card-body"><h4>${title}</h4>${preview}</div></article>`;
+  return `<article class="slide-card${cover ? '' : ' slide-card--no-cover'}"${browsable ? ` data-slide-pdf="${escapeHtml(deck.preview)}" data-slide-title="${escapeHtml(deck.label)}"` : ''}>${cover}<div class="slide-card-body"><h4>${caption || title}</h4>${preview}</div></article>`;
 }
 
 function coinSimulationMarkup() {
@@ -505,31 +503,18 @@ function runnerLaunch(item) {
 
 function lectureSection(week) {
   const decks = lectureDecks(week.materials, week);
-  const plan = weekFlow[week.week];
-  const primary = decks.filter(deck => deck.type === 'primary');
-  const other = decks.filter(deck => deck.type !== 'primary' && deck.type !== 'news-example');
-  const newsExamples = decks.filter(deck => deck.type === 'news-example');
-  const orientation = week.week === 1 ? primary.filter(deck => deck.preview.includes('26_00_')) : [];
-  const visible = week.week === 1 ? primary.filter(deck => !orientation.includes(deck)) : !primary.length ? decks : primary;
-  const more = week.week === 1 ? [...other, ...orientation] : !primary.length ? [] : other;
-  const slideList = visible.map(deck => slideCard(deck, week)).join('');
-  const featuredLecture = week.week === 11 && primary.length > 0;
-  const runner = week.week === 10 && week.materials.find(item => item.type === 'live-runner');
-  const newsGroups = [['binomial','Binomial exercises','二項分布の演習',newsExamples.filter(deck=>!deck.preview.includes('/news-poisson-'))],['poisson','Poisson exercises','ポアソン分布の演習',newsExamples.filter(deck=>deck.preview.includes('/news-poisson-'))]];
-  const choices = newsExamples.length ? `<section class="news-example-choices"><p class="more-slides-heading">${bilingual('Optional scenarios · If time remains', '任意のシナリオ · 時間が余ったら')}</p><p class="optional-news-note">${bilingual('The AI-friend story is included in the main lecture. Choose one extra scenario only if time allows.','AIの友だちの話は本編に含まれています。残り時間があれば、追加シナリオを1つ選びましょう。')}</p><div class="news-exercise-tabs" role="tablist" aria-label="Optional news exercise distribution">${newsGroups.map(([id,en,ja],i)=>`<button type="button" role="tab" id="week-${week.week}-news-${id}-tab" aria-controls="week-${week.week}-news-${id}" aria-selected="${!i}" tabindex="${i?-1:0}">${bilingual(en,ja)}</button>`).join('')}</div>${newsGroups.map(([id,,,items],i)=>`<div id="week-${week.week}-news-${id}" role="tabpanel" aria-labelledby="week-${week.week}-news-${id}-tab"${i?' hidden':''}><div class="news-example-grid">${items.map(deck=>slideCard(deck,week)).join('')}</div></div>`).join('')}</section>` : '';
-  const supplementaryLabel = featuredLecture
-    ? bilingual('Tsumura’s supplementary slides', '津村先生の補助スライド')
-    : bilingual('Supplementary slides', '補助スライド');
-  const extra = more.length ? `<div class="more-slides"><p class="more-slides-heading">${supplementaryLabel}</p><div class="more-slides-list">${more.map(deck => slideCard(deck, week)).join('')}</div></div>` : '';
-  const description = plan ? bilingual(escapeHtml(plan.overview[0]), escapeHtml(plan.overview[1])) : bilingual(escapeHtml(week.title_en), escapeHtml(week.title_ja));
-  const textbook = week.week !== 10 && week.textbook.length ? `<div class="lecture-textbook"><p class="lecture-textbook-label">${bilingual('TEXTBOOK', '教科書')}</p><ul>${week.textbook.map(item => `<li>${bilingual(textbookReferenceMarkup(item.en), textbookReferenceMarkup(item.ja))}</li>`).join('')}</ul></div>` : '';
+  const primary = decks.find(deck=>deck.type==='primary') || decks[0];
+  const companion = decks.find(deck=>deck.type==='supplementary' && deck!==primary);
+  const supplementary = companion ? `<div class="lecture-companion">${slideCard(companion,week,
+    bilingual('Tsumura’s supplementary slides','津村先生の補助スライド'))}</div>` : '';
+  const content = primary ? `<div class="lecture-layout${companion?' lecture-layout--featured':''}">
+    <div class="lecture-featured-main">${slideCard(primary,week)}</div>
+    ${supplementary}
+  </div>` : '';
   const heading = week.week === 14 ? bilingual('Final examination', '期末試験') : bilingual('This week’s lecture', '今週の講義');
-  const content = featuredLecture
-    ? `<div class="lecture-layout lecture-layout--featured${extra ? '' : ' lecture-layout--no-slides'}"><div class="lecture-featured-main">${slideList}</div>${extra}</div>`
-    : `<div class="lecture-layout${decks.length ? '' : ' lecture-layout--no-slides'}"><div class="lecture-copy"><p class="lecture-summary">${description}</p>${runner ? runnerLaunch(runner) : ''}${textbook}</div>${decks.length ? `<div class="lecture-slides">${slideList}${newsExamples.length?'':extra}</div>` : ''}${choices}${newsExamples.length?`<div class="news-example-supplement">${extra}</div>`:''}</div>`;
   const lectureBody = lectureExplorationTabs(week.week,content);
   return `<section class="week-zone lecture-zone" aria-labelledby="week-${week.week}-lecture">
-    <header class="zone-heading"><p>${week.week === 14 ? bilingual('EXAM', '試験') : bilingual('LECTURE', '講義')}</p><h3 id="week-${week.week}-lecture">${heading}</h3></header>
+    <h3 class="sr-only" id="week-${week.week}-lecture">${heading}</h3>
     ${lectureBody}
   </section>`;
 }
@@ -560,7 +545,7 @@ function assignmentTabs(week) {
   };
   const tabs = items.map((item, index) => `<button type="button" role="tab" id="week-${week.week}-tab-${index}" aria-controls="week-${week.week}-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}">${tabLabel(item,index)}</button>`).join('');
   const panels = items.map((item, index) => {
-    if (item.type === 'live-runner') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><h4>REITAKU RUN</h4><p class="activity-description">${bilingual('Open the game and enter your teacher’s class word for one scored run. We’ll draw five scores to practice confidence intervals.','ゲームを開いて、先生の合言葉で本番に1回挑戦。5人分の得点を無作為に選び、信頼区間を求めます。')}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}" target="_blank" rel="noopener">${bilingual('Play or join','参加・練習')}</a> <a class="slide-preview-button" href="${escapeHtml(item.href)}?view=teacher" target="_blank" rel="noopener">${bilingual('Teacher dashboard','先生用ダッシュボード')}</a></div></div>`;
+    if (item.type === 'live-runner') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}>${runnerLaunch(item)}<p class="activity-description">${bilingual('Open the game and enter your teacher’s class word for one scored run. We’ll draw five scores to practice confidence intervals.','ゲームを開いて、先生の合言葉で本番に1回挑戦。5人分の得点を無作為に選び、信頼区間を求めます。')}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}?view=teacher" target="_blank" rel="noopener">${bilingual('Teacher dashboard','先生用ダッシュボード')}</a></div></div>`;
     if (item.type === 'quiz' && examWeeks.includes(week.week)) {
       const descriptions = {
         8:['Normal distribution, point estimates and the t table.','正規分布、点推定、t分布表。'],
