@@ -284,19 +284,35 @@
         ${cups.map(cup=>`<span aria-hidden="true" class="w11-tea-mini-cup ${cup[0]==='M'?'milk':'tea'}${selected.includes(cup)?' picked':''}"></span>`).join('')}
       </li>`).join('')}</ol>`;
   }
-  function omittedMilkRows(){
-    return `<table class="w11-omission-table" aria-label="ミルク先1杯を外すたび、代わりに選ぶ紅茶先が4通り">
-      <thead><tr><th scope="col">実際はミルク先<br>紅茶先と回答</th><th scope="col">正しく選んだ3杯</th>
-        <th scope="col">${ruby('紅茶先をミルク先と回答')}</th><th scope="col">組合せ</th></tr></thead>
-      <tbody>${teaIds.map(omitted=>{
-        const fixed=teaIds.filter(i=>i!==omitted);
-        return `<tr${omitted===1?'':` class="reveal" data-step="${omitted-1}"`}>
-          <th scope="row">${cupMark('M',omitted,'omitted')}</th>
-          <td><div class="w11-omission-cups">${fixed.map(i=>cupMark('M',i)).join('')}</div></td>
-          <td><div class="w11-omission-cups">${teaIds.map(i=>cupMark('T',i)).join('')}</div></td>
-          <td class="w11-row-count"><b>4</b>通り</td>
-        </tr>`;
-      }).join('')}</tbody></table>`;
+  function sixCorrectGrid(){
+    function outcome(missedMilk,missedTea){
+      const milkGuess=teaIds.filter(i=>i!==missedMilk).map(i=>cupMark('M',i)).join('')+
+        cupMark('T',missedTea,'misplaced');
+      const teaGuess=cupMark('M',missedMilk,'misplaced')+
+        teaIds.filter(i=>i!==missedTea).map(i=>cupMark('T',i)).join('');
+      const label=`M${missedMilk}とT${missedTea}が逆の組。残り6杯は正解。`;
+      return `<td><div class="w11-six-case" role="img" aria-label="${label}">
+        <div class="w11-six-pile milk" aria-hidden="true">${milkGuess}</div>
+        <div class="w11-six-pile tea" aria-hidden="true">${teaGuess}</div>
+      </div></td>`;
+    }
+    return `<p class="w11-tea-mini-legend">
+      <span class="w11-milk-text">上段：ミルク先と回答</span>
+      <span class="w11-tea-text">${ruby('下段：紅茶先と回答')}</span>
+      <span>×：反対の組に入れた杯</span>
+    </p>
+    <table class="w11-six-grid" aria-label="6杯正解になる組合せ。1マスに8杯すべての回答を表示。">
+      <thead>
+        <tr><th scope="col" rowspan="2">ミルク先なのに<br>${ruby('紅茶先と回答')}</th>
+          <th scope="colgroup" colspan="4">${ruby('紅茶先なのにミルク先と回答')}</th></tr>
+        <tr>${teaIds.map(i=>`<th scope="col">${cupMark('T',i)}</th>`).join('')}</tr>
+      </thead>
+      <tbody>${teaIds.map(missedMilk=>`
+        <tr${missedMilk===1?'':` class="reveal" data-step="${missedMilk-1}"`}>
+          <th scope="row">${cupMark('M',missedMilk)}</th>
+          ${teaIds.map(missedTea=>outcome(missedMilk,missedTea)).join('')}
+        </tr>`).join('')}</tbody>
+    </table>`;
   }
   function teaBarWork(visibleScores=null){
     return `<p class="w11-tea-axis">選んだ4杯の内訳：<strong class="w11-milk-text">ミルク先</strong>＋<strong class="w11-tea-text">紅茶先</strong></p>
@@ -618,10 +634,10 @@
         note('M1は「紅茶先」と答えたことになる。T1〜T4のどれを選んでも、間違いは2杯。'),
         'Suppose I answer tea-first for M1, which really was milk-first. I correctly call M2, M3, and M4 milk-first. I must fill the fourth spot in that group with one tea-first cup. I can mislabel T1, T2, T3, or T4. Each choice gives exactly two wrong answers: M1 and the one T cup I called milk-first. That’s four complete answers with six correct.',
         {theme:'w11-tea-swap-slide'}),
-      slide('tea-six-grid','どのミルク先を「紅茶先」と答えた？','Four ways to miss one milk-first cup','119',
-        omittedMilkRows()+
-        reveal(3,math(T`4\times4=16\ \text{通り}`,'w11-swap-count')+note('4行 × 各4通り。どの組も6杯正解。')),
-        'The first row is the case where I mislabeled M1 as tea-first. I have four ways to fill the last milk-first spot with a tea-first cup. [Advance once for each row.] Try mislabeling M2, then M3, then M4. Every row gives four complete answers, each with exactly two cups swapped across the groups. Four rows times four choices is sixteen ways to score exactly six.',
+      slide('tea-six-grid','6杯正解は、何通り？','Exactly six correct','119',
+        sixCorrectGrid()+
+        reveal(3,math(T`4\times4=16\ \text{通り}`,'w11-swap-count')+note('4行 × 各4通り。どのマスも8杯の回答で、正解は6杯。')),
+        'Read the top-left outcome first. M1 is a real milk-first cup assigned to tea-first, and T1 is a real tea-first cup assigned to milk-first. The two crosses mark those mistakes. Each mini diagram shows all eight answers, four in each group. Across the first row only the mistaken tea-first cup changes. [Reveal one row at a time.] Now the mistaken milk-first cup changes too. Four rows of four gives sixteen ways to get exactly six right.',
         {theme:'w11-tea-swap-slide w11-tea-omissions'}),
       slide('tea-bar-six','棒の高さは、選び方の数','From the grid to the six-correct bar','119',
         teaBars(null,[6])+teaBarWork([6])+note('4 × 4 で数えた16通りが、6杯正解の棒になる。'),
