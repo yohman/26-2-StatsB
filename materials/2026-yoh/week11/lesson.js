@@ -79,6 +79,7 @@
   const friesTarget = 150;
   const friesSample = [136,140,141,143,145,147,149,151];
   const friesPractice = [127,133,137,140,149,153,156,157];
+  const friesShopC = [154,160,148,158,163,153,161,151];
   const surveyLabels = ['マクドナルド','モスバーガー'];
   const surveyFries = [
     ['https://www.mcdonalds.co.jp/product_images/2841/2050.m.webp?20261208105416','https://www.mcdonalds.co.jp/products/2050/'],
@@ -730,6 +731,7 @@
   }
   function tBlock(){
     const s=oneT(friesSample,friesTarget), h=oneT(friesPractice,friesTarget);
+    const c=oneT(friesShopC,friesTarget);
     const cutoff=f(s.crit,4);
     return section('ポテト150 g：母平均の検定',
       photoBeat('ramen-queue','南柏駅前のマクドナルドで',{
@@ -867,7 +869,26 @@
         reveal(3,`<div class="w11-spread-close">${note(`同じ両側5%の臨界値 ±${cutoff}。ばらつきが大きいと、同じ差でも t は0に近づく。`)}
           ${labLink('test','平均を固定して、ばらつきを動かす')}</div>`),
         `Start with the two dot rows and the empty t curve. Both samples average ${s.mean} grams, six below the label. [Reveal t₁.] In the tighter sample that gap is about ${f(Math.abs(s.stat),2)} standard errors. Point to its marker. [Reveal t₂.] In the wider sample the same gap is only ${f(Math.abs(h.stat),2)} standard errors. Point to the second marker. [Reveal the decisions.] The first t falls below −${cutoff}, so we reject the 150-gram claim. The second falls between the cutoffs, so we fail to reject it.`,
-        {theme:'w11-spread-slide'})
+        {theme:'w11-spread-slide'}),
+      worked(4,'fries-shop-c','C店「少し多めに入れとくね」','Shop C · Eight orders','143–145',
+        given(`架空のC店。表示は平均${c.mu} g。同じ条件で、別々の機会に8食を購入。両側5%。`)+
+        reveal(1,weighIns(friesShopC))+
+        reveal(2,statFacts([
+          ['標本平均',c.mean,'g'],['標本不偏分散',c.s2,'g²'],['標本数',c.n,'食']
+        ])),
+        `At fictional Shop C, the manager likes to put a few extra fries in the bag. The advertised average is still ${c.mu} grams. [Reveal the weights.] We bought eight portions on separate visits. The sample includes a ${Math.min(...friesShopC)}-gram serving. We're testing the average. [Reveal the sample statistics.] The weights total ${c.mean*c.n} grams, so the mean is ${c.mean}. The squared deviations sum to ${c.ss}. Divide by ${c.n}-1 to get ${c.s2}. Same assumptions and the same two-sided 5% rule as before.`,
+        {theme:'w11-weight-table'}),
+      worked(6,'fries-shop-c-t','C店の8食を、t に入れる','Shop C · Test statistic','145',
+        statFacts([['標本平均',c.mean,'g'],['表示の平均',c.mu,'g'],['標本不偏分散',c.s2,'g²'],['標本数',c.n,'食']])+
+        keyFormula(tFormula,'w11-key-inline')+
+        reveal(1,math(T`t=\frac{${c.mean}-${c.mu}}{\sqrt{${c.s2}/${c.n}}}\approx\class{w11-eq-result}{+${f(c.stat,3)}}`,'w11-substitution')),
+        `[Reveal the substitution.] This time the numerator is positive: ${c.mean} minus ${c.mu}. Divide by the standard error, the square root of ${c.s2} over ${c.n}. Where will the positive t of ${f(c.stat,3)} land on the same curve?`),
+      worked(7,'fries-shop-c-result','右の2.5%に入る？','Shop C · The upper tail','142・145・203',
+        note(`自由度 ${c.df}。両側5%なので、左右に2.5%ずつ。`)+
+        `<div class="w11-large-plot">${curve({df:c.df,comparison:[{value:c.stat,label:'t',step:1}]})}</div>`+
+        reveal(2,verdict('ポテトなら、C店に行こう！',
+          `t = +${f(c.stat,3)} は +${cutoff} を超え、右の2.5%の棄却域に入る。両側5%で「母平均は${c.mu} g」を棄却。C店のポテトは、表示より平均で重いという証拠が得られた。`)),
+        `[Reveal the marker.] A t of plus ${f(c.stat,3)} lands past plus ${cutoff}, in the upper 2.5% of the same t curve. [Reveal the finding.] The evidence points to heavier servings on average. If we're choosing among these fictional shops, let's get fries at Shop C.`)
     );
   }
   function proportionValues([x1,n1,x2,n2]){
