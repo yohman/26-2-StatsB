@@ -419,6 +419,33 @@ for(const [title,mode,notes] of [
 
 const nextWeekCandidates = window.Week10Candidates || [];
 const params = new URL(location.href).searchParams;
+const modernLayout = !params.has('classic');
+if (modernLayout) document.body.classList.add('course-viewport','week09-viewport');
+
+function week9LayoutLinks(url) {
+  const swap = new URL(url);
+  if (modernLayout) swap.searchParams.set('classic','');
+  else swap.searchParams.delete('classic');
+  const layout = document.querySelector('#classic-layout');
+  layout.href=swap.href;
+  layout.textContent=modernLayout?'従来の表示 / Classic layout':'新しい表示 / Full-width layout';
+  if (!modernLayout) return;
+  const root = new URL('../../../',url);
+  for (const a of stage.querySelectorAll('a[href]')) {
+    const destination = new URL(a.href);
+    const route = destination.origin===root.origin && window.StatsExplorations?.route(destination);
+    if (!route) continue;
+    for (const flag of ['p','preview']) {
+      if (params.has(flag)) destination.searchParams.set(flag,params.get(flag));
+      else destination.searchParams.delete(flag);
+    }
+    a.href=window.StatsExplorations.href(root,...route,destination);
+    a.classList.add('course-explore-link');
+    a.target='_blank';
+    a.rel='noopener';
+  }
+  document.querySelector('#stage-wrap').scrollTop=0;
+}
 const week10Mode = nextWeekCandidates.length > 0 && (params.get('openers') === 'week10' ||
   nextWeekCandidates.some(s=>s.key && s.key===params.get('story')));
 if (week10Mode) {
@@ -586,7 +613,7 @@ function bindChallengeClock(root,minutes){
   draw();
   return stop;
 }
-function render(){cleanup();cleanup=()=>{};if(window.MathJax?.typesetClear)window.MathJax.typesetClear([stage]);const s=slides[index];stage.className=`${s.theme||'light'} ${s.className||''}${s.challenge?' challenge-slide':''}`;stage.innerHTML=`<div class="slide-body" tabindex="0" aria-label="スライド内容">${s.html}</div>${s.challenge?challengeClock(s.minutes,challengeNumbers.get(s)):''}${s.book?`<span class="book">教科書 p.${s.book}</span>`:''}${s.source?`<span class="source">${s.source}</span>`:''}`;annotate(stage);step=0;updateStep();document.querySelector('#page').value=index+1;document.querySelector('#total').textContent=slides.length;document.querySelector('#first').disabled=document.querySelector('#prev').disabled=index===0;document.querySelector('#last').disabled=index===slides.length-1;document.querySelector('#next').disabled=index===slides.length-1&&step>=maxStep();document.querySelector('#notes').textContent=s.notes;document.querySelector('#status').textContent=`${index+1} / ${slides.length} ${s.title}`;const url=new URL(location.href);if(week10Mode)url.searchParams.set('openers','week10');else url.searchParams.delete('openers');url.searchParams.delete('page');url.searchParams.delete('story');url.searchParams.delete('slide');url.searchParams.set('scene',index+1);history.replaceState(null,'',url);document.title=`${index+1} · ${s.title} · ${week10Mode?'Week 10 opening stories':'Week 9'}`;const dispose=(s.mount ? s.mount(stage) : inits[s.init]?.())||(()=>{});const stopClock=s.challenge?bindChallengeClock(stage,s.minutes):()=>{};cleanup=()=>{stopClock();dispose();};if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([stage]).catch(()=>{});}
+function render(){cleanup();cleanup=()=>{};if(window.MathJax?.typesetClear)window.MathJax.typesetClear([stage]);const s=slides[index];stage.className=`${s.theme||'light'} ${s.className||''}${s.challenge?' challenge-slide':''}`;stage.innerHTML=`<div class="slide-body" tabindex="0" aria-label="スライド内容">${s.html}</div>${s.challenge?challengeClock(s.minutes,challengeNumbers.get(s)):''}${s.book?`<span class="book">教科書 p.${s.book}</span>`:''}${s.source?`<span class="source">${s.source}</span>`:''}`;annotate(stage);step=0;updateStep();document.querySelector('#page').value=index+1;document.querySelector('#total').textContent=slides.length;document.querySelector('#first').disabled=document.querySelector('#prev').disabled=index===0;document.querySelector('#last').disabled=index===slides.length-1;document.querySelector('#next').disabled=index===slides.length-1&&step>=maxStep();document.querySelector('#notes').textContent=s.notes;document.querySelector('#status').textContent=`${index+1} / ${slides.length} ${s.title}`;const url=new URL(location.href);if(week10Mode)url.searchParams.set('openers','week10');else url.searchParams.delete('openers');url.searchParams.delete('page');url.searchParams.delete('story');url.searchParams.delete('slide');url.searchParams.set('scene',index+1);history.replaceState(null,'',url);week9LayoutLinks(url);document.title=`${index+1} · ${s.title} · ${week10Mode?'Week 10 opening stories':'Week 9'}`;const dispose=(s.mount ? s.mount(stage) : inits[s.init]?.())||(()=>{});const stopClock=s.challenge?bindChallengeClock(stage,s.minutes):()=>{};cleanup=()=>{stopClock();dispose();};if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([stage]).catch(()=>{});}
 function go(n){index=Math.max(0,Math.min(slides.length-1,n));render();}
 function next(){if(step<maxStep()){step++;updateStep();return;}go(index+1);}
 

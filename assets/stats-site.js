@@ -1,4 +1,3 @@
-const futureExplorations = {"7":[{"mode":"live","ja":"1秒で止める。5人を選ぶ。平均を予想する。","en":"Our class first","page":2},{"mode":"spread","ja":"5つの値を変え、中心と散らばりを見る","en":"Five values, two summaries","page":26},{"mode":"tails","ja":"境界を動かして、面積と表をつなぐ","en":"Read the right-tail table","page":51}],"8":[{"mode":"estimators","ja":"無作為 vs 大きい魚だけ","en":"Can more fish fix a biased sample?","page":38}],"9":[{"mode":"curry","ja":"Lukaの5試合：平均と信頼区間","en":"Luka Dončić: five games, one interval"},{"mode":"coverage","ja":"100本の信頼区間","en":"Repeated intervals","page":18},{"mode":"mean-ci","ja":"信頼係数と区間の幅","en":"Confidence and width","page":19},{"mode":"size","ja":"標本数と区間の幅","en":"Sample size and width","page":25},{"mode":"variance-ci","ja":"母分散の上下限","en":"Variance bounds","page":30}],"10":[{"mode":"choose","ja":"条件カードから、使う分布を選ぶ","en":"Choose Z, t or chi-square","page":12},{"mode":"mean-ci","ja":"自分の数字で、条件から区間まで","en":"Work through a mean interval","page":20},{"mode":"variance-ci","ja":"上下の境界を、色で確認する","en":"Divide by the correct chi-square boundary","page":27}],"11":[{"mode":"tea","ja":"紅茶8杯：偶然なら何杯当たる？","en":"Guessing and rare scores"},{"mode":"coin","ja":"コイン100回：表が35回以下？","en":"How rare are 35 heads or fewer?"},{"mode":"test","ja":"同じ平均、違うばらつき","en":"What changes the t statistic?"},{"mode":"proportions","ja":"同じ満足率、違う回答者数","en":"What changes the evidence?"}],"12":[{"mode":"line","ja":"直線を動かし、残差の二乗和を見る","en":"Move the line, inspect the residuals","page":13},{"mode":"output","ja":"点を変えると、Excel形式の出力も動く","en":"Read the regression output","page":27},{"mode":"pairs","ja":"匿名のペアデータを、点と直線にする","en":"Class scatterplot","page":31}],"13":[{"mode":"interpret","ja":"結論を選び、どこが言い過ぎか確かめる","en":"Interpretation check","page":18},{"mode":"review","ja":"数値を変え、どの道具が必要かを選ぶ","en":"Mixed review with fresh numbers","page":40}]};
 const weekFiles = [
   '00-orientation.md', '01-inference.md', '02-binomial.md', '03-poisson.md',
   '04-al-discrete.md', '05-normal.md', '06-t-chi.md', '07-al-continuous.md',
@@ -479,55 +478,25 @@ function distributionSimulationMarkup(type) {
 }
 
 
-function week23LectureMarkup(week, content) {
-  const n = week.week;
-  const prefix = 'week-' + n;
-  const activities = n === 2 ? [
-    ['examples','Lottery & dice','くじ・サイコロ','<section class="example-lab" data-example-lab data-example-scenarios="lottery,dice"></section>'],
-    ['roulette','Roulette','ルーレット','<div data-roulette></div>'],
-    ['discrete','Discrete vs continuous','離散と連続',week2DiscreteMarkup()]
-  ] : [
-    ['nba','NBA free throws','NBAフリースロー','<section class="week3-story-lab" data-week3-story="nba"></section>'],
-    ['combinations','Lineup combinations','ロボットの並び',combinationMarkup()],
-    ['batting','Batting average','打率',battingSimulationMarkup()],
-    ['costco','Costco arrivals','コストコの到着人数','<section class="week3-story-lab" data-week3-story="costco"></section>'],
-    ['probability','Probability models','確率分布',week2ProbabilityMarkup()],
-  ];
-  return '<div class="lecture-tablist" role="tablist" aria-label="Week ' + n + ' lecture">' +
-    ['slides','explore',...(n === 2 ? ['al'] : [])].map((id,index) => '<button type="button" role="tab" id="' + prefix + '-lecture-' + id + '-tab" aria-controls="' + prefix + '-lecture-' + id + '" aria-selected="' + (index === 0) + '" tabindex="' + (index === 0 ? 0 : -1) + '">' + (id === 'slides' ? bilingual('Lecture','講義') : id === 'explore' ? bilingual('Explore','やってみる') : 'AL') + '</button>').join('') +
-    '</div><div id="' + prefix + '-lecture-slides" role="tabpanel" aria-labelledby="' + prefix + '-lecture-slides-tab">' + content + '</div>' +
-    '<div id="' + prefix + '-lecture-explore" role="tabpanel" aria-labelledby="' + prefix + '-lecture-explore-tab" hidden><div class="simulation-tablist" role="tablist" aria-label="Week ' + n + ' activities">' +
-    activities.map(([id,en,ja],index) => '<button type="button" role="tab" id="' + prefix + '-' + id + '-tab" aria-controls="' + prefix + '-' + id + '" aria-selected="' + (index === 0) + '" tabindex="' + (index === 0 ? 0 : -1) + '">' + String(index+1).padStart(2,'0') + ' <span>' + bilingual(en,ja) + '</span></button>').join('') + '</div>' +
-    activities.map(([id,en,ja,body],index) => '<div id="' + prefix + '-' + id + '" role="tabpanel" aria-labelledby="' + prefix + '-' + id + '-tab"' + (index ? ' hidden' : '') + '>' + body + '</div>').join('') + '</div>' +
-    (n === 2 ? `    <div id="week-2-lecture-al" role="tabpanel" aria-labelledby="week-2-lecture-al-tab" hidden>
-      <div class="simulation-tablist" role="tablist" aria-label="Week 2 AL explorations">
-        <button type="button" role="tab" id="week-2-al-discrete-tab" aria-controls="week-2-al-discrete" aria-selected="true" tabindex="0">01 <span>${bilingual('Weighted average','期待値')}</span></button>
-        <button type="button" role="tab" id="week-2-al-continuous-tab" aria-controls="week-2-al-continuous" aria-selected="false" tabindex="-1">02 <span>${bilingual('Two integrals','2つの積分')}</span></button>
-      </div>
-      <div id="week-2-al-discrete" role="tabpanel" aria-labelledby="week-2-al-discrete-tab">${alExpectationMarkup('discrete')}</div>
-      <div id="week-2-al-continuous" role="tabpanel" aria-labelledby="week-2-al-continuous-tab" hidden>${alExpectationMarkup('continuous')}</div>
-    </div>` : '');
-}
-
-function week4LectureMarkup(content) {
-  return content;
-}
-
 function liveClassMarkup(){return `<section class="live-class-intro" style="padding:clamp(20px,4vw,50px);background:#f8f5ed;border:1px solid #cedbd2;border-radius:16px"><p style="font-size:13px;letter-spacing:.15em">OUR CLASS · OUR DATA</p><h3 style="font-size:clamp(30px,5vw,54px);line-height:1.2">ぴったり1秒。<br>クラスの記録で、統計を。</h3><p>名前を入れてプレイ。練習は何回でも、本番は1回だけ。<br>クラス全員を母集団に、ランダムに選んだ5人の記録で演習します。</p><a class="explore-link" style="display:inline-block;padding:16px 25px;background:#173d43;color:white;text-decoration:none;border-radius:8px" href="https://statsb-live-stopwatch.ykawano421126.chatgpt.site/" target="_blank" rel="noopener">ライブ教室を開く / Open live class ↗</a><details style="margin-top:25px"><summary>先生の進め方 / Teaching flow</summary><ol><li>先生のサインイン → クラスを作る。</li><li>クラスの参加リンクを共有。学生は名前を入れるだけ。</li><li>学生は練習後、本番を1回だけ計測して送信。</li><li>ダッシュボードを投影。名前と時間をラベル付きの円で表示。母平均はまだ公開しない。</li><li>全員そろったら「受付を終了して、5人を選ぶ」。オレンジで強調した5人が今回の標本。</li><li>冒頭は5人の平均だけを予想し、全員の平均は隠したまま講義へ。</li><li>講義で平均・不偏分散を学んだら、同じ教室に戻る。「答え合わせを始める」から一段ずつ確認し、「クラスの平均を公開して比較」へ。別の5人でも比べられます。</li><li>表の学習後、「5人の平均を標準化」へ。5人の平均のZ → 1人のZ → 5人の平均のTの順に進みます。同じ「次へ」で、対象・公式・計算・答え・表・面積を一画面ずつ確認。最後に3つを比較。</li></ol><p>管理リンクは保存して、学生には参加リンクだけを共有してください。表示名はニックネームでOK。氏名・学籍番号は不要です。</p><p>Z・Tは、クラスの数値を基準にした独立な正規モデルで練習します。実際の5人の重複なし抽出の確率ではありません。1人のZでは、クラスで実際に数えた割合も比較できます。</p></details></section>`;}
 
-function futureLectureMarkup(week,content) {
-  const items=futureExplorations[week.week],prefix=`week-${week.week}`;
-  const week9Src=v=>`materials/2026-yoh/week09/curry-explore.html?p&mode=${encodeURIComponent(v.mode)}&v=luka-games`;
-  const explorationSrc=v=>week.week===11
-    ? `materials/2026-yoh/week11/explore.html?p&mode=${encodeURIComponent(v.mode)}&v=w11-compact-hat`
-    : `materials/2026-yoh/shared/explore.html?week=${week.week}&mode=${v.mode}&v=${week.week===10?'20261202-sample-art':'first-pass'}`;
-  return `<div class="lecture-tablist" role="tablist" aria-label="Week ${week.week} lecture"><button type="button" role="tab" id="${prefix}-lecture-slides-tab" aria-controls="${prefix}-lecture-slides" aria-selected="true" tabindex="0">${bilingual('Lecture','講義')}</button><button type="button" role="tab" id="${prefix}-lecture-explore-tab" aria-controls="${prefix}-lecture-explore" aria-selected="false" tabindex="-1">${bilingual('Explore','やってみる')}</button></div><div id="${prefix}-lecture-slides" role="tabpanel" aria-labelledby="${prefix}-lecture-slides-tab">${content}</div><div id="${prefix}-lecture-explore" role="tabpanel" aria-labelledby="${prefix}-lecture-explore-tab" hidden><div class="simulation-tablist" role="tablist" aria-label="Week ${week.week} explorations">${items.map((v,i)=>`<button type="button" role="tab" id="${prefix}-${v.mode}-tab" aria-controls="${prefix}-${v.mode}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${String(i+1).padStart(2,'0')} <span>${bilingual(v.en,v.ja)}</span></button>`).join('')}</div>${items.map((v,i)=>`<div id="${prefix}-${v.mode}" role="tabpanel" aria-labelledby="${prefix}-${v.mode}-tab"${i?' hidden':''}>${week.week===9?`<p><a href="${week9Src(v)}" target="_blank" rel="noopener">${bilingual('Open full size ↗','大きく開く ↗')}</a></p><iframe title="${escapeHtml(v.ja)}" src="${week9Src(v)}" loading="lazy" style="width:100%;height:660px;border:0"></iframe>`:v.mode==='live'?liveClassMarkup():`<iframe class="future-explore-frame" title="${escapeHtml(v.ja)}" src="${explorationSrc(v)}" loading="lazy" style="width:100%;height:1400px;border:0"></iframe>`}</div>`).join('')}</div>`;
+function explorationList(week) {
+  const items = window.StatsExplorations?.weeks[week] || [];
+  return `<ul class="course-explore-list">${items.map((item,i)=>{
+    const url = window.StatsExplorations.href(location.href,week,item.mode,new URL(location.href));
+    return `<li><a id="week-${week}-${item.mode}" href="${escapeHtml(url)}"><b>${String(i+1).padStart(2,'0')}</b>
+      <span>${bilingual(escapeHtml(item.en),escapeHtml(item.ja))}</span><span aria-hidden="true">→</span></a></li>`;
+  }).join('')}</ul>`;
 }
-window.addEventListener('message',event=>{
-  if(event.origin!==location.origin||event.data?.type!=='statsb-future-lab-height')return;
-  for(const frame of document.querySelectorAll('.future-explore-frame'))if(frame.contentWindow===event.source){const height=Number(event.data.height);if(Number.isFinite(height))frame.style.height=`${Math.max(650,Math.min(3400,height))}px`;break;}
-});
-
+function lectureExplorationTabs(week,content) {
+  const prefix = 'week-' + week;
+  if (!window.StatsExplorations?.weeks[week]?.length) return content;
+  return `<div class="lecture-tablist" role="tablist" aria-label="Week ${week} lecture">
+    <button type="button" role="tab" id="${prefix}-lecture-slides-tab" aria-controls="${prefix}-lecture-slides" aria-selected="true">${bilingual('Lecture','講義')}</button>
+    <button type="button" role="tab" id="${prefix}-lecture-explore-tab" aria-controls="${prefix}-lecture-explore" aria-selected="false" tabindex="-1">${bilingual('Explore','やってみる')}</button>
+  </div><div id="${prefix}-lecture-slides" role="tabpanel" aria-labelledby="${prefix}-lecture-slides-tab">${content}</div>
+  <div id="${prefix}-lecture-explore" role="tabpanel" aria-labelledby="${prefix}-lecture-explore-tab" hidden>${explorationList(week)}</div>`;
+}
 function runnerLaunch(item) {
   return '<a class="runner-launch" href="'+escapeHtml(item.href)+'" target="_blank" rel="noopener">'+
     '<pre aria-hidden="true">    _o        ^      .-.\n   /|_       /!\\    [o_o]\n___/ \\_______===____o===o</pre>'+
@@ -558,35 +527,7 @@ function lectureSection(week) {
   const content = featuredLecture
     ? `<div class="lecture-layout lecture-layout--featured${extra ? '' : ' lecture-layout--no-slides'}"><div class="lecture-featured-main">${slideList}</div>${extra}</div>`
     : `<div class="lecture-layout${decks.length ? '' : ' lecture-layout--no-slides'}"><div class="lecture-copy"><p class="lecture-summary">${description}</p>${runner ? runnerLaunch(runner) : ''}${textbook}</div>${decks.length ? `<div class="lecture-slides">${slideList}${newsExamples.length?'':extra}</div>` : ''}${choices}${newsExamples.length?`<div class="news-example-supplement">${extra}</div>`:''}</div>`;
-  const lectureBody = futureExplorations[week.week] ? futureLectureMarkup(week, content) : week.week === 4 ? week4LectureMarkup(content) : week.week === 5 ? `<div class="lecture-tablist" role="tablist" aria-label="Week 5 lecture">
-      <button type="button" role="tab" id="week-5-lecture-slides-tab" aria-controls="week-5-lecture-slides" aria-selected="true" tabindex="0">${bilingual('Lecture','講義')}</button>
-      <button type="button" role="tab" id="week-5-lecture-explore-tab" aria-controls="week-5-lecture-explore" aria-selected="false" tabindex="-1">${bilingual('Explore','やってみる')}</button>
-    </div><div id="week-5-lecture-slides" role="tabpanel" aria-labelledby="week-5-lecture-slides-tab">${content}</div><div id="week-5-lecture-explore" role="tabpanel" aria-labelledby="week-5-lecture-explore-tab" hidden>
-      <div class="simulation-tablist" role="tablist" aria-label="Week 5 explorations">${[['stopwatch','Stop at 1 second','1秒で止めよう'],['normal','SD & z-scores','標準偏差とzスコア'],['table','Normal table & areas','正規分布表と面積']].map(([id,en,ja],i)=>`<button type="button" role="tab" id="week-5-${id}-tab" aria-controls="week-5-${id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${String(i+1).padStart(2,'0')} <span>${bilingual(en,ja)}</span></button>`).join('')}</div>
-      ${['stopwatch','normal','table'].map((id,i)=>`<div id="week-5-${id}" role="tabpanel" aria-labelledby="week-5-${id}-tab"${i?' hidden':''}><section class="w5-lab" ${id==='stopwatch'?'data-week5-stopwatch':`data-week5-lab="${id}"`}></section></div>`).join('')}</div>`
-    : week.week === 6 ? `<div class="lecture-tablist" role="tablist" aria-label="Week 6 lecture">
-      <button type="button" role="tab" id="week-6-lecture-slides-tab" aria-controls="week-6-lecture-slides" aria-selected="true" tabindex="0">${bilingual('Lecture','講義')}</button>
-      <button type="button" role="tab" id="week-6-lecture-explore-tab" aria-controls="week-6-lecture-explore" aria-selected="false" tabindex="-1">${bilingual('Explore','やってみる')}</button>
-    </div><div id="week-6-lecture-slides" role="tabpanel" aria-labelledby="week-6-lecture-slides-tab">${content}</div><div id="week-6-lecture-explore" role="tabpanel" aria-labelledby="week-6-lecture-explore-tab" hidden>
-      <div class="simulation-tablist" role="tablist" aria-label="Week 6 explorations">${[['sampling','Samples & averages','標本と平均'],['board','Galton board','ガルトンのボード'],['z','Individual vs mean Z','1人と平均のZ'],['variance','Unbiased variance','不偏分散'],['t','Basketball & t','バスケとt'],['table','t table & intervals','t表と中央の範囲']].map(([id,en,ja],i)=>`<button type="button" role="tab" id="week-6-${id}-tab" aria-controls="week-6-${id}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${String(i+1).padStart(2,'0')} <span>${bilingual(en,ja)}</span></button>`).join('')}</div>
-      ${['sampling','board','z','variance','t','table'].map((id,i)=>`<div id="week-6-${id}" role="tabpanel" aria-labelledby="week-6-${id}-tab"${i?' hidden':''}><iframe title="Week 6 ${id} exploration" src="materials/2026-yoh/week06/explore.html?mode=${id}${id==='board'?'&v=galton-motion':id==='sampling'?'&v=dice-grids':id==='t'?'&v=curry-practice':id==='table'?'&v=full-t-table':id==='variance'?'&v=curry-thread':''}" loading="lazy" style="width:100%;height:1250px;border:0;border-radius:8px"></iframe></div>`).join('')}
-    </div>` : [2,3].includes(week.week) ? week23LectureMarkup(week, content) : week.week === 1 ? `<div class="lecture-tablist" role="tablist" aria-label="Week 1 lecture">
-      <button type="button" role="tab" id="week-1-lecture-slides-tab" aria-controls="week-1-lecture-slides" aria-selected="true" tabindex="0">${bilingual('Lecture', '講義')}</button>
-      <button type="button" role="tab" id="week-1-lecture-simulations-tab" aria-controls="week-1-lecture-simulations" aria-selected="false" tabindex="-1">${bilingual('Simulations', 'シミュレーション')}</button>
-    </div>
-    <div id="week-1-lecture-slides" role="tabpanel" aria-labelledby="week-1-lecture-slides-tab">${content}</div>
-    <div id="week-1-lecture-simulations" role="tabpanel" aria-labelledby="week-1-lecture-simulations-tab" hidden>
-      <div class="simulation-tablist" role="tablist" aria-label="Choose a simulation">
-        <button type="button" role="tab" id="week-1-monty-tab" aria-controls="week-1-monty" aria-selected="true" tabindex="0">01 <span>${bilingual('Monty Hall', 'モンティ・ホール')}</span></button>
-        <button type="button" role="tab" id="week-1-coin-tab" aria-controls="week-1-coin" aria-selected="false" tabindex="-1">02 <span>${bilingual('Coin toss', 'コイン投げ')}</span></button>
-        <button type="button" role="tab" id="week-1-events-tab" aria-controls="week-1-events" aria-selected="false" tabindex="-1">03 <span>${bilingual('Event grid', '事象のマス目')}</span></button>
-        <button type="button" role="tab" id="week-1-test-tab" aria-controls="week-1-test" aria-selected="false" tabindex="-1">04 <span>${bilingual('Disease test', '病気の検査')}</span></button>
-      </div>
-      <div id="week-1-monty" role="tabpanel" aria-labelledby="week-1-monty-tab">${montyHallMarkup()}</div>
-      <div id="week-1-coin" role="tabpanel" aria-labelledby="week-1-coin-tab" hidden>${coinSimulationMarkup()}</div>
-      <div id="week-1-events" role="tabpanel" aria-labelledby="week-1-events-tab" hidden>${eventGridMarkup()}</div>
-      <div id="week-1-test" role="tabpanel" aria-labelledby="week-1-test-tab" hidden>${diseaseTestMarkup()}</div>
-    </div>` : content;
+  const lectureBody = lectureExplorationTabs(week.week,content);
   return `<section class="week-zone lecture-zone" aria-labelledby="week-${week.week}-lecture">
     <header class="zone-heading"><p>${week.week === 14 ? bilingual('EXAM', '試験') : bilingual('LECTURE', '講義')}</p><h3 id="week-${week.week}-lecture">${heading}</h3></header>
     ${lectureBody}
@@ -744,74 +685,51 @@ function renderAgenda(weeks) {
   const today = todayInTokyo();
   const currentWeek = weeks.filter(week => week.date <= today).at(-1)?.week ?? weeks[0]?.week;
   root.innerHTML = `${weekShortcuts(weeks, previewAll, today)}${previewAll ? `<div class="preview-notice">${expandAll ? bilingual('INSTRUCTOR PREVIEW · ALL WEEKS OPEN', '教員プレビュー · 全週を表示') : bilingual('LOCAL PREVIEW · ALL WEEKS AVAILABLE', 'ローカルプレビュー · 全週を閲覧できます')}</div>` : ''}${previewAll ? `<p class="preview-notice"><a href="materials/2026-yoh/remaining-weeks.html?p">${bilingual('Weeks 7–13 · preparation overview','第7〜13週 · 授業準備の一覧')} ↗</a></p>` : ''}<div class="week-stack">${weeks.map((week, index) => weekCard(week, weeks[index + 1]?.date, previewAll, today, currentWeek, expandAll)).join('')}</div>`;
-  const syncWeekShortcut = () => {
-    const requested = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-    if (requested?.tagName === 'DETAILS') requested.open = true;
-    root.querySelectorAll('.week-shortcut').forEach(link => {
-      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
+  const hashTarget = () => location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  const openWeek = target => {
+    const card = target?.closest('details.week-card');
+    if (card) card.open = true;
   };
+  const updateShortcut = () => root.querySelectorAll('.week-shortcut').forEach(link => {
+    if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  const jump = target => target?.scrollIntoView({block:'start', behavior:'instant'});
   root.querySelectorAll('.week-shortcut').forEach(link => link.addEventListener('click', () => {
-    const card = document.getElementById(link.hash.slice(1));
-    if (card?.tagName === 'DETAILS') card.open = true;
+    openWeek(document.getElementById(link.hash.slice(1)));
   }));
-  window.addEventListener('hashchange', syncWeekShortcut);
-  syncWeekShortcut();
+  window.addEventListener('hashchange', () => {
+    const target = hashTarget();
+    openWeek(target);
+    updateShortcut();
+    jump(target);
+  });
+  updateShortcut();
   setupActivityTabs(root);
   setupWeekToggles(root);
   // Deck links select a specific exercise without bypassing published release dates.
   const activity = new URLSearchParams(location.search).get('activity');
   const exerciseRoutes = {
-    'w10-reitaku-run': [`week-10-tab-${week10ActivityOrder['live-runner']}`],
-    'w10-quiz': [`week-10-tab-${week10ActivityOrder.quiz}`],
-    'w11-quiz': ['week-11-tab-0'],
-    'w11-al': ['week-11-tab-2'],
-    'w10-al': [`week-10-tab-${week10ActivityOrder.al}`],
-    lottery: ['week-2-lecture-explore-tab','week-2-examples-tab'],
-    dice: ['week-2-lecture-explore-tab','week-2-examples-tab'],
-    delivery: ['week-6-lecture-explore-tab','week-6-sampling-tab'],
-    'class-pairs': ['week-6-lecture-explore-tab','week-6-sampling-tab'],
-    'normal-w2': ['week-6-lecture-explore-tab','week-6-sampling-tab'],
-    'w6-board': ['week-6-lecture-explore-tab','week-6-board-tab'],
-    'w6-sampling': ['week-6-lecture-explore-tab','week-6-sampling-tab'],
-    'w6-z': ['week-6-lecture-explore-tab','week-6-z-tab'],
-    'w6-variance': ['week-6-lecture-explore-tab','week-6-variance-tab'],
-    'w6-table': ['week-6-lecture-explore-tab','week-6-table-tab'],
-    'w6-t': ['week-6-lecture-explore-tab','week-6-t-tab'],
-    'w6-chi': ['week-6-lecture-explore-tab','week-6-chi-tab'],
-    't-w2': ['week-6-lecture-explore-tab','week-6-t-tab'],
-    'chi-w2': ['week-6-lecture-explore-tab','week-6-chi-tab'],
-    roulette: ['week-2-lecture-explore-tab','week-2-roulette-tab'],
-    combinations: ['week-3-lecture-explore-tab','week-3-combinations-tab'],
-    batting: ['week-3-lecture-explore-tab','week-3-batting-tab'],
-    nba: ['week-3-lecture-explore-tab','week-3-nba-tab'],
-    costco: ['week-3-lecture-explore-tab','week-3-costco-tab'],
-    'al4-hits': ['week-4-lecture-explore-tab','week-4-hits-tab'],
-    'al4-gacha': ['week-4-lecture-explore-tab','week-4-gacha-tab'],
-    'al4-defects': ['week-4-lecture-explore-tab','week-4-defects-tab'],
-    discrete: ['week-2-lecture-explore-tab','week-2-discrete-tab','w2-count-tab'],
-    continuous: ['week-2-lecture-explore-tab','week-2-discrete-tab','w2-measure-tab'],
-    probability: ['week-3-lecture-explore-tab','week-3-probability-tab'],
-    'al-discrete': ['week-2-lecture-al-tab','week-2-al-discrete-tab'],
-    'al-continuous': ['week-2-lecture-al-tab','week-2-al-continuous-tab'],
-    coin: ['week-1-lecture-simulations-tab','week-1-coin-tab'],
-    normal: ['week-5-lecture-explore-tab','week-5-normal-tab'],
-    'w5-area': ['week-5-lecture-explore-tab','week-5-stopwatch-tab'],
-    'w5-stopwatch': ['week-5-lecture-explore-tab','week-5-stopwatch-tab'],
-    'w5-cdf': ['week-5-lecture-explore-tab','week-5-table-tab'],
-    'w5-moments': ['week-5-lecture-explore-tab','week-5-normal-tab'],
-    'w5-normal': ['week-5-lecture-explore-tab','week-5-normal-tab'],
-    'w5-table': ['week-5-lecture-explore-tab','week-5-table-tab'],
-    t: ['week-6-lecture-explore-tab','week-6-t-tab'],
-    chi: ['week-6-lecture-explore-tab','week-6-chi-tab']
+    'w10-reitaku-run': `week-10-tab-${week10ActivityOrder['live-runner']}`,
+    'w10-quiz': `week-10-tab-${week10ActivityOrder.quiz}`,
+    'w10-al': `week-10-tab-${week10ActivityOrder.al}`,
+    'w11-quiz': 'week-11-tab-0',
+    'w11-practice': 'week-11-tab-1',
+    'w11-al': 'week-11-tab-2'
   };
-  for (const [w,items] of Object.entries(futureExplorations)) for(const v of items) exerciseRoutes[`w${w}-${v.mode}`]=[`week-${w}-lecture-explore-tab`,`week-${w}-${v.mode}-tab`];
-  for (const id of exerciseRoutes[activity] || []) document.getElementById(id)?.click();
+  const requested = hashTarget();
+  const exploration = window.StatsExplorations?.activity(activity);
+  const itemLink = exploration && document.getElementById(`week-${exploration[0]}-${exploration[1]}`);
+  const tab = document.getElementById(exerciseRoutes[activity]) ||
+    (itemLink && document.getElementById(`week-${exploration[0]}-lecture-explore-tab`));
+  const activityWeek = tab?.closest('.week-card');
+  const target = (!requested || requested === activityWeek)
+    ? itemLink || tab?.closest('[role="tablist"]') || requested
+    : requested;
+  openWeek(target);
+  tab?.click();
   document.dispatchEvent(new Event('statsb:agenda-rendered'));
-  const requested = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-  if (requested?.tagName === 'DETAILS') requested.open = true;
-  requestAnimationFrame(() => requestAnimationFrame(() => requested?.scrollIntoView({ block:'start' })));
+  jump(target);
 }
 
 function setupLanguage() {
@@ -844,16 +762,97 @@ function setupMenu() {
   });
 }
 
+const legacyExplorations = {
+  1:{monty:montyHallMarkup,coin:coinSimulationMarkup,events:eventGridMarkup,test:diseaseTestMarkup},
+  2:{
+    examples:()=>'<section class="example-lab" data-example-lab data-example-scenarios="lottery,dice"></section>',
+    roulette:()=>'<div data-roulette></div>',
+    discrete:week2DiscreteMarkup,
+    'al-discrete':()=>alExpectationMarkup('discrete'),
+    'al-continuous':()=>alExpectationMarkup('continuous')
+  },
+  3:{
+    nba:()=>'<section class="week3-story-lab" data-week3-story="nba"></section>',
+    combinations:combinationMarkup,
+    batting:battingSimulationMarkup,
+    costco:()=>'<section class="week3-story-lab" data-week3-story="costco"></section>',
+    probability:week2ProbabilityMarkup
+  },
+  5:{
+    stopwatch:()=>'<section class="w5-lab" data-week5-stopwatch></section>',
+    normal:()=>'<section class="w5-lab" data-week5-lab="normal"></section>',
+    table:()=>'<section class="w5-lab" data-week5-lab="table"></section>'
+  },
+  7:{live:liveClassMarkup}
+};
+
+function explorationFrame(week,item,url) {
+  const folder = 'materials/2026-yoh/';
+  let frame;
+  if (item.demo) frame = `${folder}shared/course-slides.html?week=${week}&view=exploration&demo=${item.demo}`;
+  else if (week === 6) frame = `${folder}week06/explore.html?mode=${item.mode}&v=20261209-catalog`;
+  else if (week === 9) frame = `${folder}week09/curry-explore.html?mode=${item.mode}&v=luka-games`;
+  else if (week === 11) frame = `${folder}week11/explore.html?mode=${item.mode}&v=w11-compact-hat`;
+  else frame = `${folder}shared/explore.html?week=${week}&mode=${item.mode}&v=20261202-sample-art`;
+  const destination = new URL(frame,url);
+  if (url.searchParams.has('p')) destination.searchParams.set('p','');
+  return `<iframe class="exploration-frame" title="${escapeHtml(item.ja)}" src="${escapeHtml(destination.href)}" allowfullscreen></iframe>`;
+}
+
+function renderExplorations(weeks,root) {
+  const url = new URL(location.href);
+  const {previewAll} = agendaPreviewMode(url);
+  const now = todayInTokyo();
+  const catalog = window.StatsExplorations;
+  const available = weeks.filter(week=>catalog.weeks[week.week]?.length && !weekIsLocked(week,previewAll,now));
+  const requestedWeek = Number(url.searchParams.get('week')) || available.at(-1)?.week;
+  const week = available.find(row=>row.week===requestedWeek);
+  const item = week && (catalog.weeks[week.week].find(row=>row.mode===url.searchParams.get('mode')) || catalog.weeks[week.week][0]);
+  const agenda = document.querySelector('[data-exploration-back]');
+  const back = new URL('agenda.html',url);
+  if (url.searchParams.has('p')) back.searchParams.set('p','');
+  if (url.searchParams.get('preview')==='all') back.searchParams.set('preview','all');
+  if (requestedWeek) back.hash=`week-${String(requestedWeek).padStart(2,'0')}`;
+  if (item) back.searchParams.set('activity',`w${week.week}-${item.mode}`);
+  agenda.href=back.href;
+  const menu = document.querySelector('[data-exploration-menu]');
+  menu.innerHTML=available.map(row=>`<details${row===week?' open':''}><summary><b>${String(row.week).padStart(2,'0')}</b>
+      ${bilingual(escapeHtml(row.title_en),escapeHtml(row.title_ja))}</summary><ul>
+      ${catalog.weeks[row.week].map(entry=>{
+        const target=catalog.href(url,row.week,entry.mode,url);
+        return `<li><a href="${escapeHtml(target)}"${entry===item?' aria-current="page"':''}>
+          ${bilingual(escapeHtml(entry.en),escapeHtml(entry.ja))}</a></li>`;
+      }).join('')}</ul></details>`).join('');
+  if (!item) {
+    root.innerHTML=`<p>${bilingual('Choose an available week from the menu.','メニューから公開済みの週を選んでください。')}</p>`;
+    return;
+  }
+  document.title=`Week ${week.week} · ${item.ja}`;
+  const render = legacyExplorations[week.week]?.[item.mode];
+  root.innerHTML=render ? render() : explorationFrame(week.week,item,url);
+  root.classList.toggle('has-exploration-frame',!render);
+  setupActivityTabs(root);
+  document.dispatchEvent(new Event('statsb:agenda-rendered'));
+  const part=url.searchParams.get('part');
+  if (part==='continuous') root.querySelector('#w2-measure-tab')?.click();
+  if (part==='dice'||part==='lottery') root.querySelector(`[data-example="${part}"]`)?.click();
+  const currentLink = menu.querySelector('[aria-current="page"]');
+  if (currentLink && currentLink.getBoundingClientRect().bottom > menu.getBoundingClientRect().bottom) {
+    menu.scrollTop += currentLink.getBoundingClientRect().bottom - menu.getBoundingClientRect().bottom;
+  }
+}
+
 async function loadAgenda() {
-  window.addEventListener('message',event=>{if(event.origin!==location.origin||event.data?.type!=='statsb-week6-height'||!Number.isFinite(event.data.height))return;document.querySelectorAll('#week-6-lecture-explore iframe').forEach(frame=>{if(frame.contentWindow===event.source)frame.style.height=Math.max(600,Math.min(10000,event.data.height))+'px';});});
-  const root = document.querySelector('[data-agenda]');
+  const root = document.querySelector('[data-agenda], [data-exploration-content]');
   if (!root) return;
   try {
     const rawWeeks = await Promise.all(weekFiles.map(file => fetch(`content/weeks/${file}`, { cache:'no-store' }).then(response => {
       if (!response.ok) throw new Error(file);
       return response.text();
     }).then(source => parseWeek(source, file))));
-    renderAgenda(combineWeekOne(rawWeeks));
+    const weeks = combineWeekOne(rawWeeks);
+    if (root.hasAttribute('data-exploration-content')) renderExplorations(weeks,root);
+    else renderAgenda(weeks);
   } catch (error) {
     console.error(error);
     root.innerHTML = `<p class="load-error">${bilingual('Unable to load the weekly agenda.', '授業予定を読み込めませんでした。')}</p>`;

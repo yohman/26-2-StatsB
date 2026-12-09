@@ -10,6 +10,7 @@
 !/PUBLICATION.md
 !/README.md
 !/agenda.html
+!/explorations.html
 !/assets/activity-design.css
 !/assets/activity-design.js
 !/assets/al-expectation.js
@@ -23,6 +24,8 @@
 !/assets/exam-practice.js
 !/assets/example-lab.css
 !/assets/example-lab.js
+!/assets/exploration-catalog.css
+!/assets/exploration-catalog.js
 !/assets/example-numbers.js
 !/assets/images/al-continuous-triangle.svg
 !/assets/images/confidence-intervals.jpg
@@ -357,6 +360,7 @@
 !/materials/2026-yoh/shared/course-slides.css
 !/materials/2026-yoh/shared/course-slides.html
 !/materials/2026-yoh/shared/course-slides.js
+!/materials/2026-yoh/shared/course-viewport.css
 
 # Reviewed native HTML lecture scenes and their display images.
 !/materials/2026-yoh/week03/images/curry-full-court-still.jpg

@@ -74,7 +74,7 @@ window.completeLecture = (week, review) => {
   const insertions = new Map();
   for (const [page, demo] of plan.demos) {
     const items = insertions.get(page) || [];
-    items.push(nativeSlides[demo - 1]);
+    items.push({...nativeSlides[demo - 1],catalogMode:`demo-${demo}`});
     insertions.set(page, items);
   }
   const sequences = new Map((plan.reveals || []).map(sequence => [parseInt(sequence, 10), sequence]));

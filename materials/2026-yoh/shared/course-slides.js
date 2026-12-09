@@ -7,12 +7,17 @@
   const review = window.CourseLessons[week];
   const plan = window.fullLecturePlans[week];
   const reviewMode = params.get('view') === 'review';
+  const activityView = params.get('view') === 'exploration';
+  const demo = activityView && review?.sections.flatMap(section=>section.items)[Number(params.get('demo'))-1];
+  const modern = !params.has('classic');
   const thumbnail = params.get('thumb') === '1';
-  const fullViewport = week === 11 && !thumbnail;
-  const canOrganize = !!plan && !reviewMode && !thumbnail && params.has('p');
+  const fullViewport = !thumbnail && (modern || week === 11);
+  const canOrganize = !!plan && !reviewMode && !activityView && !thumbnail && params.has('p');
   if (thumbnail) document.body.classList.add('slide-thumbnail-document');
-  if (fullViewport) document.body.classList.add('w11-viewport');
-  const lesson = review && !reviewMode ? window.completeLecture(week,review) : review;
+  if (fullViewport) document.body.classList.add(week===11 ? 'w11-viewport' : 'course-viewport');
+  if (activityView) document.body.classList.add('deck-activity');
+  const lesson = activityView ? (demo && {title:review.title, sections:[{title:demo.title,items:[demo]}]}) :
+    review && !reviewMode ? window.completeLecture(week,review) : review;
   const stage = $('#stage');
   const stageWrap = $('#stage-wrap');
   if (!lesson) {
@@ -50,7 +55,7 @@
     }
   }
   const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===10?'?v=20261202-bound-colors':'');
-  const notes = (plan && week >= 5 && !reviewMode ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
+  const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
   for (const section of lesson.sections) {
@@ -161,6 +166,32 @@
     return url;
   }
 
+  function bindExplorationLink(anchor,url) {
+    const catalog = window.StatsExplorations;
+    const route = modern && url.origin===root.origin && catalog?.route(url);
+    if (!route) {
+      anchor.href = url.href;
+      return;
+    }
+    for (const flag of ['p','preview']) {
+      if (params.has(flag)) url.searchParams.set(flag,params.get(flag));
+      else url.searchParams.delete(flag);
+    }
+    anchor.href = catalog.href(root,...route,url);
+    anchor.classList.add('course-explore-link');
+    anchor.target = '_blank';
+    anchor.rel = 'noopener';
+  }
+
+  function modernizeLaunchLinks(body) {
+    if (!modern) return;
+    for (const anchor of body.querySelectorAll('a[href]:not([href^="#"])')) {
+      const url = courseLink(anchor.href);
+      if (params.has('p') && url.origin===root.origin) url.searchParams.set('p','');
+      bindExplorationLink(anchor,url);
+    }
+  }
+
   function replaceBasketballFigure(scene) {
     // Use the six actual groups of the challenge, in its original A–F order.
     const worksheet = document.createElement('template');
@@ -227,7 +258,7 @@
       if (raw.startsWith('#')) continue;
       const url = courseLink(raw);
       if (url.href.startsWith(root.href) && params.has('p')) url.searchParams.set('p','');
-      anchor.href = url.href;
+      bindExplorationLink(anchor,url);
     }
 
     // Table cells remain in place while the row and column are traced.
@@ -264,11 +295,39 @@
     }
   }
 
-  function prepareSteps(scene, forceAnswer) {
+  // These existing elements are the next beats of each explanation. The source
+  // markup and original pages are shared with Classic, so edits affect both.
+  const additionalBeats = {
+    '1:37': [':scope > center:nth-of-type(2)', ':scope > p:last-child'],
+    '2:11': [':scope > p:nth-of-type(4)', ':scope > p:nth-of-type(5), :scope > p:nth-of-type(6)'],
+    '2:18': [':scope > p:has(.source-equation)'],
+    '6:43': [':scope > p:has(.source-equation)'],
+    '8:21': ['.estimator-arrow,.estimator-number','.estimator-takeaway'],
+    '8:46': [':scope > .estimate-row:nth-of-type(2)'],
+    '12:8': [':scope > p:nth-of-type(2)', ':scope > p:nth-of-type(3)'],
+    '12:24': ['tbody tr:nth-child(2)', 'tbody tr:nth-child(n+3)'],
+    '13:10': [':scope > p:nth-of-type(2)', ':scope > p:nth-of-type(3)']
+  };
+  function prepareSteps(scene, forceAnswer, page) {
     const mark = (el, step) => {
       el.classList.add('source-reveal');
       el.dataset.step = step;
     };
+    if (modern) {
+      const select = selector => [...scene.querySelectorAll(selector)];
+      const configured = additionalBeats[week+':'+page];
+      if (configured) {
+        const beats = configured.map(select).filter(group=>group.length);
+        beats.forEach((group,i)=>group.forEach(el=>mark(el,i+1)));
+        return beats.length;
+      }
+      const columns = scene.querySelector('.worked-answer .worked-columns');
+      if (columns?.children.length>1) {
+        [...columns.children].forEach((el,i)=>mark(el,i+1));
+        select(':scope > .worked-result,:scope > .note').forEach(el=>mark(el,columns.children.length+1));
+        return columns.children.length + 1;
+      }
+    }
     const deviations = scene.querySelector('.deviation-grid');
     if (deviations) {
       deviations.querySelectorAll('td:nth-child(2)').forEach(el=>mark(el,1));
@@ -301,7 +360,7 @@
     const groups = Array.from(copy?.children || scene.children)
       .filter(el => !el.matches(ineligible) && (copy || forceAnswer || scene.matches('.worked,.worked-answer,.worksheet-answer')));
     if (groups.length < 2) return 0;
-    const labels = '.step,.worked-label,.step-label';
+    const labels = modern ? '.step,.worked-label,.step-label,.ed-step,.small:has(+ p > .source-equation)' : '.step,.worked-label,.step-label';
     let number = 0;
     for (const [i, el] of groups.entries()) {
       // Keep the first condition on-screen. A step label and its equation appear together.
@@ -312,8 +371,9 @@
     // The numbered conclusion and its companion graphic belong to the same last step.
     // Leave standalone diagrams and unnumbered illustrations on their existing timing.
     const result = scene.querySelector(':scope > .result');
-    const final = copy && /^④/.test(result?.textContent.trim() || '') ?
-      [result, ...scene.querySelectorAll(':scope > .work-chart')] : [];
+    const final = modern && copy
+      ? [...scene.querySelectorAll(':scope > :is(.result,.worked-visual,.work-chart,.worked-result)')]
+      : copy && /^④/.test(result?.textContent.trim() || '') ? [result, ...scene.querySelectorAll(':scope > .work-chart')] : [];
     if (final.length) {
       number++;
       final.forEach(el=>mark(el,number));
@@ -349,10 +409,11 @@
       if (week === 10) window.addWeek10Readings?.(scene);
       scene.dataset.page = page;
       bindScene(scene);
-      if (slide.pages.length === 1 || scene.matches('.vstep')) prepareSteps(scene,slide.worked && !(week === 8 && page === 24));
+      if (slide.pages.length === 1 || scene.matches('.vstep')) prepareSteps(scene,slide.worked && !(week === 8 && page === 24),page);
       keepHintInView(scene,body);
       syncMath(scene);
       body.scrollTop = 0;
+      if (fullViewport) stageWrap.scrollTop = 0;
     }
     scene.querySelectorAll('.source-reveal').forEach(el => {
       const visible = Number(el.dataset.step) <= state.local;
@@ -385,7 +446,7 @@
       // Sequential chart builds already isolate each addition. Preserve those
       // stages, and add column/formula reveals to the calculation frames.
       const staged = slide.pages.length > 1 && !element.matches('.vstep');
-      const steps = staged ? 0 : prepareSteps(element,slide.worked && !(week === 8 && page === 24));
+      const steps = staged ? 0 : prepareSteps(element,slide.worked && !(week === 8 && page === 24),page);
       return Array.from({length:steps + 1},(_,local)=>({page, local}));
     });
     stepCount = slide.progress.length - 1;
@@ -396,6 +457,24 @@
     renderSource();
 
     if (thumbnail || !slide.exercises.length) return;
+    const catalog = window.StatsExplorations;
+    if (modern && catalog) {
+      const launch = document.createElement('div');
+      launch.className = 'deck-exploration-links';
+      for (const exercise of slide.exercises) {
+        if (!catalog.weeks[week]?.some(item=>item.mode===exercise.catalogMode)) continue;
+        const link = document.createElement('a');
+        link.className = 'course-explore-link';
+        link.href = catalog.href(root,week,exercise.catalogMode,new URL(location.href));
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'やってみる · '+exercise.title+' ↗';
+        launch.append(link);
+      }
+      if (launch.childElementCount) stage.append(launch);
+      if (slide.exercises.every(exercise=>catalog.weeks[week]?.some(item=>item.mode===exercise.catalogMode))) return;
+    }
+
     const switcher = document.createElement('div');
     switcher.className = 'scene-switcher';
     switcher.setAttribute('role','group');
@@ -423,7 +502,8 @@
     switcher.append(launch,back);
 
     let active = -1;
-    const buttons = slide.exercises.map(exercise => {
+    const inlineExercises = modern && catalog ? slide.exercises.filter(exercise=>!catalog.weeks[week]?.some(item=>item.mode===exercise.catalogMode)) : slide.exercises;
+    const buttons = inlineExercises.map(exercise => {
       const button = document.createElement('button');
       button.textContent = exercise.title + ' ›';
       button.type = 'button';
@@ -454,7 +534,7 @@
         return;
       }
       revision++;
-      const exercise = slide.exercises[number];
+      const exercise = inlineExercises[number];
       exerciseBody.setAttribute('aria-label','探索：'+exercise.title);
       exerciseBody.classList.toggle('lab-body',Boolean(exercise.lab));
       exerciseBody.innerHTML = exercise.html;
@@ -509,6 +589,7 @@
       const body = document.createElement('div');
       body.className = 'slide-body' + (slide.lab ? ' lab-body' : '');
       body.innerHTML = slide.html;
+      modernizeLaunchLinks(body);
       if (week === 10) window.addWeek10Readings?.(body);
       body.tabIndex = 0;
       body.setAttribute('aria-label','スライド内容');
@@ -537,7 +618,14 @@
     url.searchParams.set('page',index + 1);
     url.searchParams.delete('source');
     if (lesson.legacyPageAnchors && slide.anchor) url.hash = slide.anchor;
-    if (!thumbnail) history.replaceState(null,'',url);
+    if (!thumbnail && !activityView) history.replaceState(null,'',url);
+    const classic = $('#classic-layout');
+    if (classic) {
+      if (modern) url.searchParams.set('classic','');
+      else url.searchParams.delete('classic');
+      classic.href = url.href;
+      classic.textContent = modern ? '従来の表示 / Classic layout' : '新しい表示 / Full-width layout';
+    }
   }
 
   function go(to) {
