@@ -2,7 +2,7 @@
   'use strict';
   const root = document.querySelector('#w11-explore');
   const W = window.StatsWeek11;
-  const {math,tracked,ruby:r,curve,f,values,teaBars,tailsFrom,teaTotal,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars} = W;
+  const {varianceEstimate,math,tracked,ruby:r,curve,f,values,teaBars,tailsFrom,teaTotal,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars} = W;
   const T = String.raw;
   const mode = new URLSearchParams(location.search).get('mode');
   const find = selector => root.querySelector(selector);
@@ -293,15 +293,15 @@
       '表示は平均150 g。ポテトの重さのばらつきだけを変えて、両側5%の検定を比べる。',
       '<label for="w11-spread">重量のばらつき</label><button type="button" data-endpoint="0">小</button><input id="w11-spread" type="range" min="0" max="4" step="1" value="0"><button type="button" data-endpoint="4">大</button>',
       '<div data-values></div><div data-weight-dots></div><div data-graph></div><div class="w11-switches">'+buttons(['棄却域 α','p値の面積'])+'</div>',
-      row('母分散は未知 → t',math(tracked('t',T`\bar{x}-\mu`,T`\sqrt{\widehat{\sigma_x^2}/n}`),'w11-original')),
+      row('母分散は未知 → t',math(tracked('t',T`\bar{x}-\mu`,T`\sqrt{${varianceEstimate}/n}`),'w11-original')),
       '教科書 pp.143–145・148–150');
     let showP=false;
     function graph(){find('[data-graph]').innerHTML=curve({df:s.df,stat:s.stat,mode:showP?'p':'critical',max:4.5});}
     const show=staged(()=>[
       row('分子｜平均と表示との差',math(T`\bar{x}-\mu=${s.mean}-${friesTarget}=${s.mean-friesTarget}`)),
       row('分母｜標本不偏分散から標準誤差へ',
-        math(W.sampleFormula)+math(T`\widehat{\sigma_x^2}=\frac{${f(s.ss,2)}}{${s.n}-1}\approx${f(s.s2,4)}`)+
-        math(T`\sqrt{\frac{\widehat{\sigma_x^2}}{n}}\approx\sqrt{\frac{${f(s.s2,4)}}{${s.n}}}\approx${f(s.se,3)}`)),
+        math(W.sampleFormula)+math(T`${varianceEstimate}=\frac{${f(s.ss,2)}}{${s.n}-1}\approx${f(s.s2,4)}`)+
+        math(T`\sqrt{\frac{${varianceEstimate}}{n}}\approx\sqrt{\frac{${f(s.s2,4)}}{${s.n}}}\approx${f(s.se,3)}`)),
       row('t に代入して判断',math(tracked('t',`${s.mean}-${friesTarget}`,T`\sqrt{${f(s.s2,4)}/${s.n}}`,T`\approx${f(s.stat,3)}`),'w11-substitution')+
         decision(s.p,'差はいつも −6 g。ばらつきが大きくなると標準誤差が大きくなり、t は0に近づく。'))
     ],['分子を計算','分母を計算','t に代入']);

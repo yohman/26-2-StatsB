@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
   const W = window.StatsWeek11;
-  const {ruby:r,oneT,twoZ,tFormula,zFormula,sampleFormula,poolFormula,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,f,math,tracked} = W;
+  const {varianceEstimate,ruby:r,oneT,twoZ,tFormula,zFormula,sampleFormula,poolFormula,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,f,math,tracked} = W;
   const T = String.raw;
   const t = oneT(quizT,250), z = twoZ(...quizZ), [x1,n1,x2,n2] = quizZ;
   const heading = (num,title) => `<h2><span>問${num}</span>${r(title)}</h2>`;
@@ -69,11 +69,11 @@ document.addEventListener('DOMContentLoaded', () => {
           math(T`-2.5706,\qquad +2.5706`)),
         step('標本平均を計算', math(T`\bar{x}=\frac{242+246+247+248+251+254}{6}=248`), 'num'),
         step('標本不偏分散を計算',
-          deviations(quizT,t,'g')+math(T`\widehat{\sigma_x^2}=\frac{86}{6-1}=17.2`,'w11-substitution'),'den'),
+          deviations(quizT,t,'g')+math(T`${varianceEstimate}=\frac{86}{6-1}=17.2`,'w11-substitution'),'den'),
         step('t に代入', math(tracked('t','248-250',T`\sqrt{17.2/6}`,T`\approx${f(t.stat,3)}`),'w11-substitution')),
         step('棄却域と比べる',curve({df:t.df,stat:t.stat})+
           result('|t| = '+f(Math.abs(t.stat),3)+' < '+f(t.crit,4),'5%で棄却できない。母平均が250 gと異なると判断するには証拠が足りない。')+book('143〜145・203'))
-      ]),true,card('公式',math(tracked('t',T`\bar{x}-\mu`,T`\sqrt{\widehat{\sigma_x^2}/n}`))+math(sampleFormula),'w11-original'))+
+      ]),true,card('公式',math(tracked('t',T`\bar{x}-\mu`,T`\sqrt{${varianceEstimate}/n}`))+math(sampleFormula),'w11-original'))+
       section(2,prompts[1][0],zGiven,walk([
         step('仮説を立てる', math(T`H_0:\pi_2-\pi_1=0,\qquad H_1:\pi_2-\pi_1\ne0`)),
         step('両側5%の臨界値を読む',

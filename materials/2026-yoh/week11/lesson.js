@@ -2,9 +2,10 @@
   'use strict';
   const M = window.FutureStats;
   const T = String.raw;
-  const tFormula = T`t=\frac{\bar{x}-\mu}{\sqrt{\widehat{\sigma_x^2}/n}}`;
+  const varianceEstimate = T`\hat{\sigma_x^2}`;
+  const tFormula = T`t=\frac{\bar{x}-\mu}{\sqrt{${varianceEstimate}/n}}`;
   const zFormula = T`z=\frac{p_2-p_1}{\sqrt{p(1-p)(1/n_1+1/n_2)}}`;
-  const sampleFormula = T`\widehat{\sigma_x^2}=\frac{\sum (x_i-\bar{x})^2}{n-1}`;
+  const sampleFormula = T`${varianceEstimate}=\frac{\sum (x_i-\bar{x})^2}{n-1}`;
   const poolFormula = T`p=\frac{n_1p_1+n_2p_2}{n_1+n_2}`;
   const bookFisher = 'https://sites.ifi.unicamp.br/brum/files/2014/01/Teste-1-TheLadyTastingTea-fromRFisher-cap2.pdf';
   const historyBristol = 'https://doi.org/10.1111/1740-9713.01572';
@@ -699,7 +700,7 @@
     </div>`;
   }
   function tSubstitution(s,start=0){
-    const num=T`\bar{x}-\mu`, den=T`\sqrt{\widehat{\sigma_x^2}/n}`, gap=s.mean-s.mu;
+    const num=T`\bar{x}-\mu`, den=T`\sqrt{${varianceEstimate}/n}`, gap=s.mean-s.mu;
     const weights=`${s.mean}-${s.mu}`, se=T`\sqrt{${f(s.s2,4)}/${s.n}}`;
     return statWork([
       ['標本平均',s.mean,'g','num'],['表示の平均',s.mu,'g','num'],
@@ -715,7 +716,7 @@
       ${reveal(start+2,deviations(sample,s,'g'))}<div>
       ${reveal(start+1,math(T`\bar{x}=\frac{${s.mean*s.n}}{${s.n}}=${s.mean}\;\mathrm{g}`))}
       ${reveal(start+2,keyFormula(sampleFormula,'w11-key-inline'))}
-      ${reveal(start+3,math(T`\widehat{\sigma_x^2}=\frac{${s.ss}}{${s.n}-1}\approx${f(s.s2,4)}\;\mathrm{g}^2`,'w11-substitution'))}
+      ${reveal(start+3,math(T`${varianceEstimate}=\frac{${s.ss}}{${s.n}-1}\approx${f(s.s2,4)}\;\mathrm{g}^2`,'w11-substitution'))}
       </div></div>`;
   }
   const verdict = (title,body) => `<div class="w11-test-verdict"><strong>${ruby(title)}</strong><p>${ruby(body)}</p></div>`;
@@ -732,7 +733,7 @@
     const m=f(margin,4), a=f(low), b=f(high);
     return statFacts([
       ['標本平均',s.mean,'g'],['t分布表',f(s.crit,4),''],['標準誤差','約 '+f(s.se,4),'g']
-    ])+keyFormula(T`\bar{x}\pm t_{0.025}(n-1)\sqrt{\widehat{\sigma_x^2}/n}`,'w11-key-inline')+
+    ])+keyFormula(T`\bar{x}\pm t_{0.025}(n-1)\sqrt{${varianceEstimate}/n}`,'w11-key-inline')+
       reveal(1,math(T`t_{0.025}(${s.df})\times \mathrm{SE}\approx ${f(s.crit,4)}\times ${f(s.se,4)}\approx ${m}\;\mathrm{g}`,'w11-ci-margin'))+
       reveal(2,`<div class="w11-ci-bounds">${[-1,1].map((side,i)=>`<div><small>${i?'上限':'下限'}</small>
         ${math(T`${s.mean}${side<0?'-':'+'}${m}\approx${i?b:a}\;\mathrm{g}`)}</div>`).join('')}</div>`)+
@@ -1074,5 +1075,5 @@
         anchor==='tea-conclusion'?[anchor,anchor]:[anchor])).filter(anchor=>anchor!=='tea-all-combinations'),
       sections:[downtownOpening(),...sections]};
   }
-  window.StatsWeek11 = {lecture,math,tracked,values,teaBars,tailsFrom,teaTotal,teaCups,teaPicks,cupMark,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,coinTosses,coinCutoff,coinProbabilities,coinTail,f};
+  window.StatsWeek11 = {lecture,varianceEstimate,math,tracked,values,teaBars,tailsFrom,teaTotal,teaCups,teaPicks,cupMark,friesTarget,friesSample,friesPractice,weightPlot,survey,surveySizes,surveyBars,ruby,tFormula,zFormula,sampleFormula,poolFormula,oneT,twoZ,curve,tExcerpt,zExcerpt,deviations,quizT,quizZ,coinTosses,coinCutoff,coinProbabilities,coinTail,f};
 })();
