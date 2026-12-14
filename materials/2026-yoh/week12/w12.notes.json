@@ -18,10 +18,10 @@
     },
     {
       "page": 3,
-      "title": "6人の傾向を、1本の直線で表すと？",
+      "title": "この直線、どれくらい役に立つ？",
       "textbook": "",
-      "ja": "右上がりという方向と、予測にどれだけ役立つかを区別する。",
-      "en": "Trace a line through the cloud, then reveal the fitted line. It rises. That tells us the direction. How much it helps us predict is still an open question. We will measure that improvement."
+      "ja": "まず得点の直線を出し、平均だけの予測と比べる。次に同じ6人のアシストの図を出し、どちらの当てはまりがよいか挙手してもらう。最後に R² を表示。計算は22ページ、495人での答え合わせは38ページ。",
+      "en": "Trace a line through the scoring plot. Ask how much using the line improves on giving everyone the mean. Now reveal minutes versus assists for the same six players and take a vote. Reveal both R-squared values: 8.1% for points and 69.0% for assists. In these data, that is the percentage reduction in total squared error relative to predicting the mean. Save the calculation for page 22 and don't spoil the 495-player lab."
     },
     {
       "page": 4,
