@@ -43,7 +43,7 @@ function week10Art(kind){
  if(!picture){root.classList.add('w10-ascii-lab');picture=document.createElement('pre');picture.dataset.week10Art='';picture.setAttribute('aria-hidden','true');header.append(picture);}
  picture.textContent=week10Pictures[kind];
 };
-function shell(title,en,question,html){root.innerHTML=`<header><h1>${title}<span class="en">${en}</span></h1><p class="question">${question}</p></header>${html}<footer><p>教科書 p.${document.body.hasAttribute('data-chi-table')?'135〜136（読み方・母分散の区間）':bookPages[mode]||'131〜132'} ／ <a href="../textbook-guide.html?p#week-${String(week).padStart(2,'0')}" target="_blank" rel="noopener">内容・公式のページ対応表 ↗</a></p>授業用の架空データ・モデルで練習。実際のNBA記録・商品の評価・宿題の解答ではありません。<br>任意のクラスデータは匿名の数値だけ。入力はこのページ内だけで扱い、保存・送信しません。</footer>`;if(week===10&&mode==='choose')week10Art('battery');document.title=title+' · Statistics B';}
+function shell(title,en,question,html){root.innerHTML=`<header><h1>${title}<span class="en">${en}</span></h1><p class="question">${question}</p></header>${html}<footer><p>教科書 p.${document.body.hasAttribute('data-chi-table')?'135〜136（読み方・母分散の区間）':bookPages[mode]||'131〜132'} ／ <a href="../textbook-guide.html?p#week-${String(week).padStart(2,'0')}" target="_blank" rel="noopener">内容・公式のページ対応表 ↗</a></p>${week===12&&['line','output'].includes(mode)?'NBAの初期値は6選手の実際のシーズン平均。複数の指標から選んだ授業例で、リーグ全体には一般化できません。':'授業用の架空データ・モデルで練習。実際のNBA記録・商品の評価・宿題の解答ではありません。'}<br>任意のクラスデータは匿名の数値だけ。入力はこのページ内だけで扱い、保存・送信しません。</footer>`;if(week===10&&mode==='choose')week10Art('battery');document.title=title+' · Statistics B';}
 function parseValues(text,min=2,max=100){const parts=text.trim().split(/[,\s、，]+/).filter(Boolean),v=parts.map(Number);if(v.length<min||v.length>max||v.some(x=>!Number.isFinite(x)))throw Error(`${min}〜${max}個の数値を、空白かカンマで区切ってください。`);return v;}
 let mathTimer;
 const q=s=>root.querySelector(s),on=(s,event,fn)=>q(s)?.addEventListener(event,fn),renderMath=()=>{clearTimeout(mathTimer);mathTimer=setTimeout(typeset,120);};
@@ -271,29 +271,57 @@ function regression(){
  const isLine=mode==='line',isPairs=mode==='pairs',nba=!isPairs&&week===12?window.StatsBNbaSeason:null;
  const initial=nba?nba.players.map(player=>[player.minutes,player.points]):isPairs?[[5,30],[10,35],[15,44],[20,48],[25,58]]:[[10,8],[15,9],[20,16],[25,16],[30,24],[35,23]];
  let points=[...initial],named=Boolean(nba),manualA=nba?8:2,manualB=nba ? .5 : .4;
+ let outcome='points';
+ const compare=nba && mode==='output';
  const playerLabel=i=>named?nba.players[i]?.label:null;
  const chartDescription=()=>isPairs?'匿名の練習データ':named?'NBA選手のシーズン平均':'授業用の練習データ';
  root.classList.add('regression-lab');
- shell(isLine?'直線を動かして、残差を見る':isPairs?'匿名のペアデータを、散布図へ':'散布図から、回帰の出力を読む','Simple regression with editable pairs',isPairs?'名前を付けず、練習分数と打鍵数など同じ人・同じ回の二つの値を一組ずつ入力。入力はこのページ内だけです。':nba?`1点は1選手。xは平均出場時間（分／試合）、yは平均得点（点／試合）。<small> <a href="${nba.source}" target="_blank" rel="noopener">NBA.com · ${nba.season} レギュラーシーズン · ${nba.accessed} 閲覧 ↗</a></small>`:'練習用のデータ。xは出場時間（分）、yは得点。',`<details ${isLine?'':'open'}><summary>数値を変えてみる（1行にx,y）</summary><textarea data-pairs>${points.map(p=>p.join(', ')).join('\n')}</textarea><div class="controls"><button class="primary" data-apply>このペアで計算</button><button data-change>別の練習データ</button><button data-outlier>外れ値を1点追加</button>${nba?'<button data-reset-roster>NBAの6選手に戻す</button>':''}</div></details>${isLine?`<div class="controls"><label>切片 a <input data-intercept type="range" min="-10" max="20" step="0.05" value="${manualA}"><output data-a-label>${manualA}</output></label><label>傾き b <input data-slope type="range" min="-1" max="2" step="0.01" value="${manualB}"><output data-b-label>${manualB}</output></label><button data-fit>最小二乗法の直線にする</button></div>`:''}<p class="error" data-error></p><div class="regression-view"><div class="regression-plot"><div class="chart" data-chart></div><p class="note">縦の線が残差。散布図の空いている位置をクリックすると、点を追加できます。</p></div><div class="regression-current"><div data-current-fit></div><div><p><ruby>残差<rt>ざんさ</rt></ruby><ruby>二乗和<rt>にじょうわ</rt></ruby> <small>Residual sum of squares</small></p><strong data-current-sse></strong></div></div></div><div data-output></div><div data-work></div>`);
+ shell(isLine?'直線を動かして、残差を見る':isPairs?'匿名のペアデータを、散布図へ':'散布図から、回帰の出力を読む','Simple regression with editable pairs',isPairs?'名前を付けず、練習分数と打鍵数など同じ人・同じ回の二つの値を一組ずつ入力。入力はこのページ内だけです。':nba?`1点は1選手。xは平均出場時間（分／試合）、yは${compare?'平均得点または平均アシスト数':'平均得点（点／試合）'}。<small> <a href="${nba.source}" target="_blank" rel="noopener">NBA.com · ${nba.season} レギュラーシーズン · ${nba.accessed} 閲覧 ↗</a></small>`:'練習用のデータ。xは出場時間（分）、yは得点。',`${compare?`<div class="controls" aria-label="NBAの6選手">
+   <button data-outcome="points" class="primary" aria-pressed="true">得点</button>
+   <button data-outcome="assists" aria-pressed="false">アシスト</button>
+   <output data-model-r2></output>
+ </div>`:''}<details ${isLine||compare?'':'open'}><summary>数値を変えてみる（1行にx,y）</summary><textarea data-pairs>${points.map(p=>p.join(', ')).join('\n')}</textarea><div class="controls"><button class="primary" data-apply>このペアで計算</button><button data-change>別の練習データ</button><button data-outlier>外れ値を1点追加</button>${nba?'<button data-reset-roster>NBAの6選手に戻す</button>':''}</div></details>${isLine?`<div class="controls"><label>切片 a <input data-intercept type="range" min="-10" max="20" step="0.05" value="${manualA}"><output data-a-label>${manualA}</output></label><label>傾き b <input data-slope type="range" min="-1" max="2" step="0.01" value="${manualB}"><output data-b-label>${manualB}</output></label><button data-fit>最小二乗法の直線にする</button></div>`:''}<p class="error" data-error></p><div class="regression-view"><div class="regression-plot"><div class="chart" data-chart></div><p class="note">縦の線が残差。散布図の空いている位置をクリックすると、点を追加できます。</p></div><div class="regression-current"><div data-current-fit></div><div><p><ruby>残差<rt>ざんさ</rt></ruby><ruby>二乗和<rt>にじょうわ</rt></ruby> <small>Residual sum of squares</small></p><strong data-current-sse></strong></div></div></div><div data-output></div><div data-work></div>`);
  function draw(){const r=M.regression(points);if(!Number.isFinite(r.b)||!Number.isFinite(r.r2)){q('[data-error]').textContent='xとyに、それぞればらつきがある3組以上のペアを入れてください。';return;}q('[data-error]').textContent='';const a=isLine?manualA:r.a,b=isLine?manualB:r.b;
+ if(compare){
+   q('[data-model-r2]').textContent='R² = '+fmt(r.r2,4);
+   for(const button of root.querySelectorAll('[data-outcome]')){
+     const active=named && points.length===nba.players.length && button.dataset.outcome===outcome;
+     button.classList.toggle('primary',active);
+     button.setAttribute('aria-pressed',String(active));
+   }
+ }
  const xValues=points.map(([x])=>x),yValues=points.map(([,y])=>y);
  const xPadding=Math.max(2,(Math.max(...xValues)-Math.min(...xValues))*.14);
  const xmin=Math.min(...xValues)-xPadding,xmax=Math.max(...xValues)+xPadding;
- const ymin=Math.min(...yValues,a+b*xmin,a+b*xmax)-3,ymax=Math.max(...yValues,a+b*xmin,a+b*xmax)+4;
+ const showingAssists=named && outcome==='assists' && points.length===nba.players.length;
+ const ymin=showingAssists?0:Math.min(...yValues,a+b*xmin,a+b*xmax)-3;
+ const ymax=showingAssists?12:Math.max(...yValues,a+b*xmin,a+b*xmax)+4;
  const X=x=>65+(x-xmin)/(xmax-xmin)*700,Y=y=>250-(y-ymin)/(ymax-ymin)*190;let graph=`<text x="35" y="28" font-size="20">${chartDescription()} ／ 直線と残差</text>`+line(65,60,65,250)+line(65,250,780,250)+line(X(xmin),Y(a+b*xmin),X(xmax),Y(a+b*xmax),'#be7138',3);let ss=0;
  points.forEach(([x,y],i)=>{const fit=a+b*x;ss+=(y-fit)**2;const label=playerLabel(i);
-  const dx=X(x)>620?-11:11,dy=i===1||i===4?-11:18;
+  const dx=X(x)>620||i===1?-11:11;
+  const dy=outcome==='assists'?[25,17,20,-14,-12,-10][i]:(i===1||i===4?-11:18);
   graph+=line(X(x),Y(y),X(x),Y(fit),'#be7138',2,'4 4')+`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#217d89"><title>${label?esc(label)+': ':''}x=${fmt(x)}, y=${fmt(y)}, 予測=${fmt(fit)}</title></circle>`;
   if(label)graph+=`<text x="${X(x)+dx}" y="${Y(y)+dy}" text-anchor="${dx<0?'end':'start'}" font-size="18" font-weight="430" fill="#556864" stroke="white" stroke-width="3" paint-order="stroke">${esc(label)}</text>`;
- });for(let i=0;i<5;i++){const x=xmin+(xmax-xmin)*i/4,y=ymin+(ymax-ymin)*i/4;graph+=`<text x="${X(x)}" y="280" font-size="17" text-anchor="middle">${fmt(x,1)}</text><text x="55" y="${Y(y)+5}" text-anchor="end" font-size="17">${fmt(y,1)}</text>`;}graph+=`<text x="750" y="325" text-anchor="end" font-size="18">${isPairs?'x：練習分数など':'x：出場時間（分）'}</text><text x="65" y="52" font-size="17">${isPairs?'y：打鍵数など':'y：得点'}</text>`;q('[data-chart]').innerHTML=svg(graph);
+ });for(let i=0;i<5;i++){const x=xmin+(xmax-xmin)*i/4,y=ymin+(ymax-ymin)*i/4;graph+=`<text x="${X(x)}" y="280" font-size="17" text-anchor="middle">${fmt(x,1)}</text><text x="55" y="${Y(y)+5}" text-anchor="end" font-size="17">${fmt(y,1)}</text>`;}graph+=`<text x="750" y="325" text-anchor="end" font-size="18">${isPairs?'x：練習分数など':'x：出場時間（分）'}</text><text x="65" y="52" font-size="17">${isPairs?'y：打鍵数など':outcome==='assists'?'y：アシスト（本）':'y：得点'}</text>`;q('[data-chart]').innerHTML=svg(graph);
  q('[data-chart] svg').addEventListener('click',e=>{const rect=e.currentTarget.getBoundingClientRect(),px=(e.clientX-rect.left)/rect.width*820,py=(e.clientY-rect.top)/rect.height*340;if(px<65||px>765||py<60||py>250||points.length>=50)return;points.push([Number(((px-65)/700*(xmax-xmin)+xmin).toFixed(1)),Number(((250-py)/190*(ymax-ymin)+ymin).toFixed(1))]);sync();draw();});
- q('[data-current-fit]').innerHTML=math(`\\widehat y=${fmt(a,4)}+(${fmt(b,4)})x`,`予測y＝${fmt(a,4)} ＋ ${fmt(b,4)}×x`);
+ const equation=`${fmt(a,4)}${b<0?'-':'+'}${fmt(Math.abs(b),4)}x`;
+ q('[data-current-fit]').innerHTML=math(`\\widehat y=${equation}`,`予測y＝${equation}`);
  q('[data-current-sse]').textContent=fmt(ss);
  q('[data-output]').innerHTML=`<div class="table-wrap"><table><thead><tr><th>観測数</th><th>R²</th><th>調整済みR²</th><th>傾き</th><th>標準誤差</th><th>t値</th><th>p値</th></tr></thead><tbody><tr><td>${r.n}</td><td>${fmt(r.r2,4)}</td><td>${fmt(r.adjusted,4)}</td><td>${fmt(r.b,4)}</td><td>${fmt(r.se,4)}</td><td>${fmt(r.t,4)}</td><td>${fmt(r.p,5)}</td></tr></tbody></table></div><p class="note">Excel形式で読む、同じデータの最小二乗法による数値計算。実際のExcel画面ではありません。</p>`;
- q('[data-work]').innerHTML=steps(`n＝${r.n}、xの平均${fmt(r.xm)}、yの平均${fmt(r.ym)}`,math(String.raw`y_i=a+bx_i+u_i`,'y＝切片a＋係数b×x＋誤差'),math(`\\widehat y=${fmt(a,4)}+(${fmt(b,4)})x`,'予測y＝'+fmt(a,4)+' ＋ '+fmt(b,4)+'×x')+`<p>この直線の残差二乗和：${fmt(ss)}。最小二乗法なら${fmt(r.sse)}。</p>`,`<p class="answer">xが1増えると、予測yは${fmt(b,3)}変わる</p><p>出力表の係数検定：${r.p<.05?'5％で傾き0を棄却':'5％で傾き0を棄却できない'}。有意性と因果を混同しない。</p>`);if(isLine){q('[data-a-label]').textContent=fmt(a);q('[data-b-label]').textContent=fmt(b);}renderMath();}
+ q('[data-work]').innerHTML=steps(`n＝${r.n}、xの平均${fmt(r.xm)}、yの平均${fmt(r.ym)}`,math(String.raw`y_i=a+bx_i+u_i`,'y＝切片a＋係数b×x＋誤差'),math(`\\widehat y=${equation}`,`予測y＝${equation}`)+`<p>この直線の残差二乗和：${fmt(ss)}。最小二乗法なら${fmt(r.sse)}。</p>`,`<p class="answer">xが1増えると、予測yは${fmt(b,3)}変わる</p><p>出力表の係数検定：${r.p<.05?'5％で傾き0を棄却':'5％で傾き0を棄却できない'}。有意性と因果を混同しない。</p>`);if(isLine){q('[data-a-label]').textContent=fmt(a);q('[data-b-label]').textContent=fmt(b);}renderMath();}
  function sync(){q('[data-pairs]').value=points.map(p=>p.join(', ')).join('\n');}
+ function loadRoster(key){
+   outcome=key;
+   points=nba.players.map(player=>[player.minutes,player[key]]);
+   named=true;
+   sync();
+   draw();
+ }
+ for(const button of root.querySelectorAll('[data-outcome]')){
+   button.addEventListener('click',()=>loadRoster(button.dataset.outcome));
+ }
  on('[data-apply]','click',()=>{try{const rows=q('[data-pairs]').value.trim().split(/\n+/).map(l=>parseValues(l,2,2));if(rows.length<3||rows.length>50)throw Error('3〜50組のペアを入力してください。');points=rows;named=false;draw();}catch(e){q('[data-error]').textContent=e.message;}});
- on('[data-change]','click',()=>{points=[[10,15],[15,8],[20,18],[25,9],[30,17]];named=false;sync();draw();});on('[data-reset-roster]','click',()=>{points=[...initial];named=true;sync();draw();});on('[data-outlier]','click',()=>{if(points.length>=50)return;points.push([Math.max(...points.map(p=>p[0]))+5,Math.max(...points.map(p=>p[1]))+35]);sync();draw();});on('[data-fit]','click',()=>{const r=M.regression(points);manualA=r.a;manualB=r.b;q('[data-intercept]').value=manualA;q('[data-slope]').value=manualB;draw();});on('[data-intercept]','input',()=>{manualA=+q('[data-intercept]').value;draw();});on('[data-slope]','input',()=>{manualB=+q('[data-slope]').value;draw();});draw();}
+ on('[data-change]','click',()=>{outcome='points';points=[[10,15],[15,8],[20,18],[25,9],[30,17]];named=false;sync();draw();});on('[data-reset-roster]','click',()=>loadRoster(outcome));on('[data-outlier]','click',()=>{if(points.length>=50)return;points.push([Math.max(...points.map(p=>p[0]))+5,Math.max(...points.map(p=>p[1]))+35]);sync();draw();});on('[data-fit]','click',()=>{const r=M.regression(points);manualA=r.a;manualB=r.b;q('[data-intercept]').value=manualA;q('[data-slope]').value=manualB;draw();});on('[data-intercept]','input',()=>{manualA=+q('[data-intercept]').value;draw();});on('[data-slope]','input',()=>{manualB=+q('[data-slope]').value;draw();});draw();}
 function interpretation(){const cases=[
  {q:'回帰係数のp値は0.30。「関係がないことが証明された」？',choices:['そのとおり','十分な証拠がない、と読む'],correct:1,why:'pが大きいことは、関係がないと証明したことではない。標本数や誤差にも注目する。'},
  {q:'予測得点＝2＋0.6×出場時間。「1分増で予測得点が0.6点増」？',choices:['この式の読み方として正しい','必ず現実にも0.6点増える'],correct:0,why:'係数は直線上の予測の変化。因果効果を保証するわけではない。'},

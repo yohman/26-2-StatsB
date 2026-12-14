@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-261214a':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-compare-1':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-261214a':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-compare-1':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -237,7 +237,53 @@
     board.querySelector('[data-all-samples]').onclick = () => buttons.forEach((_,i)=>toggle(i,true));
   }
 
+  function buildNbaComparison(scene) {
+    const {players} = window.StatsBNbaSeason;
+    const fit = key => window.FutureStats.regression(players.map(p => [p.minutes, p[key]]));
+    const points = fit('points');
+    const assists = fit('assists');
+    for (const [selector, model] of [['.w12-pts-fit',points], ['.w12-ast-fit',assists]]) {
+      const block = scene.querySelector(selector);
+      const fraction = (100 * model.r2).toFixed(1) + '%';
+      block.querySelector('strong').textContent = fraction;
+      block.querySelector('.w12-r2-bar span').style.width = fraction;
+    }
+
+    // The same players stay on the same x coordinates while the y units change.
+    const x = minutes => 66 + (minutes - 26) * 47;
+    const y = (value, max) => 329 - 280 * value / max;
+    const fitted = (model, max, cls) => {
+      const end = m => x(m) + ',' + y(model.a + model.b * m, max);
+      return `<path class="${cls}" d="M${end(27)} L${end(36.5)}" stroke="#b15229" stroke-width="3.5"/>`;
+    };
+    const ticks = [0,1,2,3,4,5].map(i => `
+      <path d="M66 ${329-i*56}h564" stroke="#dce5e1"/>
+      <text x="51" y="${335-i*56}" text-anchor="end" class="w12-old-y">${8*i}</text>
+      <text x="51" y="${335-i*56}" text-anchor="end" class="w12-switch">${2*i}</text>`).join('');
+    const labels = [26,28,30,32,34,36,38].map(m =>
+      `<text x="${x(m)}" y="355" text-anchor="middle">${m}</text>`).join('');
+    const markers = players.map(p => {
+      const left = p.label === 'Jokić';
+      const dy = p.label === 'Giannis' ? 24 : -12;
+      return `<g transform="translate(${x(p.minutes)},0)">
+        <g class="w12-moving-dot" data-player="${p.label}" style="--pts:${y(p.points,40)}px;--ast:${y(p.assists,10)}px">
+          <circle r="7" fill="#17695f" stroke="white" stroke-width="2"/>
+          <text x="${left?-10:10}" y="${dy}" text-anchor="${left?'end':'start'}"
+            stroke="white" stroke-width="4" paint-order="stroke" fill="#536662">${p.label}</text>
+        </g></g>`;
+    }).join('');
+    scene.querySelector('.w12-comparison-plot').innerHTML = `
+      <svg viewBox="0 0 665 400" role="img" aria-label="同じ6人の平均出場時間と、平均得点または平均アシスト数の散布図" font-size="18" fill="#63726e">
+        <text x="66" y="25" class="w12-old-y">平均得点（点／試合）</text>
+        <text x="66" y="25" class="w12-switch">平均アシスト（本／試合）</text>
+        ${ticks}${labels}
+        <text x="630" y="390" text-anchor="end">平均出場時間（分／試合）</text>
+        ${fitted(points,40,'w12-old-y')}${fitted(assists,10,'w12-ast-fit')}${markers}
+      </svg>`;
+  }
+
   function bindScene(s) {
+    if (week === 12 && s.matches('.w12-contrast')) buildNbaComparison(s);
     if (week === 8 && s.dataset.page === '24') replaceBasketballFigure(s);
     if (week === 10) {
       // Give each worked row a role without changing its position or reveal step.
@@ -307,8 +353,11 @@
     '12:3': ['.w12-gap'],
     '12:8': ['.w12-intercept', '.w12-slope', '.w12-error'],
     '12:15': ['.w12-predict-step', '.w12-predict-result,.w12-predict-figure'],
+    '12:18': ['.w12-at30', '.w12-score', '.w12-more', '.w12-delta', '.w12-gain'],
+    '12:23': ['.w12-ask', '.w12-switch', '.w12-ast-fit'],
     '12:24': ['.w12-coefficients>div:nth-child(2)', '.w12-coefficients>div:nth-child(3)', '.w12-coefficients>div:nth-child(4)'],
     '12:25': ['.w12-t-step','.w12-p-step'],
+    '12:26': ['.w12-revisit'],
     '13:10': [':scope > p:nth-of-type(2)', ':scope > p:nth-of-type(3)']
   };
   function prepareSteps(scene, forceAnswer, page) {

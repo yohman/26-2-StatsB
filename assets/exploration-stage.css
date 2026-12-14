@@ -256,9 +256,9 @@ body.exploration-surface .regression-view {
 body.exploration-surface .regression-lab .error:empty { display:none; }
 body.exploration-surface .regression-lab .chart { min-height:0; }
 body.exploration-surface .regression-current {
-  padding:clamp(.65rem,2vw,1.25rem);background:#f8f4ea;
+  container-type:inline-size; padding:clamp(.65rem,2vw,1.25rem);background:#f8f4ea;
 }
-body.exploration-surface .regression-current .math { font-size:clamp(1.05rem,2.25vw,1.6rem); }
+body.exploration-surface .regression-current .math { font-size:clamp(.92rem,6.7cqw,1.6rem); }
 body.exploration-surface .regression-current p { color:#615a51;font-size:.81rem;margin:0; }
 body.exploration-surface .regression-current small { font-size:.72em;color:#666b63; }
 body.exploration-surface .regression-current strong {

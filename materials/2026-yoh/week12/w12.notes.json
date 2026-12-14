@@ -117,16 +117,16 @@
     {
       "page": 17,
       "textbook": "191〜192（回帰式をx・yで表記）",
-      "title": "チャレンジ1　別の練習用の回帰式を読む",
-      "ja": "まず各自で取り組む時間を取ります。与えられた数値に丸をつけ、何を求めるかを一行で書いてから、参考の公式に代入してもらいます。答え合わせでは計算だけでなく、グラフのどの部分を読んだかも尋ねましょう。",
-      "en": "Allow the stated independent working time. Students identify the givens, write the target quantity and substitute into the symbolic formula. Ask them to interpret the accompanying graphic during the worked-answer reveal."
+      "title": "チャレンジ1　あと5分、出場したら？",
+      "ja": "練習用の直線で、30分の予測得点と、30分から35分への変化を求める。",
+      "en": "For this practice problem, use the given line. Have students calculate the prediction at 30 minutes, then the change from 30 to 35. Ask them to include the unit in each answer."
     },
     {
       "page": 18,
       "textbook": "191〜192（回帰式をx・yで表記）",
-      "title": "式に入れ、係数を単位で説明する",
-      "ja": "式に入れ、係数を単位で説明するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain prediction answer. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "30分から35分へ。予測はどう変わる？",
+      "ja": "30分で20点。横に5分、縦に3点動いて35分で23点。予測の変化は傾き×時間の変化。実際の因果関係は示していない。",
+      "en": "Use the practice line. Trace 30 minutes up to the line, then across to 20 points. Move five minutes to the right. The slope is 0.6 points per minute, so we move up three points. The new prediction is 23. The intercept cancels when we take a difference. Now let’s return to the six real players and see how well their line fits."
     },
     {
       "page": 19,
@@ -146,50 +146,50 @@
       "page": 21,
       "textbook": "",
       "title": "Excelで、予測したい列を選ぶ",
-      "ja": "ExcelではB列をX、C列をYとする。A列は選手名。",
-      "en": "Enter the six player rows. Set column B to Input X and column C to Input Y, with labels checked if the headings are included."
+      "ja": "最初はB列とC列を使う。次はB列の出場時間を固定し、YだけをD列のアシストに替える。",
+      "en": "Use column B for minutes and C for points. Each row represents one player. Keep D for a second run. An assist is a pass that leads directly to a teammate making a basket."
     },
     {
       "page": 22,
       "textbook": "",
-      "title": "まず、観測数を確認する",
+      "title": "得点の回帰分析 · 観測数はいくつ？",
       "ja": "観測数6は6試合ではなく6選手。",
       "en": "Check that each row is one player. The six season averages are equally weighted in this demonstration."
     },
     {
       "page": 23,
       "textbook": "192〜193（自由度修正済みR²）",
-      "title": "直線で説明できるのは、約8％",
-      "ja": "R²は0.0811。6選手の平均得点のばらつきの約8.1%をこの直線で説明。",
-      "en": "R² is 0.0811. The model accounts for about 8.1% of variation in these six players’ scoring averages, not an accuracy percentage."
+      "title": "同じ6人、同じ出場時間。何が読める？",
+      "ja": "得点では8.1％。選手と出場時間を固定してアシストに替えると69.0％。複数の指標を比べて選んだ例で、この6人に限った比較。",
+      "en": "Start with the scoring line. Minutes account for 8.1% of the variation in these six scoring averages. Keep the same players and minutes. What if we counted the passes that set up a teammate’s basket? Watch the dots move vertically as the units change. Now fit a fresh line. It accounts for 69.0% of the variation in assists. We compared several stats before choosing this example. This is exploratory, and six selected players cannot establish an NBA-wide pattern. Go back one step to hide the fit, then back again to compare with points."
     },
     {
       "page": 24,
       "textbook": "190〜191・148〜150",
-      "title": "傾きと、その不確かさ",
+      "title": "得点の直線に戻る。傾きはどれほど確か？",
       "ja": "傾き0.5794、標準誤差0.9749、tは0.5943、pは0.58427。",
-      "en": "Read coefficient magnitude, uncertainty, t and p separately. The slope is 0.5794 and the standard error is 0.9749."
+      "en": "Return to points for the hypothesis test. The scoring slope is 0.5794 points per minute and its standard error is 0.9749. We will compare the slope with its uncertainty."
     },
     {
       "page": 25,
       "textbook": "190〜191・148〜150",
-      "title": "傾き0に反する証拠はある？",
+      "title": "得点の傾きが0という仮説を棄却できる？",
       "ja": "両側p=0.58427なので5%では棄却できない。6選手は選んだ事例でありリーグ全体に一般化しない。",
       "en": "At 5%, p = 0.58427 does not reject a zero slope. This six-player illustrative sample is selected, so use the numbers to teach how to read Excel, not for league-wide inference."
     },
     {
       "page": 26,
       "textbook": "191・195",
-      "title": "出場時間だけで、得点を説明できる？",
-      "ja": "LukaとJokićをもう一度比べ、役割やスタイルを考える。",
-      "en": "Return to the opening comparison. A descriptive fit on these players cannot isolate the causal effect of additional minutes."
+      "title": "ほぼ同じ出場時間の2人をもう一度",
+      "ja": "出場時間がほぼ同じ2人の得点差は12.1点、アシスト差は1.0本。R²では6人全員のデータを使う。",
+      "en": "Luka and Jokić differed by 0.1 minutes and 12.1 points per game. In assists they were just one apart. This pair illustrates the story. R² uses all six and measures fit relative to the variation in each outcome. It does not tell us how changing a player’s minutes would affect performance."
     },
     {
       "page": 27,
       "textbook": "190〜193",
       "title": "やってみよう！Read the regression output",
-      "ja": "点を変えると、Excel形式の出力も動く。最初に予想を聞いてから探索を開きます。与えられた値、公式、代入、図を順に見せ、値を変えたときに何が動くかを学生に説明してもらいましょう。",
-      "en": "Use this slide to explain output explore. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "同じ6人で目的変数を切り替え、決定係数を比べる。",
+      "en": "Switch from points to assists. Keep all six players. Record both R² values, then write one sentence about which outcome the line fits better for this group. Try moving a point and compare the updated Excel-style output."
     },
     {
       "page": 28,
