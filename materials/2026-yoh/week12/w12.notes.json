@@ -1,251 +1,251 @@
 {
   "week": 12,
-  "title": "よく出る選手は、よく得点する？",
+  "title": "出場時間から、何がわかる？",
   "slides": [
     {
       "page": 1,
+      "title": "出場時間が長い選手ほど、点を取る？",
       "textbook": "",
-      "title": "",
-      "ja": "回帰という言葉を、十九世紀の身長研究から紹介します。親子の身長の関係を調べるという、データの二つの列を見る物語です。ここから今日の身近な二つの列、出場時間と得点へ移ります。",
-      "en": "Use this slide to explain opening. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "横は出場時間、縦は得点。右端の2人に注目する。",
+      "en": "Imagine you are a coach. You get one column of numbers, minutes per game. How much could you tell me about scoring? Each dot is a different player’s season average. Look at the two dots on the far right."
     },
     {
       "page": 2,
+      "title": "右端の2人。出場時間はわずか0.1分差。",
       "textbook": "",
-      "title": "出場時間が長いと、得点も多い？",
-      "ja": "LukaとJokićの平均出場時間は36.5分と36.4分。何点差があるかは次の散布図で見る。",
-      "en": "Luka and Jokić average 36.5 and 36.4 minutes. Let students guess their scoring difference before showing the labeled dots."
+      "ja": "出場時間の差は0.1分。平均得点の差は12.1点。",
+      "en": "Luka and Jokić play almost identical minutes. Reveal the distance between them. That vertical gap is 12.1 points per game. Those two tell us minutes cannot give an exact answer. There might still be a useful trend across all six."
     },
     {
       "page": 3,
+      "title": "6人の傾向を、1本の直線で表すと？",
       "textbook": "",
-      "title": "出場時間はほぼ同じ。得点差は？",
-      "ja": "各点は1選手の平均出場時間と平均得点。LukaとJokićは出場時間がほぼ同じでも平均得点は12.1点差。",
-      "en": "A dot is a player, using per-game averages from NBA.com, 2026–27 regular season, accessed December 14 JST. Luka and Jokić are 0.1 minutes apart but 12.1 points apart."
+      "ja": "右上がりという方向と、予測にどれだけ役立つかを区別する。",
+      "en": "Trace a line through the cloud, then reveal the fitted line. It rises. That tells us the direction. How much it helps us predict is still an open question. We will measure that improvement."
     },
     {
       "page": 4,
-      "textbook": "191〜192・195（解釈の復習）",
-      "title": "関係がある、から、原因だとは言えない",
-      "ja": "関係がある、から、原因だとは言えないを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain correlation not cause. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "Galton · 1886",
+      "textbook": "",
+      "ja": "親子の身長の研究から、出場時間と得点の予測に戻る。",
+      "en": "Galton studied a similar prediction question in 1886, using parents’ heights to study their children’s heights. A given parental height still leaves a range of outcomes. Today we have the same issue with players who play almost identical minutes."
     },
     {
       "page": 5,
       "textbook": "191〜194（第3章での再掲）",
       "title": "回帰分析Regression analysis",
       "ja": "回帰分析です。何を知りたいかを一度言葉で確認してから、具体例を見せましょう。最初は名前だけを示し、次のスライドで内容を足します。",
-      "en": "Use this slide to explain regression title. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "en": "Regression gives us a way to summarize the average pattern. Our first job is to say which quantity we want to predict."
     },
     {
       "page": 6,
       "textbook": "191〜192（変数の役割の再掲）",
       "title": "何から、何を予測する？",
       "ja": "予測したい得点を y、手がかりとなる出場時間を x に置く。",
-      "en": "The question gives the axes a direction. Use minutes as the explanatory variable and points as the outcome."
+      "en": "Each row stays together. For Rui, x is 30.2 minutes and y is 14.4 points. If we only knew the first number, where would the line put the second?"
     },
     {
       "page": 7,
       "textbook": "191〜192（回帰式をx・yで表記）",
       "title": "直線で予測し、ずれを加える",
       "ja": "観測した得点は直線で説明する部分とずれに分かれる。",
-      "en": "Read the model in two chunks: the line and the error term."
+      "en": "The observed score has a part described by a line and a part the model leaves unexplained. The two rightmost players are a good reminder of why we need the last term."
     },
     {
       "page": 8,
       "textbook": "191〜192（係数解釈の再掲）",
       "title": "a、b、u は何を表す？",
       "ja": "切片、傾き、誤差を順に開く。推定後の残差は八村選手で確認。",
-      "en": "Reveal the intercept, slope, and error term one at a time. The fitted residual will be visible on Rui’s example."
+      "en": "Start with the height of the line at zero minutes. Next read the slope in points per extra minute. Finally add the error term. Once we have fitted a line, the vertical difference we can measure is the residual."
     },
     {
       "page": 9,
-      "textbook": "",
-      "title": "6選手の間に、1本の直線を引く",
-      "ja": "6選手の実際の平均値を点にし、オレンジの線が全体の傾向を示す。",
-      "en": "The orange line follows the overall pattern. It does not run through every player."
+      "title": "直線からどれだけ離れている？",
+      "textbook": "193〜194",
+      "ja": "出場時間を固定し、6人の縦のずれを比べる。",
+      "en": "Bring back our scoring line. Keep each player’s minutes fixed and measure straight up or down to the line. If we tilt the line to help Rui, someone else may be farther away. We need one rule for all six."
     },
     {
       "page": 10,
       "textbook": "193〜194（第3章での再掲）",
       "title": "最小二乗法Least squares",
       "ja": "最小二乗法です。何を知りたいかを一度言葉で確認してから、具体例を見せましょう。最初は名前だけを示し、次のスライドで内容を足します。",
-      "en": "Use this slide to explain least squares title. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "en": "Least squares gives us a rule for choosing between lines. Square the six vertical misses, add them, then choose the line that makes that total as small as possible."
     },
     {
       "page": 11,
       "textbook": "193〜194（OLSの解説）",
       "title": "八村塁の点から、直線まで",
       "ja": "八村塁の30.2分で、実測14.4点と予測25.90点を縦に比べる。",
-      "en": "At Rui’s 30.2 MPG, point out the observed 14.4 PPG and fitted 25.90. The vertical gap is negative when written as observed minus fitted."
+      "en": "Rui is below the line. Subtract the prediction from the observed score. The sign tells us direction. The square tells us how much that miss contributes to the total."
     },
     {
       "page": 12,
-      "textbook": "193〜194（OLSの解説）",
-      "title": "残差を二乗して、合計を小さくする",
-      "ja": "残差を二乗して、合計を小さくするを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain least squares meaning. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "6人分のずれを、どう足す？",
+      "textbook": "193〜194",
+      "ja": "各選手の残差を二乗して合計し、最も小さくなる直線を選ぶ。",
+      "en": "Adding signed gaps would let a miss above the line cancel one below it. Square each gap first. Think of the total as the bill for the line’s misses. In the exploration, try to lower it."
     },
     {
       "page": 13,
       "textbook": "193〜194（OLSの解説）",
       "title": "やってみよう！Move the line, inspect the residuals",
       "ja": "直線を動かし、残差の二乗和を見る。最初に予想を聞いてから探索を開きます。与えられた値、公式、代入、図を順に見せ、値を変えたときに何が動くかを学生に説明してもらいましょう。",
-      "en": "Use this slide to explain line explore. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "en": "Open the lab. Move the intercept and slope until the sum is smaller, then press 最小二乗法の直線にする. Write down 255.914. It is the smallest total for these six scores. Is it small enough to be useful?"
     },
     {
       "page": 14,
-      "textbook": "191〜192（授業用の数値例）",
-      "title": "6選手に当てはめた回帰直線",
-      "ja": "6選手の平均で当てはめた直線。傾きは0.5794点／分。因果ではなく、この6選手で予測値がどれだけ変わるか。",
-      "en": "The fitted slope is about 0.58 extra predicted PPG for one extra MPG across these six players. Keep the intercept separate from this interpretation."
+      "title": "出場時間から得点を予測する式",
+      "textbook": "191〜194",
+      "ja": "6人の最小二乗法による切片と傾きを代入。1分あたり約0.58点。",
+      "en": "The least-squares fit returned two numbers. Put the intercept in a and the slope in b. The slope is in points per minute. A positive slope alone tells us very little about how close the predictions are."
     },
     {
       "page": 15,
       "textbook": "191〜192（回帰式をx・yで表記）",
       "title": "八村塁 · 30.2分なら何点？",
       "ja": "30.2分を式に入れて25.90点。実測14.4点から予測を引くと、残差は−11.50点。",
-      "en": "Reveal Rui’s substitution first, then the chart and residual. Observed minus fitted is 14.4 − 25.90 = −11.50 PPG. The fit includes him, so this is an in-sample illustration."
+      "en": "Substitute Rui’s 30.2 minutes. The line predicts 25.90. He actually averaged 14.4, so the residual is minus 11.50 points. Keep that gap in mind. Soon we will compare it with a simpler prediction."
     },
     {
       "page": 16,
       "textbook": "191〜192（授業用の数値例）",
       "title": "0分でも、8.40点？",
       "ja": "0分は観測した27.0〜36.5分の範囲外。切片の解釈と外挿を分ける。",
-      "en": "Zero minutes is far outside 27.0–36.5 MPG. The y-intercept is where the fitted line crosses x=0, not an observed scoring level."
+      "en": "The scoring line would return 8.40 at zero. We only observed 27.0 to 36.5 minutes. Stay inside that range for the challenge."
     },
     {
       "page": 17,
-      "textbook": "191〜192（回帰式をx・yで表記）",
-      "title": "チャレンジ1　あと5分、出場したら？",
-      "ja": "練習用の直線で、30分の予測得点と、30分から35分への変化を求める。",
-      "en": "For this practice problem, use the given line. Have students calculate the prediction at 30 minutes, then the change from 30 to 35. Ask them to include the unit in each answer."
+      "title": "チャレンジ1　30分と35分で、何点変わる？",
+      "textbook": "191〜192",
+      "ja": "同じ得点の回帰式から30分と35分の予測値と差を計算する。",
+      "en": "Use our actual six-player line. Give students time to write down both predictions and the difference with units. Ask them to circle the part of the equation they used for the difference."
     },
     {
       "page": 18,
       "textbook": "191〜192（回帰式をx・yで表記）",
       "title": "30分から35分へ。予測はどう変わる？",
-      "ja": "30分で20点。横に5分、縦に3点動いて35分で23点。予測の変化は傾き×時間の変化。実際の因果関係は示していない。",
-      "en": "Use the practice line. Trace 30 minutes up to the line, then across to 20 points. Move five minutes to the right. The slope is 0.6 points per minute, so we move up three points. The new prediction is 23. The intercept cancels when we take a difference. Now let’s return to the six real players and see how well their line fits."
+      "ja": "30分の予測は25.78点。35分なら約2.90点増えて28.68点。",
+      "en": "Read 30 minutes up to the line and across to 25.78 points. Five more minutes along the line adds 0.5794 times five, about 2.90. That brings us to 28.68. A change in a fitted prediction is different from a guarantee about a real player. Now compare the line with the simplest possible forecast."
     },
     {
       "page": 19,
-      "textbook": "",
-      "title": "Excelで分析するRun a regression in Excel",
-      "ja": "Excelで分析するです。何を知りたいかを一度言葉で確認してから、具体例を見せましょう。最初は名前だけを示し、次のスライドで内容を足します。",
-      "en": "Use this slide to explain excel title. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "出場時間を知らなかったら？",
+      "textbook": "192〜194",
+      "ja": "全員に平均27.13点を予測する場合と、出場時間を使う場合のずれを比べる。",
+      "en": "Cover the minutes column. Our best single constant under squared loss is the mean, 162.8 divided by six. Watch the horizontal line rotate into the fitted line. Some misses shrink. Others grow. Measure the net change across all six."
     },
     {
       "page": 20,
-      "textbook": "",
-      "title": "データ分析ツールを使えるようにする",
-      "ja": "データ分析ツールを使えるようにするを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain excel prepare. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "得点のずれを、6人分足す",
+      "textbook": "192〜194",
+      "ja": "平均だけで予測した二乗和と、直線で予測した残差二乗和を比較する。",
+      "en": "Follow Rui across the row. The squared gap from the mean is 162.14. Using his minutes reduces it to 132.19. Steph goes the other way. Add each column before deciding how much the line helped."
     },
     {
       "page": 21,
       "textbook": "",
       "title": "Excelで、予測したい列を選ぶ",
-      "ja": "最初はB列とC列を使う。次はB列の出場時間を固定し、YだけをD列のアシストに替える。",
-      "en": "Use column B for minutes and C for points. Each row represents one player. Keep D for a second run. An assist is a pass that leads directly to a teammate making a basket."
+      "ja": "6人分の出場時間と得点をExcelで回帰分析し、観測数と決定係数を確認する。",
+      "en": "Here is the input behind the calculation. Select minutes in B as X and scoring in C as Y, then run Data Analysis → Regression. If needed, enable the Analysis ToolPak via Tools → Excel Add-ins on Mac, or File → Options → Add-ins on Windows. Look for six observations and R Square."
     },
     {
       "page": 22,
-      "textbook": "",
-      "title": "得点の回帰分析 · 観測数はいくつ？",
-      "ja": "観測数6は6試合ではなく6選手。",
-      "en": "Check that each row is one player. The six season averages are equally weighted in this demonstration."
+      "title": "出場時間を使って、どれだけ改善した？",
+      "textbook": "192〜194",
+      "ja": "平均だけで予測したときに比べ、二乗和は8.1％しか減っていない。得点の当てはまりは弱い。",
+      "en": "R squared asks how much squared error we saved compared with predicting the mean for everybody. The line leaves about 92% of the original variation. It slopes up but explains only 8.1%. Check the R Square row in Excel. Adjusted R Square is a separate measure that penalizes extra predictors. Perhaps time on court is more informative about another part of the game."
     },
     {
       "page": 23,
-      "textbook": "192〜193（自由度修正済みR²）",
-      "title": "同じ6人、同じ出場時間。何が読める？",
-      "ja": "得点では8.1％。選手と出場時間を固定してアシストに替えると69.0％。複数の指標を比べて選んだ例で、この6人に限った比較。",
-      "en": "Start with the scoring line. Minutes account for 8.1% of the variation in these six scoring averages. Keep the same players and minutes. What if we counted the passes that set up a teammate’s basket? Watch the dots move vertically as the units change. Now fit a fresh line. It accounts for 69.0% of the variation in assists. We compared several stats before choosing this example. This is exploratory, and six selected players cannot establish an NBA-wide pattern. Go back one step to hide the fit, then back again to compare with points."
+      "title": "仲間の得点に、どう貢献した？",
+      "textbook": "",
+      "ja": "選手と横軸を固定して縦軸を得点からアシストに変更する。直線も改めて求める。",
+      "en": "Keep their eyes on the dots. We have been counting a player’s own points. A player can also create a basket for a teammate. An assist credits the pass that leads directly to that basket. Pause. Advance once to move the dots. Keep the six x positions fixed and read the new vertical scale. Pause again before drawing a new line. We need R² to compare the fits across different units."
     },
     {
       "page": 24,
-      "textbook": "190〜191・148〜150",
-      "title": "得点の直線に戻る。傾きはどれほど確か？",
-      "ja": "傾き0.5794、標準誤差0.9749、tは0.5943、pは0.58427。",
-      "en": "Return to points for the hypothesis test. The scoring slope is 0.5794 points per minute and its standard error is 0.9749. We will compare the slope with its uncertainty."
+      "title": "八村塁の30.2分。今度は何アシスト？",
+      "textbook": "191〜194",
+      "ja": "新しい直線で八村塁の予測は3.79本、実測は1.7本。単位が違うので、平均からの改善率で比較する。",
+      "en": "Same player, same 30.2 minutes. Switching to assists changes both coefficients. Substitute 30.2, get about 3.79, and subtract from the observed 1.7. Comparing a miss in points with a miss in assists would mix units. Compare each model with its own mean instead."
     },
     {
       "page": 25,
-      "textbook": "190〜191・148〜150",
-      "title": "得点の傾きが0という仮説を棄却できる？",
-      "ja": "両側p=0.58427なので5%では棄却できない。6選手は選んだ事例でありリーグ全体に一般化しない。",
-      "en": "At 5%, p = 0.58427 does not reject a zero slope. This six-player illustrative sample is selected, so use the numbers to teach how to read Excel, not for league-wide inference."
+      "title": "アシストのずれは、どれだけ減った？",
+      "textbook": "192〜194",
+      "ja": "アシストの平均からの二乗和38.773、直線からの二乗和12.024。決定係数は0.6899。",
+      "en": "Repeat the scoring calculation. First use 5.13 assists for everybody. Then use the fitted assist predictions. Have students write 1 minus 12.024 over 38.773 before revealing 69.0%. This is the share of variation explained among these six players."
     },
     {
       "page": 26,
-      "textbook": "191・195",
-      "title": "ほぼ同じ出場時間の2人をもう一度",
-      "ja": "出場時間がほぼ同じ2人の得点差は12.1点、アシスト差は1.0本。R²では6人全員のデータを使う。",
-      "en": "Luka and Jokić differed by 0.1 minutes and 12.1 points per game. In assists they were just one apart. This pair illustrates the story. R² uses all six and measures fit relative to the variation in each outcome. It does not tell us how changing a player’s minutes would affect performance."
+      "title": "同じ6人。出場時間から読み取れるのは？",
+      "textbook": "191〜195",
+      "ja": "同じ6人での記述的な比較。出場時間を伸ばしたときの因果効果は判断できない。",
+      "en": "Bring the two rightmost players back into view. Their scoring gap was 12.1 points. They averaged 7.9 and 8.9 assists. Compare the fractions explained across all six. We explored multiple outcomes and selected this contrast. A longer shift on the court does not guarantee additional assists."
     },
     {
       "page": 27,
-      "textbook": "190〜193",
-      "title": "やってみよう！Read the regression output",
-      "ja": "同じ6人で目的変数を切り替え、決定係数を比べる。",
-      "en": "Switch from points to assists. Keep all six players. Record both R² values, then write one sentence about which outcome the line fits better for this group. Try moving a point and compare the updated Excel-style output."
+      "title": "Excelで、予測したい列だけを替える",
+      "textbook": "190〜194",
+      "ja": "ExcelでYの入力範囲だけを替え、傾きと標準誤差を比較する。",
+      "en": "In Excel repeat the regression with minutes as X and assists as Y. The exploration has the same two settings. Record both slopes and both standard errors. We will use those four numbers to connect back to last week’s test."
     },
     {
       "page": 28,
-      "textbook": "191〜192（回帰式をx・yで表記）",
-      "title": "チャレンジ2　有意でない係数を、どう説明する？",
-      "ja": "まず各自で取り組む時間を取ります。与えられた数値に丸をつけ、何を求めるかを一行で書いてから、参考の公式に代入してもらいます。答え合わせでは計算だけでなく、グラフのどの部分を読んだかも尋ねましょう。",
-      "en": "Allow the stated independent working time. Students identify the givens, write the target quantity and substitute into the symbolic formula. Ask them to interpret the accompanying graphic during the worked-answer reveal."
+      "title": "チャレンジ2　傾きは0からどれだけ離れた？",
+      "textbook": "190〜191・148〜150",
+      "ja": "各回帰の傾きと標準誤差を使ってt値を求め、自由度4の両側5％の境界と比較する練習。",
+      "en": "Use both Excel rows to practice last week’s two-sided test. The null is a zero population slope for each model. With six observations, subtract two fitted coefficients. Read the df 4 row and the 0.025 right-tail column. Treat this as a calculation exercise. We picked these six players and looked at several statistics before choosing assists."
     },
     {
       "page": 29,
-      "textbook": "191〜192（回帰式をx・yで表記）",
-      "title": "「証拠が十分でない」と説明する",
-      "ja": "「証拠が十分でない」と説明するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain output answer. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "2つの t 値は、どこにくる？",
+      "textbook": "190〜191・148〜150",
+      "ja": "得点は棄却できず、アシストは通常の境界を超える。探索後に選んだ例なので一般化はしない。",
+      "en": "Put scoring at 0.594 and read its two-sided p-value from Excel. It falls inside the cutoffs. That leaves insufficient evidence against zero and does not prove a zero relationship. Now place assists at 2.983. It crosses the usual cutoff. We chose this variable after comparing several. Its nominal p-value is illustrative. A broader claim would need a fresh sample and a question chosen in advance."
     },
     {
       "page": 30,
-      "textbook": "",
-      "title": "自分たちの二つの数値なら？",
-      "ja": "自分たちの二つの数値なら？を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain student pairs. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "今度は自分たちで、先に予測を決める",
+      "textbook": "191〜192・195",
+      "ja": "分析の前に予測したい量を決める。任意・匿名で1人1組のデータを集める。",
+      "en": "We picked assists after viewing several outcomes. Try the reverse order in class. Before collecting data, write down one prediction. Use the same typing task and thirty-second window. Volunteers can contribute a pair of numbers without a name. Use the example pairs if time is short."
     },
     {
       "page": 31,
       "textbook": "191〜192・195",
       "title": "やってみよう！Class scatterplot",
       "ja": "匿名のペアデータを、点と直線にする。最初に予想を聞いてから探索を開きます。与えられた値、公式、代入、図を順に見せ、値を変えたときに何が動くかを学生に説明してもらいましょう。",
-      "en": "Use this slide to explain pairs explore. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "en": "First look at the dots. Add the line, read the slope with units, and compare its fit with the NBA examples. The y units differ, so use R² for a relative comparison. Consider experience and device differences."
     },
     {
       "page": 32,
-      "textbook": "189〜196",
-      "title": "結果は、4つを一緒に説明する",
-      "ja": "結果は、4つを一緒に説明するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain report. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "予測と原因を分けて考える",
+      "textbook": "191〜192・195",
+      "ja": "出場時間とアシストの関係を例に、逆方向の説明や他の要因を考える。",
+      "en": "A coach might keep a great passer on the floor longer. Player role could affect both variables. A person who already types quickly may also practice more. A fitted relationship alone cannot distinguish these stories."
     },
     {
       "page": 33,
-      "textbook": "",
-      "title": "ALのExcelファイルは、自分で分析する",
-      "ja": "ALは授業で使ったNBAデータとは別。配布されたExcelファイルを使う。",
-      "en": "The AL has its own workbook and dataset. Students should use them rather than the NBA examples."
+      "title": "1人の記録が変わったら？",
+      "textbook": "190〜195",
+      "ja": "Jokićの得点を仮に変更し、6人の結果が1人にどれほど左右されるか確かめる。",
+      "en": "Optional sensitivity check. Move only Jokić to Luka’s scoring level and record the new slope, R² and p-value. Reset to the original data. If time permits, add a single hypothetical outlier in the output lab. Small datasets can be sensitive to one player."
     },
     {
       "page": 34,
-      "textbook": "",
-      "title": "時間があれば：外れ値を1点足す",
-      "ja": "時間があれば：外れ値を1点足すを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain optional. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "ALでも、同じ順番で読む",
+      "textbook": "189〜196",
+      "ja": "課題のデータで散布図、回帰式、決定係数とp値、解釈の範囲を確認する。",
+      "en": "Use the assignment’s own variables. Start with its scatterplot. Give the slope with units, read R² and the p-value as two different answers, then state a limitation. Check the observed x range before making a prediction."
     },
     {
       "page": 35,
+      "title": "出場時間から、何がわかった？",
       "textbook": "",
-      "title": "直線を引いた後が、大事。",
-      "ja": "直線を引いた後が、大事。を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain exit. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "同じ6人の出場時間でも、得点とアシストでは直線の当てはまりが違う。",
+      "en": "Point to the two rising lines. At the start we wondered how far minutes could take us. Minutes helped a little with points and much more with assists in this group. For your own analysis, show the dots, fit the line and measure what it bought you."
     }
   ]
 }

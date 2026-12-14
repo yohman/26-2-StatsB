@@ -252,7 +252,7 @@ window.buildAdvancedLessons = function ({
     });});
 
   const excelColumns=slide('Excelで、どちらをYに入れる？','Excel Regression · Input Y and Input X','191–194',
-    big('A列：試合　／　B列：出場分　／　C列：得点')+
+    big('A列：選手　／　B列：平均出場時間　／　C列：平均得点')+
     options(['Y：C列、X：B列','Y：B列、X：C列'])+result+
     step(1,note('データ → データ分析 → 回帰分析。見出しを含めたら「ラベル」。観測数も確認。')),
     'Ask which quantity should be predicted. In Excel enter C as Input Y and B as Input X. On Windows enable the Analysis ToolPak through Add-ins, and on Mac through Tools → Excel Add-ins if Data Analysis is absent.',
