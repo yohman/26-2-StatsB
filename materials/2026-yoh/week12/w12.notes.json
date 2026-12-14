@@ -4,14 +4,14 @@
   "slides": [
     {
       "page": 1,
-      "title": "出場時間が長い選手ほど、点を取る？",
+      "title": "NBA · 6選手",
       "textbook": "",
-      "ja": "最初は写真だけ。誰か当ててもらう。1回目のプラスで名前と今季の出場時間・得点・アシストの1試合平均を表示。2回目で軸が現れ、選手が散布図に収まるまで待つ。写真は公式NBA選手別スタッツへ。",
-      "en": "Open with photos only. Let the class identify the players. First reveal: names, season averages per game (minutes, points, assists), and games played in the course snapshot. Ask whether minutes predict points. Second reveal: the photos shrink and settle into the scatterplot. Each photo links to that player's official NBA stats in a separate tab."
+      "ja": "冒頭は6人の写真だけ。話す内容は画面に出さない。1回目のプラスで名前と今季の平均、2回目で散布図へ。写真はNBA公式スタッツにリンク。次ページで得点についての問いを出す。",
+      "en": "Six photos only at the start. Say the setup aloud. First reveal: names and season averages. Second reveal: move the photos into the scatterplot. The player links open NBA Stats in another tab. Advance to ask the scoring question on slide 2."
     },
     {
       "page": 2,
-      "title": "右端の2人。出場時間はわずか0.1分差。",
+      "title": "出場時間が長い選手ほど、点を取る？",
       "textbook": "",
       "ja": "出場時間の差は0.1分。平均得点の差は12.1点。",
       "en": "Luka and Jokić play almost identical minutes. Reveal the distance between them. That vertical gap is 12.1 points per game. Those two tell us minutes cannot give an exact answer. There might still be a useful trend across all six."
