@@ -358,7 +358,9 @@
         if (role) row.dataset.studyRole = role;
       }
     }
+    // Player profile links are native SVG links, not course exploration links.
     for (const anchor of s.querySelectorAll('a[href]')) {
+      if (!(anchor instanceof HTMLAnchorElement)) continue;
       const raw = anchor.getAttribute('href');
       if (raw.startsWith('#')) continue;
       const url = courseLink(raw);
