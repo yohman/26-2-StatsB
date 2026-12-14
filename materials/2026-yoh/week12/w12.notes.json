@@ -6,8 +6,8 @@
       "page": 1,
       "title": "出場時間が長い選手ほど、点を取る？",
       "textbook": "",
-      "ja": "横は出場時間、縦は得点。右端の2人に注目する。",
-      "en": "Imagine you are a coach. You get one column of numbers, minutes per game. How much could you tell me about scoring? Each dot is a different player’s season average. Look at the two dots on the far right."
+      "ja": "最初は6人の選手だけ。『出場時間だけで何点取るか分かる？』と聞き、プラスを一度。軸が現れて6人が移動するまで待つ。横は平均出場時間、縦は平均得点。右端の2人に注目する。",
+      "en": "Open on the six players without axes. Ask if minutes alone tell you how much they score. Reveal once and let the six badges settle into the plot. Each marker is one player's season average: minutes across, points up. Ask students to locate the two players on the far right before advancing."
     },
     {
       "page": 2,
