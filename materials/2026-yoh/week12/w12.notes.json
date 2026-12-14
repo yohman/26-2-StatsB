@@ -179,10 +179,10 @@
     },
     {
       "page": 26,
-      "title": "同じ6人。出場時間から読み取れるのは？",
+      "title": "同じ6人、組み合わせを変えると？",
       "textbook": "191〜195",
-      "ja": "同じ6人での記述的な比較。出場時間を伸ばしたときの因果効果は判断できない。",
-      "en": "Bring the two rightmost players back into view. Their scoring gap was 12.1 points. They averaged 7.9 and 8.9 assists. Compare the fractions explained across all six. We explored multiple outcomes and selected this contrast. A longer shift on the court does not guarantee additional assists."
+      "ja": "試投と得点から始め、決定係数を隠して当てはまりを予想してもらう。リバウンドと3P成功率に替え、高い R² でも下向きがあり得ることを確認。出場時間と得点で弱い例、最後に自由に組み合わせる。同じ6人、同じシーズン途中の記述的な比較で、因果や新しい選手への予測精度は示していない。",
+      "en": "Start with shot attempts and points (86.8%). Hide R² and ask for a prediction. Switch to rebounds and three-point percentage (82.2%, downward): R² measures fit, not direction. Compare minutes vs points (8.1%) or let students choose either axis. Made free throws are a component of points, so their high fit isn't an independent prediction. These are exploratory in-sample fits for six players, not causal evidence or validation on new players."
     },
     {
       "page": 27,
