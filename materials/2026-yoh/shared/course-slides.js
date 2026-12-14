@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-arc-2':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-lab-3':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-arc-1':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-lab-3':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -310,7 +310,38 @@
       </svg>`;
   }
 
+  function buildLeaguePlot(plot) {
+    const {league,players} = window.StatsBNbaSeason;
+    const ast = plot.dataset.league === 'ast';
+    const pairs = league.map(row => [row[0],row[ast ? 2 : 1]]);
+    const x = m => 48+12*m, y = n => 272-(ast ? 24 : 6)*n;
+    const ticks = [0,1,2,3,4].map(i => {
+      const h=272-i*60;
+      return `<path d="M48 ${h}h480" stroke="#dce6e4"/>
+        <text x="37" y="${h+5}" text-anchor="end">${i*(ast ? 2.5 : 10)}</text>
+        <text x="${x(i*10)}" y="295" text-anchor="middle">${i*10}</text>`;
+    }).join('');
+    const dot = ([m,n],i) => `<circle cx="${x(m)}" cy="${y(n)}" r="${i<6?5.4:3.3}" fill="${i<6?'#143c37':'#24877c'}" opacity="${i<6?1:.48}"><title>${i<6?players[i].label+'　':''}${m}分　${n}${ast?'本':'点'}</title></circle>`;
+    const line = subset => {
+      const {a,b}=window.FutureStats.regression(subset);
+      const minutes=subset.map(p=>p[0]);
+      const at=m=>x(m)+','+y(a+b*m);
+      return `<path d="M${at(Math.max(Math.min(...minutes),-a/b))} L${at(Math.max(...minutes))}" pathLength="1" class="arc-line"/>`;
+    };
+    const expand=plot.hasAttribute('data-expand');
+    const others=pairs.slice(6).map((p,i)=>dot(p,i+6)).join('');
+    plot.innerHTML=`<svg viewBox="0 0 552 328" role="img" aria-label="${plot.getAttribute('aria-label')}" font-size="16" fill="#596b68">
+      <text x="48" y="18">${ast?'アシスト（本）':'得点（点）'}</text>${ticks}
+      <text x="528" y="321" text-anchor="end">出場時間（分）</text>
+      <g class="${expand?'arc-step-1':''}">${others}</g>
+      ${expand?'<g class="xl-old">'+line(pairs.slice(0,6))+'</g>':''}
+      <g class="arc-step-2">${line(pairs)}</g>
+      ${pairs.slice(0,6).map(dot).join('')}
+    </svg>`;
+  }
+
   function bindScene(s) {
+    if (week === 12) s.querySelectorAll("[data-league]").forEach(buildLeaguePlot);
     if (week === 12) s.querySelectorAll('[data-chart-mode]').forEach(buildNbaPlot);
     if (week === 8 && s.dataset.page === '24') replaceBasketballFigure(s);
     if (week === 10) {

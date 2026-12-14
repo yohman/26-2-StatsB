@@ -147,7 +147,7 @@
       "textbook": "",
       "title": "Excelで、予測したい列を選ぶ",
       "ja": "6人分の出場時間と得点をExcelで回帰分析し、観測数と決定係数を確認する。",
-      "en": "Here is the input behind the calculation. Select minutes in B as X and scoring in C as Y, then run Data Analysis → Regression. If needed, enable the Analysis ToolPak via Tools → Excel Add-ins on Mac, or File → Options → Add-ins on Windows. Look for six observations and R Square."
+      "en": "Here is the input behind the calculation. Select minutes in C7:C13 as X and scoring in D7:D13 as Y, including the headers with Labels checked, then run Data Analysis → Regression. If needed, enable the Analysis ToolPak via Tools → Excel Add-ins on Mac, or File → Options → Add-ins on Windows. Look for six observations and R Square."
     },
     {
       "page": 22,
@@ -189,7 +189,7 @@
       "title": "Excelで、予測したい列だけを替える",
       "textbook": "190〜194",
       "ja": "ExcelでYの入力範囲だけを替え、傾きと標準誤差を比較する。",
-      "en": "In Excel repeat the regression with minutes as X and assists as Y. The exploration has the same two settings. Record both slopes and both standard errors. We will use those four numbers to connect back to last week’s test."
+      "en": "For the six original players, change only Y to E7:E13. Keep X at C7:C13 and Labels checked. Record both slopes and standard errors before the next challenge."
     },
     {
       "page": 28,
@@ -203,49 +203,112 @@
       "title": "2つの t 値は、どこにくる？",
       "textbook": "190〜191・148〜150",
       "ja": "得点は棄却できず、アシストは通常の境界を超える。探索後に選んだ例なので一般化はしない。",
-      "en": "Put scoring at 0.594 and read its two-sided p-value from Excel. It falls inside the cutoffs. That leaves insufficient evidence against zero and does not prove a zero relationship. Now place assists at 2.983. It crosses the usual cutoff. We chose this variable after comparing several. Its nominal p-value is illustrative. A broader claim would need a fresh sample and a question chosen in advance."
+      "en": "Put scoring at 0.594 and read its two-sided p-value from Excel. It falls inside the cutoffs. That leaves insufficient evidence against zero and does not prove a zero relationship. Now place assists at 2.983. It crosses the usual cutoff. We chose this variable after comparing several. Its nominal p-value is illustrative. A broader claim would need a fresh sample and a question chosen in advance. What happens if we include the players who barely get on the court? Open the workbook now and commit to a prediction before running Excel."
     },
     {
       "page": 30,
+      "title": "495人でも、アシストのほうが予測しやすい？",
+      "textbook": "",
+      "ja": "495人に広げる前に、どちらの決定係数が大きくなるか予想する。",
+      "en": "The shortest playing time among our six is Steph’s 27 minutes per game. Almost everyone sitting on an NBA bench is missing. Download the worksheet and write down your prediction. Will assists still fit better? Every row is a player, and every player gets equal weight, even if he has played only one game."
+    },
+    {
+      "page": 31,
+      "title": "Excel で「データ分析」を探す",
+      "textbook": "",
+      "ja": "データタブで分析ツールを確認する。",
+      "en": "Use the desktop application. Check the Data tab before touching the add-ins. Have students who already see Data Analysis point it out to a neighbor. If the file is in Protected View, verify that it came from the class page before enabling editing."
+    },
+    {
+      "page": 32,
+      "title": "まず、495人の点を打つ",
+      "textbook": "191〜194",
+      "ja": "散布図を描いてから線形近似曲線を追加する。",
+      "en": "In the NBA sheet type C7:D502 in the Name Box and press Enter. Insert a scatterplot with markers only. Each dark dot is one of the six. Click a marker and add a linear trendline. Show the equation and R squared. Excel may write the slope before the intercept. Check that the horizontal axis runs from around zero to forty minutes."
+    },
+    {
+      "page": 33,
+      "title": "回帰分析では、先に Y を選ぶ",
+      "textbook": "191〜192",
+      "ja": "見出しを含むY範囲とX範囲を指定し、ラベルをチェックする。",
+      "en": "Select Regression. Read the dialog from the top. Y is what we want to predict, so point to scoring first. X is minutes. Both columns include row 7, so check Labels. Leave Constant is Zero off. Send the output to a new worksheet and call it 得点. A count of 494 usually means you checked Labels after selecting only numeric rows."
+    },
+    {
+      "page": 34,
+      "title": "チャレンジ3　どちらの直線がよく合う？",
+      "textbook": "",
+      "ja": "得点とアシストを個別に分析し、2本の直線と決定係数を比較する。",
+      "en": "Pause here for twelve minutes. Start the second regression from the original NBA sheet. Give it its own new sheet, アシスト. Enter the results in the two yellow columns. Use the P-value on the minutes row. Ask each student to write one sentence in I18 before the answer is projected."
+    },
+    {
+      "page": 35,
+      "title": "得点の出力から、直線を読む",
+      "textbook": "190〜194",
+      "ja": "観測数と決定係数を確認してから、切片と傾きを式に戻す。",
+      "en": "Start with the observation count. Read R Square, not Multiple R. Adjusted R Square accounts for the number of predictors. Next read the two coefficient cells. Excel may show the chart equation in the opposite order. A one-minute difference corresponds to about 0.61 more predicted points. The negative intercept is where the fitted line meets the axis, outside our observed minutes."
+    },
+    {
+      "page": 36,
+      "title": "出場時間の行で、傾きを検定する",
+      "textbook": "148〜150・190〜191",
+      "ja": "出場時間の行で t 値と p 値を読み、当てはまりとの違いを確認する。",
+      "en": "Read across the minutes row, not the intercept. Divide the coefficient by its standard error, using unrounded numbers. Excel may use E notation for a very small two-sided probability. Both slopes clear the conventional threshold under the model assumptions. This snapshot contains teammates and unequal games played. Treat the tests as practice, not as population evidence or a causal experiment."
+    },
+    {
+      "page": 37,
+      "title": "30分出場する選手なら？",
+      "textbook": "191〜192",
+      "ja": "2つの回帰式に30分を代入して予測する。",
+      "en": "In J14 type =J9+J10*30. Fill right into K14. Read both predictions with their units. These are predicted per-game averages for a player averaging thirty minutes. A prediction for an individual game could miss by a lot."
+    },
+    {
+      "page": 38,
+      "title": "6人から495人へ。結論は変わった？",
+      "textbook": "192〜195",
+      "ja": "対象が変われば当てはまりも変わる。人数の増加だけで結果は説明できない。",
+      "en": "Show the original six on axes starting at zero. They are bunched on the right. Let the other 489 players appear, then refit the lines. Points now fit better. The range of minutes widened from 27–36.5 to 1–37, and the mix of roles changed. More observations alone cannot explain the reversal. This is the same dated snapshot with the six included, not an independent validation set."
+    },
+    {
+      "page": 39,
       "title": "今度は自分たちで、先に予測を決める",
       "textbook": "191〜192・195",
       "ja": "分析の前に予測したい量を決める。任意・匿名で1人1組のデータを集める。",
       "en": "We picked assists after viewing several outcomes. Try the reverse order in class. Before collecting data, write down one prediction. Use the same typing task and thirty-second window. Volunteers can contribute a pair of numbers without a name. Use the example pairs if time is short."
     },
     {
-      "page": 31,
+      "page": 40,
       "textbook": "191〜192・195",
       "title": "やってみよう！Class scatterplot",
       "ja": "匿名のペアデータを、点と直線にする。最初に予想を聞いてから探索を開きます。与えられた値、公式、代入、図を順に見せ、値を変えたときに何が動くかを学生に説明してもらいましょう。",
       "en": "First look at the dots. Add the line, read the slope with units, and compare its fit with the NBA examples. The y units differ, so use R² for a relative comparison. Consider experience and device differences."
     },
     {
-      "page": 32,
+      "page": 41,
       "title": "予測と原因を分けて考える",
       "textbook": "191〜192・195",
       "ja": "出場時間とアシストの関係を例に、逆方向の説明や他の要因を考える。",
       "en": "A coach might keep a great passer on the floor longer. Player role could affect both variables. A person who already types quickly may also practice more. A fitted relationship alone cannot distinguish these stories."
     },
     {
-      "page": 33,
+      "page": 42,
       "title": "1人の記録が変わったら？",
       "textbook": "190〜195",
       "ja": "Jokićの得点を仮に変更し、6人の結果が1人にどれほど左右されるか確かめる。",
       "en": "Optional sensitivity check. Move only Jokić to Luka’s scoring level and record the new slope, R² and p-value. Reset to the original data. If time permits, add a single hypothetical outlier in the output lab. Small datasets can be sensitive to one player."
     },
     {
-      "page": 34,
+      "page": 43,
       "title": "ALでも、同じ順番で読む",
       "textbook": "189〜196",
       "ja": "課題のデータで散布図、回帰式、決定係数とp値、解釈の範囲を確認する。",
       "en": "Use the assignment’s own variables. Start with its scatterplot. Give the slope with units, read R² and the p-value as two different answers, then state a limitation. Check the observed x range before making a prediction."
     },
     {
-      "page": 35,
-      "title": "出場時間から、何がわかった？",
+      "page": 44,
+      "title": "最初の6人に戻ろう。",
       "textbook": "",
-      "ja": "同じ6人の出場時間でも、得点とアシストでは直線の当てはまりが違う。",
-      "en": "Point to the two rising lines. At the start we wondered how far minutes could take us. Minutes helped a little with points and much more with assists in this group. For your own analysis, show the dots, fit the line and measure what it bought you."
+      "ja": "6人と495人で結論が逆転した。対象と予測する量を明示する。",
+      "en": "These are our first six again. Assists looked more predictable. In the wider group, points fit better. When you report an R squared, tell me who is in the data and what you predicted."
     }
   ]
 }

@@ -539,6 +539,7 @@ function assignmentTabs(week) {
   if (!items.length) return `<div class="activity-empty"><p>${week.week === 14 ? bilingual('Final examination', '期末試験') : bilingual('No separate activity file is listed for this week.', '今週は別の授業内課題ファイルはありません。')}</p></div>`;
   const examWeeks = [8,9,10,11,13];
   const tabLabel = (item,index) => {
+    if (week.week === 12) return item.type === 'data' ? bilingual('NBA Excel challenge','NBA・Excel演習') : bilingual('AL','AL（課題）');
     if (item.type === 'live-runner') return 'REITAKU RUN';
     if (item.type === 'quiz') return examWeeks.includes(week.week) ? bilingual('Exam-style quiz', '期末試験形式クイズ') : bilingual('Practice quiz', '追加練習クイズ');
     if (week.week === 10 || isWeek11AL(week,item)) return bilingual('AL', 'AL（課題）');
@@ -547,6 +548,10 @@ function assignmentTabs(week) {
   };
   const tabs = items.map((item, index) => `<button type="button" role="tab" id="week-${week.week}-tab-${index}" aria-controls="week-${week.week}-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}">${tabLabel(item,index)}</button>`).join('');
   const panels = items.map((item, index) => {
+    if (week.week === 12 && item.type === 'data') {
+      const lesson = 'materials/2026-yoh/shared/course-slides.html?week=12&amp;page=30' + (new URLSearchParams(location.search).has('p') ? '&amp;p=' : '');
+      return `<div class="activity-panel" role="tabpanel" id="week-12-panel-${index}" aria-labelledby="week-12-tab-${index}"${index ? ' hidden' : ''}><h4>${bilingual('Can minutes predict scoring or assists better?','出場時間から予測しやすいのは、得点？ アシスト？')}</h4><p class="activity-description">${bilingual('Compare the six players from class with all 495 using two regressions in desktop Excel.','デスクトップ版 Excel で495人の回帰分析を2回行い、講義の6人の結果と比べよう。')}</p><div class="activity-actions"><a class="slide-preview-button" download href="${encodeHref(item.href)}">${bilingual('Download NBA workbook ↓','NBA 演習ファイル ↓')}</a><a class="file-button" href="${lesson}">${bilingual('Excel walkthrough ↗','Excel の手順を見る ↗')}</a></div></div>`;
+    }
     if (item.type === 'live-runner') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}>${runnerLaunch(item)}<p class="activity-description">${bilingual('Open the game and enter your teacher’s class word for one scored run. We’ll draw five scores to practice confidence intervals.','ゲームを開いて、先生の合言葉で本番に1回挑戦。5人分の得点を無作為に選び、信頼区間を求めます。')}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}?view=teacher" target="_blank" rel="noopener">${bilingual('Teacher dashboard','先生用ダッシュボード')}</a></div></div>`;
     if (item.type === 'quiz' && examWeeks.includes(week.week)) {
       const descriptions = {
@@ -561,11 +566,11 @@ function assignmentTabs(week) {
       return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><h4>${bilingual('Exam-style quiz','期末試験形式クイズ')}</h4><p class="activity-description">${bilingual('Three questions · 20 minutes. '+en,'3問・20分。'+ja)}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}${quizQuery}" target="_blank" rel="noopener">${bilingual('Open quiz ↗','クイズを開く ↗')}</a></div></div>`;
     }
     if (item.type === 'quiz') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><p class="activity-type">${bilingual('OPTIONAL PRACTICE', '時間があれば挑戦')}</p><h4>${bilingual('Three extra challenges', '追加チャレンジ3問')}</h4><p class="activity-description">${bilingual('Combinations, binomial and Poisson. Allow about five minutes per question. Each worked answer is protected by a confirmation before you advance.', '組合せ・二項分布・ポアソン分布。各問5分が目安です。答え合わせに進む前に、確認画面が表示されます。')}</p><div class="slide-grid">${slideCard({label:item.label,preview:item.href,type:item.type},week)}</div></div>`;
-    const focus = isWeek11AL(week,item) ? ['Complete the blank Excel worksheet, then submit the requested values in UNIPA.','AL用ワークシートをExcelで完成させ、指定された値をUNIPAで提出してください。']
+    const focus = week.week === 12 ? ['Use the assigned worksheet for AL.','AL では、こちらの指定データを使います。'] : isWeek11AL(week,item) ? ['Complete the blank Excel worksheet, then submit the requested values in UNIPA.','AL用ワークシートをExcelで完成させ、指定された値をUNIPAで提出してください。']
       : week.week === 11 ? ['Optional: practice the hypotheses, calculation and decision.','追加演習：仮説、計算、判断を練習します。']
       : weekFlow[week.week]?.steps[Math.min(index + 1, 2)];
     const support = index === 0 && resources.length ? `<p class="activity-resource-heading">${bilingual('Reference for Activity 1', 'アクティビティ1の参考資料')}</p>${resources.map(resource => activityResource(resource, week)).join('')}` : '';
-    return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><p class="activity-type">${(week.week === 10 || isWeek11AL(week,item) ? bilingual('ASSIGNMENT', '課題') : bilingual('IN-CLASS ACTIVITY', '授業内課題'))}</p><h4>${escapeHtml(item.label)}</h4>${focus ? `<p class="activity-description">${bilingual(escapeHtml(focus[0]), escapeHtml(focus[1]))}</p>` : ''}<div class="activity-actions">${activityResource(item, week)}${support}</div></div>`;
+    return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}><p class="activity-type">${(week.week === 10 || week.week === 12 || isWeek11AL(week,item) ? bilingual('ASSIGNMENT', '課題') : bilingual('IN-CLASS ACTIVITY', '授業内課題'))}</p><h4>${escapeHtml(item.label)}</h4>${focus ? `<p class="activity-description">${bilingual(escapeHtml(focus[0]), escapeHtml(focus[1]))}</p>` : ''}<div class="activity-actions">${activityResource(item, week)}${support}</div></div>`;
   }).join('');
   return `<div class="activity-tabs"><div class="activity-tablist" role="tablist" aria-label="${escapeHtml(`Week ${week.week} in-class activities`)}">${tabs}</div>${panels}</div>`;
 }

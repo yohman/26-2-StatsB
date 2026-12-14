@@ -500,3 +500,74 @@ body.week09-viewport #stage .math { max-width:100%; overflow-x:auto; }
 #stage .source-scene[data-week="12"].arc-plot p.w12-source-note { margin:.16em auto; font-size:clamp(.68rem,1.16cqw,.94rem); }
 #stage .source-scene[data-week="12"] .arc-stat { line-height:1.1; }
 #stage .source-scene[data-week="12"].arc-math:has(.arc-dual) .arc-stat b { font-size:clamp(2rem,min(5cqw,8vh),4.8rem); }
+
+/* Week 12 Excel lab. Keep the input colors consistent with the worksheet. */
+body.course-viewport #stage .source-scene[data-week="12"].w12-lab {
+  --min:#176a60; --pts:#aa4b25; --note:#546762;
+  text-align:center; align-items:center; justify-content:safe center;
+  gap:clamp(.55rem,1.75vh,1.4rem); padding-block:2.5vh; line-height:1.45;
+}
+#stage .w12-lab :is(p,ol,table,small) { margin:0 auto; line-height:1.45; }
+#stage .w12-lab small,#stage .w12-lab .xl-fine { display:block; font-size:clamp(.88rem,1.48cqw,1.16rem); color:var(--note); font-weight:420; }
+#stage .w12-lab :is(.xl-count,.xl-route) { display:flex; align-items:center; justify-content:center; gap:3cqw; flex-wrap:wrap; }
+#stage .w12-lab .xl-count { font-size:clamp(4.6rem,min(15cqw,22vh),12rem); line-height:1.06; font-weight:560; letter-spacing:-.065em; color:#80928f; }
+#stage .w12-lab :is(.xl-count,.xl-route) i { font-style:normal; color:#98aaa5; font-weight:400; font-size:.5em; }
+#stage .w12-lab .xl-count small { font-size:.28em; align-self:flex-end; }
+#stage .w12-lab :is(.xl-count strong,.xl-route b,.xl-os b,.xl-guide b,.xl-a,.xl-picker div:nth-child(2) b,.xl-charts b) { color:var(--min); }
+#stage .w12-lab a.xl-save { background:var(--min); color:white!important; padding:.52em 1.15em; font-weight:560; display:inline-flex; align-items:center; gap:1em; text-decoration:none; border-radius:.35rem; margin:.38em auto; }
+#stage .w12-lab .xl-save span { font-size:.8em; color:#d3efea; }
+#stage .w12-lab .xl-route { font-size:clamp(1.22rem,3.6cqw,3.6rem); margin:4vh auto; }
+#stage .w12-lab :is(.xl-os,.xl-two,.xl-charts,.xl-runs) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; width:min(100%,78rem); gap:3cqw; }
+#stage .w12-lab .xl-os { font-size:clamp(.9rem,1.6cqw,1.24rem); color:#384844; margin:2vh auto; }
+#stage .w12-lab .xl-os b { display:block; margin-bottom:.35em; font-size:1.25em; }
+#stage .w12-lab .xl-two { text-align:left; }
+#stage .w12-lab [data-league] svg { display:block; width:100%; max-height:47vh; }
+#stage .w12-lab .xl-guide b { font-size:clamp(2rem,5.2cqw,5rem); letter-spacing:-.045em; }
+#stage .w12-lab .xl-guide div { margin-top:2.5vh; }
+#stage .w12-lab .xl-picker div { margin:1.8vh auto; }
+#stage .w12-lab .xl-picker b { display:block; font-size:clamp(1.6rem,3.45cqw,3rem); line-height:1.2; }
+#stage .w12-lab :is(.xl-b,.xl-picker div:first-child b) { color:var(--pts); }
+#stage .w12-lab table { width:100%; border-collapse:collapse; font-size:clamp(.8rem,1.72cqw,1.32rem); font-variant-numeric:tabular-nums; }
+#stage .w12-lab table :is(th,td) { background:white; color:#263a39; border:0; padding:.42em .5em; text-align:right; white-space:nowrap; font-size:inherit; font-weight:440; }
+#stage .w12-lab table th { background:#f1f4f4; font-size:.89em; color:var(--note); }
+#stage .w12-lab table th:first-child { text-align:left; }
+#stage .w12-lab .xl-sheet :is(th,td) { text-align:center; }
+#stage .w12-lab:has(.xl-picker .arc-step-1.shown) .xl-sheet :is(th,td):nth-child(3),
+#stage .w12-lab .xl-out table:nth-of-type(2) tr:last-child td:nth-child(2) { background:#fcefe6; color:var(--pts); font-weight:620; }
+#stage .w12-lab:has(.xl-picker .arc-step-2.shown) .xl-sheet :is(th,td):nth-child(2),
+#stage .w12-lab .xl-out table:first-of-type tr:nth-child(2) td,
+#stage .w12-lab .xl-out table:nth-of-type(2) tr:first-child td:nth-child(2) { background:#e4f4ef; color:var(--min); font-weight:620; }
+#stage .w12-lab:has(.xl-picker .arc-step-3.shown) .xl-sheet tbody tr:first-child { outline:2px solid var(--min); }
+#stage .w12-lab .xl-out table { margin-top:1em; }
+#stage .w12-lab :is(.xl-work,.xl-runs,.arc-sequence) { text-align:center; min-width:0; }
+#stage .w12-lab :is(.xl-work,.xl-runs,.arc-sequence) .source-equation { display:block; margin:.55em auto; font-size:clamp(1.06rem,2.35cqw,2.3rem); overflow-x:auto; }
+#stage .w12-lab mjx-container[display] { margin:.1em auto!important; padding:.15em 0; }
+#stage .w12-lab .xl-work p { margin:.5em auto; }
+#stage .w12-lab .xl-runs b { display:block; font-size:clamp(1.5rem,3.1cqw,3rem); color:var(--min); }
+#stage .w12-lab ol { text-align:left; max-width:52em; font-size:clamp(.95rem,1.7cqw,1.35rem); }
+#stage .w12-lab li { margin:.5em auto; padding-left:.3em; }
+#stage .w12-lab li::marker { color:var(--min); font-weight:700; }
+#stage .w12-lab details { font-size:1rem; }
+#stage .w12-lab .reference { margin:.2em auto; padding:.2em; font-size:1rem; }
+#stage .w12-lab .xl-tests { width:min(100%,54rem); margin:2vh auto; }
+#stage .w12-lab .xl-tests td:last-child { color:var(--min); font-weight:620; }
+#stage .w12-lab .xl-charts b { font-size:1.5em; }
+#stage .w12-lab [data-expand]:has(.arc-step-1.shown) .xl-old { visibility:hidden; }
+@media(prefers-reduced-motion:no-preference) {
+  #stage .w12-lab [data-expand] .arc-step-1 { transition:opacity 1.2s ease; }
+  #stage .w12-lab [data-league] .arc-step-2 .arc-line { stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .95s ease; }
+  #stage .w12-lab [data-league] .arc-step-2.shown .arc-line { stroke-dashoffset:0; }
+}
+@media(max-width:690px) {
+  #stage .w12-lab :is(.xl-os,.xl-two,.xl-charts,.xl-runs) { grid-template-columns:1fr; gap:1rem; }
+  #stage .w12-lab .xl-picker div { display:flex; flex-wrap:wrap; gap:.5em; align-items:center; }
+  #stage .w12-lab .xl-picker b { font-size:1.15em; }
+  #stage .w12-lab table :is(th,td) { padding:.4em .2em; white-space:normal; }
+  #stage .w12-lab .xl-tests { font-size:clamp(.69rem,2.7vw,.85rem); }
+}
+
+#stage .w12-lab .xl-charts [data-league] svg { max-height:37vh; }
+#stage .w12-lab.challenge .xl-runs b { color:var(--pts); }
+#stage .w12-lab table th small { font-size:.78em; }
+#stage .w12-lab .xl-out table { margin-top:.45em; }
+#stage .w12-lab .xl-out table :is(th,td) { padding-block:.28em; }
