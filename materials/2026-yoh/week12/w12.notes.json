@@ -103,9 +103,9 @@
     {
       "page": 15,
       "textbook": "191〜192（回帰式をx・yで表記）",
-      "title": "八村塁 · 30.2分なら何点？",
-      "ja": "30.2分を式に入れて25.90点。実測14.4点から予測を引くと、残差は−11.50点。",
-      "en": "Substitute Rui’s 30.2 minutes. The line predicts 25.90. He actually averaged 14.4, so the residual is minus 11.50 points. Keep that gap in mind. Soon we will compare it with a simpler prediction."
+      "title": "八村塁 · 30.2分から、何を予測できる？",
+      "ja": "八村塁の30.2分を横軸に置く。得点とアシストをそれぞれ予想してもらい、同じ位置からそれぞれの直線まで上がり、横に読んで予測値を出す。最後に実測値を重ね、予測と個人の実績を区別する。",
+      "en": "All we have is Rui Hachimura’s 30.2 average minutes. Ask for points, then reveal the assists plot and ask again. Trace the same x-value up to each fitted line and across to its y-axis: 25.90 points and 3.79 assists per game. Reveal his observed season averages, 14.4 and 1.7. These are fitted per-game averages for players in this six-player example, not a promise about Rui or a single game. Later, have students repeat both predictions with the league model on slide 37."
     },
     {
       "page": 16,
