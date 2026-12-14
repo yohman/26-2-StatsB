@@ -194,7 +194,10 @@ window.buildAdvancedLessons = function ({
     });});
 
   const data=[[10,7],[15,13],[20,13],[25,21],[30,22],[35,25]];
-  function scatter(body,points,fit,marker,labels=['出場時間（分）','得点'],color=()=> '#16786f') {
+  const nba=window.StatsBNbaSeason;
+  const nbaData=nba.players.map(player=>[player.minutes,player.points]);
+  const playerNames=nba.players.map(player=>player.label);
+  function scatter(body,points,fit,marker,labels=['出場時間（分）','得点'],color=()=> '#16786f',names=[]) {
     const x=v=>65+v/42*760,y=v=>180-v/37*149;
     let fittedLine='';
     if (fit) {
@@ -207,38 +210,43 @@ window.buildAdvancedLessons = function ({
       [10,20,30].map(v=>tick(42,y(v)+6,v)).join('')+
       points.map(([px,py],i)=>dot(x(px),y(py),color(i))).join('')+
       fittedLine+
+      points.map(([px,py],i)=>names[i]
+        ? `<text x="${x(px)+(i===1||i===4?-10:10)}" y="${y(py)+(i===1?-9:16)}" text-anchor="${i===1||i===4?'end':'start'}" fill="#556864" font-size="15" font-weight="430" stroke="#fff" stroke-width="3" paint-order="stroke">${names[i]}</text>`:'').join('')+
       (marker?line(x(marker[0]),y(marker[1]),x(marker[0]),169,'#94aca7',1)+dot(x(marker[0]),y(marker[1]),'#d57a3e',9):'')+
       tick(120,26,labels[1])+tick(760,216,labels[0]);
     chart(body,content,'散布図と選択した回帰モデル');
   }
 
-  const pairing=slide('出場時間と得点、どちらを予測する？','Explanatory and outcome variables','191–192',
-    note('6試合の架空のバスケットボール記録。')+options(['出場時間 → 得点','得点 → 出場時間'])+plot+step(1,result),
-    'Keep the same observations. Swap the axes and ask what the new slope would measure. Emphasize that the model direction is a choice tied to the question.',
+  const chooseAxes=(sample,description,names=[])=>slide('出場時間と得点、どちらを予測する？','Explanatory and outcome variables','191–192',
+    note(description)+options(['出場時間 → 得点','得点 → 出場時間'])+plot+step(1,result),
+    'Keep the same observations. Swap the axes and ask what the new slope would measure. The question determines what is predicted.',
     body=>{choices(body,i=>{
-      const points=i?data.map(([x,y])=>[y,x]):data;
+      const points=i?sample.map(([x,y])=>[y,x]):sample;
       const fit=M.regression(points);
-      scatter(body,points,fit,null,i?['得点','出場時間（分）']:undefined);
+      scatter(body,points,fit,null,i?['平均得点（点／試合）','平均出場時間（分／試合）']:
+        names.length?['平均出場時間（分／試合）','平均得点（点／試合）']:undefined,undefined,names);
       renderResult(body,i?`得点が1点多いと、予測出場時間は ${fmt(fit.b)} 分長い。`:`1分長いと、予測得点は ${fmt(fit.b)} 点高い。`);
     },0);},'cream');
+  const pairing=chooseAxes(data,'6試合の架空のバスケットボール記録。');
+  const nbaPairing=chooseAxes(nbaData,'NBA.com 2026–27。1点は1選手のシーズン平均。',playerNames);
 
   const prediction=slide('直線は、何点と予測する？','Predict a fitted value','191–192',
-    plot+slider('出場時間（分）',5,40,25)+step(1,result),
-    'At 25 minutes read the prediction. Then move outside the original 10–35 minute data range and label extrapolation.',
-    body=>{const fit=M.regression(data);bindSlider(body,x=>{
+    plot+slider('平均出場時間（分／試合）',25,40,30.2,.1)+step(1,result),
+    'At 30.2 minutes read the fitted value for Rui. Then move outside the observed 27.0–36.5 minute range to illustrate extrapolation.',
+    body=>{const fit=M.regression(nbaData);bindSlider(body,x=>{
       const y=fit.a+x*fit.b;
-      scatter(body,data,fit,[x,y]);
-      renderResult(body,`${fmt(fit.a,4)} + ${fmt(fit.b,4)} × ${x} ≈ ${fmt(y)} 点${x<10||x>35?'（観測範囲外）':''}`);
+      scatter(body,nbaData,fit,[x,y],['平均出場時間（分／試合）','平均得点（点／試合）'],undefined,playerNames);
+      renderResult(body,`${fmt(fit.a,4)} + ${fmt(fit.b,4)} × ${x} ≈ ${fmt(y)} 点${x<27||x>36.5?'（観測範囲外）':''}`);
     });});
 
-  const excelOutput=slide('1試合が、回帰の結果を動かす','Read the regression output','190–194',
-    note('6試合。最後の試合（35分）の得点だけを変える。')+plot+slider('最後の得点',8,35,25)+
+  const excelOutput=slide('1選手が、回帰の結果を動かす','Read the regression output','190–194',
+    note('6選手の平均値。Jokićの平均得点だけを仮に変える。')+plot+slider('Jokićの平均得点',10,36,23.8,.1)+
     step(1,'<div data-output class="output-grid"></div>')+
     step(2,note('傾きの検定：H₀：母回帰係数 β = 0。p値は、効果の大きさと区別する。')),
-    'Read the slope with units, then R² and the slope p-value. Changing a point with an extreme x value can affect the fitted slope and its precision.',
+    'Read the slope with units, then R² and the slope p-value. The slider explores a hypothetical change to Jokić’s scoring average.',
     body=>{bindSlider(body,last=>{
-      const points=data.map(([x,y],i)=>[x,i===5?last:y]),fit=M.regression(points);
-      scatter(body,points,fit,null,undefined,i=>i===5?'#b95330':'#16786f');
+      const points=nbaData.map(([x,y],i)=>[x,i===5?last:y]),fit=M.regression(points);
+      scatter(body,points,fit,null,['平均出場時間（分／試合）','平均得点（点／試合）'],i=>i===5?'#b95330':'#16786f',playerNames);
       const values=[['傾き',fmt(fit.b,4)],['標準誤差',fmt(fit.se,4)],['t値',fmt(fit.t,3)],['p値',fmt(fit.p,4)],['R²',fmt(fit.r2,3)]];
       body.querySelector('[data-output]').innerHTML=values.map(([name,value])=>`<span>${name}<b>${value}</b></span>`).join('');
     });});
@@ -394,9 +402,9 @@ window.buildAdvancedLessons = function ({
       section('AL',al(11,'ポテトの重量・2社の満足度。','Have students follow all seven steps and write the conclusion in the language of the problem.'))),
     12:deck('回帰分析',[],
       section('バスケの記録を、点にする',
-        intro('出場時間が長いと、得点も多い？','From records to a scatterplot',big('6試合。2列の記録。'),
-          'Ask what we want to predict and what information can explain it. The next slide uses synthetic data.'),
-        pairing,
+        intro('出場時間が長いと、得点も多い？','From records to a scatterplot',big('NBAの6選手。2列の平均値。'),
+          'Ask what we want to predict and what information can explain it. The next slide uses actual season averages.'),
+        nbaPairing,
         explain('点が右上がり。それだけで何が言える？','Association and causation','191–192・195',
           big('横：出場時間。縦：得点。'),[
             p('試合での役割、相手、展開が、両方に関係するかもしれない。'),

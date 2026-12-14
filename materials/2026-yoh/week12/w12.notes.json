@@ -13,15 +13,15 @@
       "page": 2,
       "textbook": "",
       "title": "出場時間が長いと、得点も多い？",
-      "ja": "出場時間が長いと、得点も多い？を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain nba question. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "LukaとJokićの平均出場時間は36.5分と36.4分。何点差があるかは次の散布図で見る。",
+      "en": "Luka and Jokić average 36.5 and 36.4 minutes. Let students guess their scoring difference before showing the labeled dots."
     },
     {
       "page": 3,
       "textbook": "",
-      "title": "点で見ると、関係が見えてくる",
-      "ja": "点で見ると、関係が見えてくるを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain scatter first. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "出場時間はほぼ同じ。得点差は？",
+      "ja": "各点は1選手の平均出場時間と平均得点。LukaとJokićは出場時間がほぼ同じでも平均得点は12.1点差。",
+      "en": "A dot is a player, using per-game averages from NBA.com, 2026–27 regular season, accessed December 14 JST. Luka and Jokić are 0.1 minutes apart but 12.1 points apart."
     },
     {
       "page": 4,
@@ -33,51 +33,51 @@
     {
       "page": 5,
       "textbook": "191〜194（第3章での再掲）",
-      "title": "回かい帰き分ぶん析せきRegression analysis",
+      "title": "回帰分析Regression analysis",
       "ja": "回帰分析です。何を知りたいかを一度言葉で確認してから、具体例を見せましょう。最初は名前だけを示し、次のスライドで内容を足します。",
       "en": "Use this slide to explain regression title. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
     },
     {
       "page": 6,
       "textbook": "191〜192（変数の役割の再掲）",
-      "title": "xとyに、名前を付ける",
-      "ja": "xとyに、名前を付けるを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain variables. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "何から、何を予測する？",
+      "ja": "予測したい得点を y、手がかりとなる出場時間を x に置く。",
+      "en": "The question gives the axes a direction. Use minutes as the explanatory variable and points as the outcome."
     },
     {
       "page": 7,
       "textbook": "191〜192（回帰式をx・yで表記）",
-      "title": "二つの変数を、直線で関係づける",
-      "ja": "二つの変数を、直線で関係づけるを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain regression formula. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "直線で予測し、ずれを加える",
+      "ja": "観測した得点は直線で説明する部分とずれに分かれる。",
+      "en": "Read the model in two chunks: the line and the error term."
     },
     {
       "page": 8,
       "textbook": "191〜192（係数解釈の再掲）",
-      "title": "a、b、uは、何を表す？",
-      "ja": "a、b、uは、何を表す？を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain terms. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "a、b、u は何を表す？",
+      "ja": "切片、傾き、誤差を順に開く。推定後の残差は八村選手で確認。",
+      "en": "Reveal the intercept, slope, and error term one at a time. The fitted residual will be visible on Rui’s example."
     },
     {
       "page": 9,
       "textbook": "",
-      "title": "点の間に、直線を引く",
-      "ja": "点の間に、直線を引くを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain line. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "6選手の間に、1本の直線を引く",
+      "ja": "6選手の実際の平均値を点にし、オレンジの線が全体の傾向を示す。",
+      "en": "The orange line follows the overall pattern. It does not run through every player."
     },
     {
       "page": 10,
       "textbook": "193〜194（第3章での再掲）",
-      "title": "最さい小しょう二に乗じょう法ほうLeast squares",
+      "title": "最小二乗法Least squares",
       "ja": "最小二乗法です。何を知りたいかを一度言葉で確認してから、具体例を見せましょう。最初は名前だけを示し、次のスライドで内容を足します。",
       "en": "Use this slide to explain least squares title. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
     },
     {
       "page": 11,
       "textbook": "193〜194（OLSの解説）",
-      "title": "点から直線まで、縦に測る",
-      "ja": "点から直線まで、縦に測るを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain residuals. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "八村塁の点から、直線まで",
+      "ja": "八村塁の30.2分で、実測14.4点と予測25.90点を縦に比べる。",
+      "en": "At Rui’s 30.2 MPG, point out the observed 14.4 PPG and fitted 25.90. The vertical gap is negative when written as observed minus fitted."
     },
     {
       "page": 12,
@@ -96,23 +96,23 @@
     {
       "page": 14,
       "textbook": "191〜192（授業用の数値例）",
-      "title": "この架空データから得た直線",
-      "ja": "この架空データから得た直線を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain our fit. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "6選手に当てはめた回帰直線",
+      "ja": "6選手の平均で当てはめた直線。傾きは0.5794点／分。因果ではなく、この6選手で予測値がどれだけ変わるか。",
+      "en": "The fitted slope is about 0.58 extra predicted PPG for one extra MPG across these six players. Keep the intercept separate from this interpretation."
     },
     {
       "page": 15,
       "textbook": "191〜192（回帰式をx・yで表記）",
-      "title": "25分なら、約17.71点と予測",
-      "ja": "25分なら、約17.71点と予測を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain prediction example. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "八村塁 · 30.2分なら何点？",
+      "ja": "30.2分を式に入れて25.90点。実測14.4点から予測を引くと、残差は−11.50点。",
+      "en": "Reveal Rui’s substitution first, then the chart and residual. Observed minus fitted is 14.4 − 25.90 = −11.50 PPG. The fit includes him, so this is an in-sample illustration."
     },
     {
       "page": 16,
       "textbook": "191〜192（授業用の数値例）",
-      "title": "0分でも、0.57点？",
-      "ja": "0分でも、0.57点？を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain intercept warning. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "0分でも、8.40点？",
+      "ja": "0分は観測した27.0〜36.5分の範囲外。切片の解釈と外挿を分ける。",
+      "en": "Zero minutes is far outside 27.0–36.5 MPG. The y-intercept is where the fitted line crosses x=0, not an observed scoring level."
     },
     {
       "page": 17,
@@ -145,44 +145,44 @@
     {
       "page": 21,
       "textbook": "",
-      "title": "Y範囲とX範囲を、取り違えない",
-      "ja": "Y範囲とX範囲を、取り違えないを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain excel range. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "Excelで、予測したい列を選ぶ",
+      "ja": "ExcelではB列をX、C列をYとする。A列は選手名。",
+      "en": "Enter the six player rows. Set column B to Input X and column C to Input Y, with labels checked if the headings are included."
     },
     {
       "page": 22,
       "textbook": "",
-      "title": "まず、6個の観測を使ったと確認する",
-      "ja": "まず、6個の観測を使ったと確認するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain excel output. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "まず、観測数を確認する",
+      "ja": "観測数6は6試合ではなく6選手。",
+      "en": "Check that each row is one player. The six season averages are equally weighted in this demonstration."
     },
     {
       "page": 23,
       "textbook": "192〜193（自由度修正済みR²）",
-      "title": "R²は、直線の当てはまりの目安",
-      "ja": "R²は、直線の当てはまりの目安を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain r2. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "直線で説明できるのは、約8％",
+      "ja": "R²は0.0811。6選手の平均得点のばらつきの約8.1%をこの直線で説明。",
+      "en": "R² is 0.0811. The model accounts for about 8.1% of variation in these six players’ scoring averages, not an accuracy percentage."
     },
     {
       "page": 24,
       "textbook": "190〜191・148〜150",
-      "title": "係数・標準誤差・t値・p値を見る",
-      "ja": "係数・標準誤差・t値・p値を見るを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain coefficient output. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "傾きと、その不確かさ",
+      "ja": "傾き0.5794、標準誤差0.9749、tは0.5943、pは0.58427。",
+      "en": "Read coefficient magnitude, uncertainty, t and p separately. The slope is 0.5794 and the standard error is 0.9749."
     },
     {
       "page": 25,
       "textbook": "190〜191・148〜150",
-      "title": "帰無仮説は、傾きが0",
-      "ja": "帰無仮説は、傾きが0を確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain coefficient test. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "傾き0に反する証拠はある？",
+      "ja": "両側p=0.58427なので5%では棄却できない。6選手は選んだ事例でありリーグ全体に一般化しない。",
+      "en": "At 5%, p = 0.58427 does not reject a zero slope. This six-player illustrative sample is selected, so use the numbers to teach how to read Excel, not for league-wide inference."
     },
     {
       "page": 26,
       "textbook": "191・195",
-      "title": "有意でも、原因だとは証明しない",
-      "ja": "有意でも、原因だとは証明しないを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain significance not cause. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "title": "出場時間だけで、得点を説明できる？",
+      "ja": "LukaとJokićをもう一度比べ、役割やスタイルを考える。",
+      "en": "Return to the opening comparison. A descriptive fit on these players cannot isolate the causal effect of additional minutes."
     },
     {
       "page": 27,
@@ -230,8 +230,8 @@
       "page": 33,
       "textbook": "",
       "title": "ALのExcelファイルは、自分で分析する",
-      "ja": "ALのExcelファイルは、自分で分析するを確認します。図のどこを見て判断するか学生に尋ね、次の具体例へつなげます。式を先に覚えさせるのではなく、何を求めたいかを確認してから進めましょう。",
-      "en": "Use this slide to explain al. Ask students to interpret the chart or quantity in words before moving to the next step. Keep this as one teaching point rather than adding a derivation."
+      "ja": "ALは授業で使ったNBAデータとは別。配布されたExcelファイルを使う。",
+      "en": "The AL has its own workbook and dataset. Students should use them rather than the NBA examples."
     },
     {
       "page": 34,

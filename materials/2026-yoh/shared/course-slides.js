@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-261214a':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-261214a':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -304,8 +304,11 @@
     '6:43': [':scope > p:has(.source-equation)'],
     '8:21': ['.estimator-arrow,.estimator-number','.estimator-takeaway'],
     '8:46': [':scope > .estimate-row:nth-of-type(2)'],
-    '12:8': [':scope > p:nth-of-type(2)', ':scope > p:nth-of-type(3)'],
-    '12:24': ['tbody tr:nth-child(2)', 'tbody tr:nth-child(n+3)'],
+    '12:3': ['.w12-gap'],
+    '12:8': ['.w12-intercept', '.w12-slope', '.w12-error'],
+    '12:15': ['.w12-predict-step', '.w12-predict-result,.w12-predict-figure'],
+    '12:24': ['.w12-coefficients>div:nth-child(2)', '.w12-coefficients>div:nth-child(3)', '.w12-coefficients>div:nth-child(4)'],
+    '12:25': ['.w12-t-step','.w12-p-step'],
     '13:10': [':scope > p:nth-of-type(2)', ':scope > p:nth-of-type(3)']
   };
   function prepareSteps(scene, forceAnswer, page) {

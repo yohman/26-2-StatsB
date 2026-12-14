@@ -782,7 +782,7 @@ function explorationFrame(week,item,url) {
   else if (week === 11) frame = `${folder}week11/explore.html?mode=${item.mode}`;
   else frame = `${folder}shared/explore.html?week=${week}&mode=${item.mode}`;
   const destination = new URL(frame,url);
-  destination.searchParams.set('v','visual-first-3');
+  destination.searchParams.set('v',week===12?'nba-261214a':'visual-first-3');
   if (url.searchParams.has('p')) destination.searchParams.set('p','');
   return `<iframe class="exploration-frame" title="${escapeHtml(item.ja)}" src="${escapeHtml(destination.href)}" allowfullscreen></iframe>`;
 }
