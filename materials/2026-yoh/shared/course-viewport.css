@@ -571,3 +571,24 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-lab {
 #stage .w12-lab table th small { font-size:.78em; }
 #stage .w12-lab .xl-out table { margin-top:.45em; }
 #stage .w12-lab .xl-out table :is(th,td) { padding-block:.28em; }
+
+/* Week 12 opens with photographs alone, filling the available presentation area. */
+body.course-viewport #stage > .source-host:has(.w12-intro) { width:100%; }
+body.course-viewport #stage .source-scene[data-week="12"].w12-intro {
+  position:relative; padding:0; min-height:0;
+}
+body.course-viewport #stage .source-scene[data-week="12"].w12-intro .w12-intro-board {
+  position:absolute; inset:0; width:100%; height:100%; max-height:none; overflow:hidden;
+}
+#stage .w12-intro-board:not(:has(.w12-intro-name.shown)) .w12-intro-player {
+  transform:var(--scatter,translate(var(--sx),var(--sy))); transition:none;
+}
+#stage .w12-intro-board:has(.w12-intro-name.shown):not(:has(.w12-intro-axes.shown)) .w12-intro-player {
+  transition-duration:.85s; transition-delay:0s;
+}
+#stage .w12-intro-board:not(:has(.w12-intro-axes.shown)) .w12-intro-name.shown {
+  transition-delay:.67s;
+}
+#stage .source-scene[data-week="12"].arc-task a.course-explore-link {
+  display:block; margin:.65em auto 0; padding:.66em 1.5em; align-self:center;
+}

@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-clean-opener-7':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-roster-1':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-clean-opener-7':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-roster-1':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -391,7 +391,60 @@
     </svg>`;
   }
 
+  // Scatter the portraits in screen space. Names and data still use the
+  // original SVG coordinates, so the two reveals stay accurate at any size.
+  function scatterRoster(board) {
+    const players = [...board.querySelectorAll('.w12-intro-player')];
+    for (const player of players) {
+      const photo = player.querySelector('image');
+      photo.addEventListener('load', () => player.querySelector('text').remove(), {once:true});
+    }
+    for (let i = players.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [players[i], players[j]] = [players[j], players[i]];
+    }
+    const weights = players.map((_, i) => 1 - .085 * i + .07 * Math.random());
+    const view = board.viewBox.baseVal;
+    function layout() {
+      const {width, height} = board.getBoundingClientRect();
+      if (!width || !height) return;
+      const unit = Math.min(width / view.width, height / view.height);
+      const pad = .025 * Math.min(width, height);
+      const size = Math.min(.32 * Math.min(width, height), .178 * Math.sqrt(width * height));
+      const placed = [];
+      for (const weight of weights) {
+        let r = size * weight;
+        let best;
+        // Place big circles first, then fill the largest remaining gaps.
+        do {
+          best = null;
+          for (let i = 0; i < 100; i++) {
+            const x = r + pad + Math.random() * (width - 2 * (r + pad));
+            const y = r + pad + Math.random() * (height - 2 * (r + pad));
+            const gap = Math.min(...placed.map(p => Math.hypot(x-p.x, y-p.y) - r - p.r));
+            const edge = Math.min(x, width-x, y, height-y) - r;
+            const score = Math.min(gap, 3 * edge);
+            if (!best || score > best.score) best = {x, y, r, score};
+            if (!placed.length || score > pad * 4) break;
+          }
+          r *= .94;
+        } while (best.score < pad && r > pad);
+        placed.push(best);
+      }
+      players.forEach((player, i) => {
+        const {x, y, r} = placed[i];
+        const tx = view.width/2 + (x-width/2)/unit;
+        const ty = view.height/2 + (y-height/2)/unit;
+        player.style.setProperty('--scatter', 'translate('+tx+'px,'+ty+'px) scale('+r/(60*unit)+')');
+      });
+    }
+    const observer = new ResizeObserver(layout);
+    observer.observe(board);
+    dispose = () => observer.disconnect();
+  }
+
   function bindScene(s) {
+    if (week === 12) s.querySelectorAll('.w12-intro-board').forEach(scatterRoster);
     if (week === 12) s.querySelectorAll("[data-league]").forEach(buildLeaguePlot);
     if (week === 12) s.querySelectorAll('[data-chart-mode]').forEach(buildNbaPlot);
     if (week === 12) s.querySelectorAll('[data-w12-fit-lab]').forEach(buildWeek12FitLab);
