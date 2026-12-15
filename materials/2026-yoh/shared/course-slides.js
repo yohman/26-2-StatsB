@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-intercept-1':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-exam-1':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-intercept-1':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-exam-1':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -364,15 +364,17 @@
   function buildLeaguePlot(plot) {
     const {league,players} = window.StatsBNbaSeason;
     const ast = plot.dataset.league === 'ast';
-    const pairs = league.map(row => [row[0],row[ast ? 2 : 1]]);
-    const x = m => 48+12*m, y = n => 272-(ast ? 24 : 6)*n;
+    const assistsX = plot.dataset.league === 'assist-score';
+    const pairs = league.map(row => [row[assistsX ? 2 : 0],row[ast ? 2 : 1]]);
+    const tickX = assistsX ? 2.5 : 10;
+    const x = m => 48+120*m/tickX, y = n => 272-(ast ? 24 : 6)*n;
     const ticks = [0,1,2,3,4].map(i => {
       const h=272-i*60;
       return `<path d="M48 ${h}h480" stroke="#dce6e4"/>
         <text x="37" y="${h+5}" text-anchor="end">${i*(ast ? 2.5 : 10)}</text>
-        <text x="${x(i*10)}" y="295" text-anchor="middle">${i*10}</text>`;
+        <text x="${x(i*tickX)}" y="295" text-anchor="middle">${i*tickX}</text>`;
     }).join('');
-    const dot = ([m,n],i) => `<circle cx="${x(m)}" cy="${y(n)}" r="${i<6?5.4:3.3}" fill="${i<6?'#143c37':'#24877c'}" opacity="${i<6?1:.48}"><title>${i<6?players[i].label+'　':''}${m}分　${n}${ast?'本':'点'}</title></circle>`;
+    const dot = ([m,n],i) => `<circle cx="${x(m)}" cy="${y(n)}" r="${i<6?5.4:3.3}" fill="${i<6?'#143c37':'#24877c'}" opacity="${i<6?1:.48}"><title>${i<6?players[i].label+'　':''}${m}${assistsX?'本':'分'}　${n}${ast?'本':'点'}</title></circle>`;
     const line = subset => {
       const {a,b}=window.FutureStats.regression(subset);
       const minutes=subset.map(p=>p[0]);
@@ -383,7 +385,7 @@
     const others=pairs.slice(6).map((p,i)=>dot(p,i+6)).join('');
     plot.innerHTML=`<svg viewBox="0 0 552 328" role="img" aria-label="${plot.getAttribute('aria-label')}" font-size="16" fill="#596b68">
       <text x="48" y="18">${ast?'アシスト（本）':'得点（点）'}</text>${ticks}
-      <text x="528" y="321" text-anchor="end">出場時間（分）</text>
+      <text x="528" y="321" text-anchor="end">${assistsX?'アシスト（本）':'出場時間（分）'}</text>
       <g class="${expand?'arc-step-1':''}">${others}</g>
       ${expand?'<g class="xl-old">'+line(pairs.slice(0,6))+'</g>':''}
       <g class="arc-step-2">${line(pairs)}</g>
@@ -518,7 +520,6 @@
     '8:46': [':scope > .estimate-row:nth-of-type(2)'],
     '12:8': ['.w12-intercept', '.w12-slope', '.w12-error'],
     '12:15': ['.w12-predict-step', '.w12-predict-result,.w12-predict-figure'],
-    '12:18': ['.w12-at30', '.w12-score', '.w12-more', '.w12-delta', '.w12-gain'],
     '13:10': [':scope > p:nth-of-type(2)', ':scope > p:nth-of-type(3)']
   };
   function prepareSteps(scene, forceAnswer, page) {

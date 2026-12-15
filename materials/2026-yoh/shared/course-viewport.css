@@ -655,3 +655,84 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-prediction-pair > 
   #stage .w12-extrapolation .zero-pair { grid-template-columns:1fr; }
   #stage .zero-pair svg { max-height:35vh; }
 }
+
+/* Regression practice: students read an unmarked output, then trace its cells. */
+body.course-viewport #stage .source-scene[data-week="12"].w12-exam {
+  padding-block:1.6vh; gap:1.1vh; justify-content:safe center;
+  font-size:clamp(.96rem,min(1.79cqw,2.9vh),1.38rem); line-height:1.45;
+}
+body.course-viewport #stage .source-scene[data-week="12"].w12-exam > h2 {
+  font-size:clamp(1.34rem,min(3.55cqw,5.2vh),2.8rem); margin:0;
+}
+#stage .w12-exam .exam-work {
+  display:grid; align-items:center; grid-template-columns:repeat(2,minmax(0,1fr));
+  width:100%; gap:3cqw; margin:1vh auto; text-align:center;
+}
+#stage .w12-exam .exam-work svg { width:100%; max-height:43vh; }
+#stage .source-scene[data-week="12"].w12-exam table.exam-output {
+  border:0; border-collapse:collapse; width:min(100%,48rem); margin:.35em auto;
+  font-size:clamp(.89rem,1.68cqw,1.3rem); font-variant-numeric:tabular-nums;
+}
+#stage .w12-exam table.exam-output :is(th,td) {
+  padding:.32em .65em; color:#273633; background:white; font-size:inherit;
+  font-weight:450; text-align:right; border:0; line-height:1.4; white-space:nowrap;
+}
+#stage .w12-exam table.exam-output th:first-child { text-align:left; }
+#stage .w12-exam table.exam-output thead th { background:#eaf0ef; color:#40534e; font-size:.85em; }
+#stage .w12-exam table.exam-output tbody tr:nth-child(even)>* { background:#f6f8f8; }
+#stage .w12-exam .exam-report { min-width:0; overflow:auto; }
+#stage .source-scene[data-week="12"].w12-exam .exam-report table { font-size:clamp(.78rem,1.48cqw,1.16rem); }
+#stage .w12-exam .exam-report table :is(th,td) { padding:.39em .46em; }
+#stage .w12-exam .exam-report table+table { margin-top:1.1em; }
+#stage .w12-exam .exam-left .arc-step-1 { display:flex; justify-content:space-around; }
+#stage .w12-exam :is(.exam-left,.exam-replies) p { margin:.42em 0; font-size:1em; }
+#stage .w12-exam small { display:block; color:#566967; font-size:.79em; font-weight:420; }
+#stage .w12-exam .exam-replies { text-align:left; }
+#stage .w12-exam .exam-replies b { font-size:1.45em; color:#135e57; }
+#stage .w12-exam .exam-layers { display:grid; align-items:center; }
+#stage .w12-exam .exam-layers > div { grid-area:1/1; min-width:0; }
+#stage .exam-solution:has(.arc-step-5.shown) .exam-report { visibility:hidden; }
+#stage .source-scene[data-week="12"].w12-exam li { padding-left:.28em; margin:.3em auto; line-height:1.55; }
+#stage .w12-exam li::marker { font-weight:650; color:#215b55; }
+#stage .w12-exam.exam-key:has(.arc-step-2.shown) .exam-output tbody tr:first-child td:nth-child(2),
+#stage .w12-exam.exam-solution:has(.arc-step-2.shown) .exam-output:first-child tbody tr:nth-child(3) td,
+#stage .w12-exam.exam-solution:has(.arc-step-3.shown) .exam-output:last-child tbody tr:first-child td:nth-child(2) {
+  background:#ddf2ea; color:#105b50; font-weight:650;
+}
+#stage .w12-exam.exam-key:has(.arc-step-2.shown) .exam-output tbody tr:last-child td:nth-child(2),
+#stage .w12-exam.exam-solution:has(.arc-step-3.shown) .exam-output:last-child tbody tr:last-child td:nth-child(2) {
+  background:#fce7d9; color:#98451e; font-weight:650;
+}
+#stage .w12-exam.exam-solution:has(.arc-step-4.shown) .exam-output:last-child tbody tr:last-child td:last-child {
+  background:#dce8fa; color:#274782; font-weight:650;
+}
+#stage .w12-lab:has(.xl-work .arc-step-2.shown) .xl-out table:first-child tbody tr:nth-child(3) td {
+  background:#dce8fa; color:#274782; font-weight:650;
+}
+@media(max-width:900px) {
+  #stage .w12-exam .exam-work { grid-template-columns:1fr; gap:.6em; }
+  #stage .w12-exam .exam-work svg { max-height:32vh; }
+  #stage .w12-exam table.exam-output :is(th,td) { padding:.3em .25em; }
+  #stage .source-scene[data-week="12"].w12-exam table.exam-output { font-size:clamp(.72rem,3cqw,1rem); }
+}
+body.course-viewport #stage .source-scene[data-week="12"].w12-exam.challenge {
+  gap:.7vh; padding-block:1vh;
+}
+#stage .source-scene[data-week="12"].w12-exam.challenge ol {
+  font-size:clamp(.93rem,min(1.78cqw,2.95vh),1.4rem); margin:.15em auto;
+}
+#stage .source-scene[data-week="12"].w12-exam.challenge li { margin:.27em 0; line-height:1.48; }
+#stage .source-scene[data-week="12"].w12-exam.challenge .time {
+  font-size:.8em; color:#606c6a; font-weight:450;
+}
+#stage .source-scene[data-week="12"].w12-exam.challenge a.course-explore-link {
+  margin:.35em auto; padding:.5em 1.25em; font-size:.93em; line-height:1.4;
+}
+body.course-viewport #stage .source-scene[data-week="12"].arc-test {
+  gap:.4vh; padding-block:.2vh;
+}
+body.course-viewport #stage .source-scene[data-week="12"].w12-lab.challenge {
+  gap:.75vh; padding-block:1vh;
+}
+#stage .source-scene[data-week="12"].arc-test .w12-caption { font-size:clamp(.9rem,min(1.75cqw,2.65vh),1.3rem); }
+#stage .w12-exam.exam-final ol small { font-size:.86em; margin-top:.18em; }
