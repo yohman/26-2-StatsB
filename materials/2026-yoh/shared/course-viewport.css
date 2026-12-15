@@ -592,3 +592,33 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-intro .w12-intro-b
 #stage .source-scene[data-week="12"].arc-task a.course-explore-link {
   display:block; margin:.65em auto 0; padding:.66em 1.5em; align-self:center;
 }
+
+/* Rui's minutes stay fixed as each fitted line is evaluated. */
+#stage .source-scene[data-week="12"].w12-prediction-pair {
+  gap:.55vh; padding-block:.7vh;
+}
+body.course-viewport #stage .source-scene[data-week="12"].w12-prediction-pair > h2 {
+  font-size:clamp(1.3rem,min(3.6cqw,5.5vh),3rem); margin:0;
+}
+#stage .source-scene[data-week="12"].arc-math.w12-prediction-pair mjx-container[display] {
+  padding:.12em .04em!important;
+}
+#stage .w12-prediction-pair .w12-minutes { color:#32518e; }
+#stage .source-scene[data-week="12"].w12-prediction-pair .source-equation {
+  margin:0; font-size:clamp(1rem,min(2.27cqw,3.5vh),1.85rem);
+}
+#stage .source-scene[data-week="12"].w12-prediction-pair .rui-rule .source-equation {
+  font-size:clamp(1.32rem,min(3.25cqw,4.6vh),2.55rem);
+}
+#stage .w12-prediction-pair .rui-model { min-width:0; }
+#stage .w12-prediction-pair .rui-model svg { display:block; max-height:25vh; }
+#stage .w12-prediction-pair .rui-math { color:#202b2a; font-variant-numeric:tabular-nums; }
+#stage .w12-prediction-pair .rui-math > .shown:has(~.shown) { opacity:.60; }
+#stage .w12-prediction-pair .rui-result {
+  color:#117567; font-size:clamp(1.1rem,min(2.45cqw,3.5vh),1.9rem); line-height:1.2;
+}
+#stage .w12-prediction-pair .rui-result strong { font-size:1.65em; letter-spacing:-.035em; }
+#stage .w12-prediction-pair .arc-sequence .w12-caption { font-size:clamp(.84rem,1.62cqw,1.17rem); }
+@media(min-width:680px) {
+  #stage .w12-prediction-pair .arc-dual { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

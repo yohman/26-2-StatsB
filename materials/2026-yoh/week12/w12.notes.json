@@ -104,8 +104,8 @@
       "page": 15,
       "textbook": "191〜192（回帰式をx・yで表記）",
       "title": "八村塁 · 30.2分から、何を予測できる？",
-      "ja": "八村塁の30.2分を横軸に置く。得点とアシストをそれぞれ予想してもらい、同じ位置からそれぞれの直線まで上がり、横に読んで予測値を出す。最後に実測値を重ね、予測と個人の実績を区別する。",
-      "en": "All we have is Rui Hachimura’s 30.2 average minutes. Ask for points, then reveal the assists plot and ask again. Trace the same x-value up to each fitted line and across to its y-axis: 25.90 points and 3.79 assists per game. Reveal his observed season averages, 14.4 and 1.7. These are fitted per-game averages for players in this six-player example, not a promise about Rui or a single game. Later, have students repeat both predictions with the league model on slide 37."
+      "ja": "6選手から求めた得点とアシストの回帰式に、同じ出場時間 30.2 分を代入する。傾きに 30.2 をかけ、切片を足す。表示した係数で計算すると 25.89628 点と 3.78898 本。最後に小数第2位まで丸め、緑の予測値と赤の実測値を比べる。",
+      "en": "Start with Rui’s 30.2 minutes per game. From the same six players we fit two lines, one for points and one for assists. Reveal their intercepts and slopes. Put 30.2 into both blue x positions. Multiply first, then add the intercept, keeping the minus sign for assists. With the displayed coefficients we get 25.89628 and 3.78898. Round at the end to 25.90 points and 3.79 assists. Trace the green dots on the two lines. Finally reveal Rui’s actual averages in red, 14.4 points and 1.7 assists. The lines describe these six players’ average patterns. They cannot tell us Rui’s exact numbers. Later, repeat both predictions with the league model."
     },
     {
       "page": 16,
