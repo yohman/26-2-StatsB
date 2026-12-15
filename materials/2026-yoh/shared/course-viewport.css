@@ -622,3 +622,36 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-prediction-pair > 
 @media(min-width:680px) {
   #stage .w12-prediction-pair .arc-dual { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* The fitted segment is solid. Extend it to the y-axis only after x = 0. */
+#stage .w12-extrapolation .zero-pair {
+  display:grid; grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);
+  width:100%; align-items:center; gap:2cqw; text-align:center;
+}
+#stage .zero-pair svg { width:100%; max-height:53vh; }
+#stage .zero-pair .w12-minutes { color:#32518e; }
+#stage .zero-equations > div:has(~ .shown):not(.zero-model) { opacity:.64; }
+#stage .source-scene[data-week="12"].w12-extrapolation .zero-equations .source-equation {
+  font-size:clamp(1rem,min(2.42cqw,3.8vh),2rem); margin:.25em 0;
+}
+#stage .source-scene[data-week="12"].w12-extrapolation .zero-model .source-equation {
+  font-size:clamp(1.4rem,min(3.75cqw,5.3vh),3.1rem);
+}
+#stage .zero-answer { color:#116357; font-size:clamp(1.1rem,2.6cqw,2rem); }
+#stage .zero-answer strong { font-size:1.92em; letter-spacing:-.04em; }
+#stage .source-scene[data-week="12"].w12-extrapolation .arc-sequence .w12-caption {
+  max-width:100%; font-size:clamp(.9rem,1.78cqw,1.34rem);
+}
+@media(prefers-reduced-motion:no-preference) {
+  #stage .intercept-extension.shown .reach-axis {
+    transform-origin:444px 0; animation:w12-to-zero 1.55s ease-in-out both;
+  }
+  #stage .intercept-extension.shown .axis-hit,
+  #stage .zero-equations .zero-answer.shown { animation:w12-intercept-label .4s 1.5s both; }
+  @keyframes w12-to-zero { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @keyframes w12-intercept-label { from { opacity:0; } to { opacity:1; } }
+}
+@media(max-width:680px) {
+  #stage .w12-extrapolation .zero-pair { grid-template-columns:1fr; }
+  #stage .zero-pair svg { max-height:35vh; }
+}

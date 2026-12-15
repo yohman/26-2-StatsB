@@ -110,9 +110,9 @@
     {
       "page": 16,
       "textbook": "191〜192（授業用の数値例）",
-      "title": "0分でも、8.40点？",
-      "ja": "0分は観測した27.0〜36.5分の範囲外。切片の解釈と外挿を分ける。",
-      "en": "The scoring line would return 8.40 at zero. We only observed 27.0 to 36.5 minutes. Stay inside that range for the challenge."
+      "title": "出場時間が0分なら、何点？",
+      "ja": "得点の式に0分を代入すると、傾きの項が0になり、切片8.3984だけが残る。点線を左に延ばして縦軸との交点、約8.40点を確認する。0分は観測範囲外。次は範囲内の30分と35分で予測する。",
+      "en": "Keep the scoring line from Rui’s example. The shaded band is where we actually have data, from 27.0 to 36.5 minutes. Put zero in place of 30.2. Multiplying by zero removes the whole slope term, leaving the intercept, 8.3984. Follow the dashed line left to the vertical axis. That height rounds to 8.40 points. A player who never enters the game cannot score. The number tells us where the line crosses the axis, and zero is far outside our data. Extending a prediction beyond the observed range is called extrapolation. Now use 30 and 35 minutes, both inside the band."
     },
     {
       "page": 17,
