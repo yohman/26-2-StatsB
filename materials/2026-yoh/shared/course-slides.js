@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-exam-1':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-xy-1':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-exam-1':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-xy-1':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -237,6 +237,36 @@
     board.querySelector('[data-all-samples]').onclick = () => buttons.forEach((_,i)=>toggle(i,true));
   }
 
+  // Share the opening artwork (including offline initials) across charts.
+  // Each copy needs its own crop ID when two plots appear side by side.
+  const portraits = new Map();
+  let portraitId = 0;
+  function playerMark(label, x, y, radius, title = label) {
+    if (!portraits.size) {
+      const opening = document.createElement('template');
+      opening.innerHTML = scenes[0].html;
+      for (const group of opening.content.querySelectorAll('.w12-intro-player')) {
+        portraits.set(group.dataset.portrait, group);
+      }
+    }
+    const art = portraits.get(label);
+    if (!art) return `<circle cx="${x}" cy="${y}" r="6" fill="#17695f"><title>${title}</title></circle>`;
+    const id = art.querySelector('clipPath').id;
+    return `<g class="player-mark" transform="translate(${x} ${y}) scale(${radius/60})" stroke="none">
+      <title>${title}</title><circle r="64" fill="white"/>
+      ${art.innerHTML.replaceAll(id, 'nba-crop-' + ++portraitId)}
+    </g>`;
+  }
+
+  function markObservedPlayers(scene) {
+    for (const dot of scene.querySelectorAll('circle[data-observed]')) {
+      const name = dot.dataset.observed;
+      const title = dot.querySelector('title')?.textContent;
+      dot.outerHTML = playerMark(name, dot.getAttribute('cx'), dot.getAttribute('cy'),
+        title ? 15 : 17, title ? name + '　' + title : name);
+    }
+  }
+
   function buildNbaPlot(plot) {
     const {players} = window.StatsBNbaSeason;
     const mode = plot.dataset.chartMode;
@@ -262,12 +292,13 @@
     const labels = [26,28,30,32,34,36,38].map(m =>
       `<text x="${x(m)}" y="355" text-anchor="middle">${m}</text>`).join('');
     const markers = players.map(p => {
-      const left = p.label === 'Jokić';
-      const dy = p.label === 'Giannis' ? 24 : -12;
+      const left = ['Wemby','Jokić'].includes(p.label) || (mode === 'duo' && p.label === 'Luka');
+      const closePair = ['Luka','Jokić'].includes(p.label);
+      const radius = closePair && mode === 'duo' ? 24 : closePair && (switching || assists) ? 13 : 17;
       return `<g transform="translate(${x(p.minutes)},0)">
         <g class="w12-moving-dot" data-player="${p.label}" style="--pts:${y(p.points,'points')}px;--ast:${y(p.assists,'assists')}px">
-          <circle r="7" fill="#17695f" stroke="white" stroke-width="2"/>
-          <text x="${left?-10:10}" y="${dy}" text-anchor="${left?'end':'start'}"
+          ${playerMark(p.label, 0, 0, radius, p.name + '　' + p.minutes + '分　' + p.points + '点　' + p.assists + '本')}
+          <text x="${(radius+6)*(left?-1:1)}" y="6" text-anchor="${left?'end':'start'}"
             stroke="white" stroke-width="4" paint-order="stroke" fill="#536662">${p.label}</text>
         </g></g>`;
     }).join('');
@@ -283,7 +314,7 @@
       const luka = players.find(p => p.label === 'Luka');
       const jokic = players.find(p => p.label === 'Jokić');
       lines = `<g class="arc-step-1" stroke="#b15229" fill="none" stroke-width="2">
-        <path d="M${x(luka.minutes)+10} ${y(luka.points)}h19V${y(jokic.points)}H${x(jokic.minutes)+10}"/>
+        <path d="M${x(luka.minutes)+26} ${y(luka.points)}h16V${y(jokic.points)}H${x(jokic.minutes)+26}"/>
       </g>`;
     } else if (mode === 'baseline') {
       lines = `<g class="arc-step-1 arc-baseline">
@@ -346,7 +377,12 @@
       const fmt=v=>(+v.toFixed(2)).toString(), tint=slope<0?'#a54d31':'#167165';
       const grid=ticks(yb).map(v=>'<path d="M73 '+Y(v)+'H719" stroke="#e1e9e6"/><text text-anchor="end" x="61" y="'+(Y(v)+5)+'">'+fmt(v)+'</text>').join('')
         +ticks(xb).map(v=>'<text text-anchor="middle" x="'+X(v)+'" y="319">'+fmt(v)+'</text>').join('');
-      const points=pairs.map(([x,y],i)=>'<circle tabindex="0" cx="'+X(x)+'" cy="'+Y(y)+'" r="7" fill="#284541" stroke="white" stroke-width="1.5" aria-label="'+players[i]+': '+x+', '+y+'"><title>'+players[i]+'　'+x+' ／ '+y+'</title></circle>').join('');
+      const points=pairs.map(([x,y],i)=>{
+        // Keep close pairs distinct when the axes change.
+        const nearest = Math.min(...pairs.map(([u,v],j)=>i===j ? Infinity : Math.hypot(X(x)-X(u),Y(y)-Y(v))));
+        const size = Math.max(8, Math.min(16, nearest*.46));
+        return `<g tabindex="0" aria-label="${players[i]}: ${x}, ${y}">${playerMark(players[i],X(x),Y(y),size,players[i]+'　'+x+' ／ '+y)}</g>`;
+      }).join('');
       host.querySelector('[data-fit-plot]').innerHTML='<svg viewBox="0 0 755 352" role="img" aria-label="'+fields[ix][0]+'と'+fields[iy][0]+'の散布図"><g fill="#53645e" font-size="16">'+grid+'<path d="M73 50V295H719" fill="none" stroke="#93a9a2"/><text x="73" y="23">'+fields[iy][0]+'（'+fields[iy][1]+'）</text><text x="719" y="346" text-anchor="end">'+fields[ix][0]+'（'+fields[ix][1]+'）</text></g><path d="M'+X(min)+' '+Y(pred(min))+'L'+X(max)+' '+Y(pred(max))+'" fill="none" stroke="'+tint+'" stroke-width="3"/>'+points+'</svg>';
       host.querySelector('[data-fit-value]').textContent=shown?(R*100).toFixed(1)+'%':'—';
       const dir=host.querySelector('[data-fit-dir]');dir.textContent=(slope<0?'↘ 下向き':slope>0?'↗ 上向き':'→ 水平')+' · n = 6';dir.dataset.down=slope<0;
@@ -374,7 +410,11 @@
         <text x="37" y="${h+5}" text-anchor="end">${i*(ast ? 2.5 : 10)}</text>
         <text x="${x(i*tickX)}" y="295" text-anchor="middle">${i*tickX}</text>`;
     }).join('');
-    const dot = ([m,n],i) => `<circle cx="${x(m)}" cy="${y(n)}" r="${i<6?5.4:3.3}" fill="${i<6?'#143c37':'#24877c'}" opacity="${i<6?1:.48}"><title>${i<6?players[i].label+'　':''}${m}${assistsX?'本':'分'}　${n}${ast?'本':'点'}</title></circle>`;
+    const dot = ([m,n],i) => {
+      const title = m + (assistsX?'本':'分') + '　' + n + (ast?'本':'点');
+      if (i < 6) return playerMark(players[i].label,x(m),y(n),11,players[i].label+'　'+title);
+      return `<circle cx="${x(m)}" cy="${y(n)}" r="3.3" fill="#24877c" opacity=".48"><title>${title}</title></circle>`;
+    };
     const line = subset => {
       const {a,b}=window.FutureStats.regression(subset);
       const minutes=subset.map(p=>p[0]);
@@ -446,6 +486,7 @@
   }
 
   function bindScene(s) {
+    if (week === 12) markObservedPlayers(s);
     if (week === 12) s.querySelectorAll('.w12-intro-board').forEach(scatterRoster);
     if (week === 12) s.querySelectorAll("[data-league]").forEach(buildLeaguePlot);
     if (week === 12) s.querySelectorAll('[data-chart-mode]').forEach(buildNbaPlot);

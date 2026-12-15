@@ -20,8 +20,8 @@
       "page": 3,
       "title": "この直線、どれくらい役に立つ？",
       "textbook": "",
-      "ja": "まず得点の直線を出し、平均だけの予測と比べる。次に同じ6人のアシストの図を出し、どちらの当てはまりがよいか挙手してもらう。最後に R² を表示。計算は21ページ、495人での答え合わせは37ページ。",
-      "en": "Trace a line through the scoring plot. Ask how much using the line improves on giving everyone the mean. Now reveal minutes versus assists for the same six players and take a vote. Reveal both R-squared values: 8.1% for points and 69.0% for assists. In these data, that is the percentage reduction in total squared error relative to predicting the mean. Save the calculation for page 21 and don't spoil the 495-player lab."
+      "ja": "2つの図を順に出す。最後に8.1%と69.0%を示し、次のページで何の割合か説明する。",
+      "en": "Same six players, same minutes. Draw the scoring line, then bring in the assists plot. Notice how closely the faces follow the second line. Reveal 8.1% and 69.0%. What do those percentages actually measure? Keep the 495-player result for later."
     },
     {
       "page": 4,
@@ -41,8 +41,8 @@
       "page": 6,
       "textbook": "191〜192（変数の役割の再掲）",
       "title": "何から、何を予測する？",
-      "ja": "予測したい得点を y、手がかりとなる出場時間を x に置く。",
-      "en": "Each row stays together. For Rui, x is 30.2 minutes and y is 14.4 points. If we only knew the first number, where would the line put the second?"
+      "ja": "予測したい方を先に選び、右の y に置く。月ごとの気温と支出、物件ごとの広さと価格、学生ごとの練習時間と打鍵数、選手ごとの出場時間と得点の順に示す。",
+      "en": "Start on the right. What are we trying to predict? That is Y. For the AL, a row is one month. Use Tokyo’s temperature to predict household spending on ice cream and sherbet. Advance. A row is now one condo. Floor area predicts its price, measured in ten-thousand-yen units. Advance. One student, one practice time, one typing result. Advance again. Now a row is a player. For Rui, x is 30.2 minutes and y is 14.4 points. If we only knew the first number, where would the line put the second?"
     },
     {
       "page": 7,
@@ -323,6 +323,13 @@
       "textbook": "190〜195・148〜150",
       "ja": "該当するセルを順番に確認し、1本あたりの予測得点の差を図で示す。",
       "en": "Identify the outcome and predictor first. Adjusted R squared is the third row. Trace the coefficient column into the equation. Compare the assists P-value to five percent, ignoring the intercept test. On the graph, one extra assist per game corresponds to about 2.79 more predicted points per game across players. This is an association. Carry the same reading order into the AL worksheet."
+    },
+    {
+      "page": 47,
+      "title": "R² は何を表す？",
+      "textbook": "192〜194",
+      "ja": "灰色は平均だけで予測したときのずれの二乗和。色の部分が直線を使って減った割合。得点、アシストの順で見せる。",
+      "en": "Read R squared as the share of variation the line explains. Imagine giving everyone the same prediction, the six-player mean. Square each miss and add them. That total is the whole gray bar for each outcome. Now use playing time. Reveal scoring first. The line removes only 8.1% of that total. Reveal assists. Here the line removes 69%. That does not mean we guessed 69% of the assists correctly. It tells us how much closer this line gets us than the mean for these six players. Next, let’s see how regression finds that line."
     }
   ]
 }

@@ -405,15 +405,12 @@ body.week09-viewport #stage .math { max-width:100%; overflow-x:auto; }
 #stage .w12-comparison-plot:is([data-chart-mode$="assists"],[data-chart-mode="switch"]:has(.arc-step-2.shown)) .w12-moving-dot {
   transform:translateY(var(--ast));
 }
-#stage .w12-comparison-plot:is([data-chart-mode$="assists"],[data-chart-mode="switch"]:has(.arc-step-2.shown)) [data-player="Giannis"] text { transform:translateY(-44px); }
-#stage .w12-comparison-plot:is([data-chart-mode$="assists"],[data-chart-mode="switch"]:has(.arc-step-2.shown)) [data-player="Wemby"] text { transform:translateY(32px); }
-#stage [data-chart-mode="duo"] .w12-moving-dot:not([data-player="Luka"],[data-player="Jokić"]) { opacity:.32; }
+#stage [data-chart-mode="duo"] .w12-moving-dot:not([data-player="Luka"],[data-player="Jokić"]) { opacity:.5; }
 #stage [data-chart-mode="switch"]:has(.arc-step-2.shown) .arc-old,
 #stage [data-chart-mode="baseline"]:has(.arc-step-2.shown) .arc-baseline,
 #stage .arc-sequence>div:has(~.shown) { visibility:hidden; }
 @media (prefers-reduced-motion:no-preference) {
   #stage [data-chart-mode="switch"] .w12-moving-dot { transition:transform 1.35s cubic-bezier(.55,0,.2,1); }
-  #stage [data-chart-mode="switch"] .w12-moving-dot text { transition:transform 1.35s ease; }
   #stage .arc-line.source-reveal { stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.05s ease; }
   #stage .arc-line.shown { stroke-dashoffset:0; }
 }
@@ -736,3 +733,46 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-lab.challenge {
 }
 #stage .source-scene[data-week="12"].arc-test .w12-caption { font-size:clamp(.9rem,min(1.75cqw,2.65vh),1.3rem); }
 #stage .w12-exam.exam-final ol small { font-size:.86em; margin-top:.18em; }
+
+/* Week 12 · each full track is that outcome's mean-only squared error. */
+#stage .source-scene[data-week="12"].w12-r2-meaning {
+  --r2-ink:#12675b;
+  text-align:center; gap:1.5vh; padding-block:1vh;
+}
+#stage .source-scene[data-week="12"].w12-r2-meaning h2 {
+  font-size:clamp(3rem,min(8cqw,11vh),7.5rem); margin:0; line-height:1.1;
+}
+#stage .w12-r2-meaning h2 span { font-size:.52em; vertical-align:middle; }
+#stage .r2-english { color:#65736e; font-size:clamp(.86rem,1.4cqw,1.35rem); }
+#stage .source-scene[data-week="12"].w12-r2-meaning p.r2-definition {
+  margin:1vh auto; color:#586764; line-height:1.55; font-size:clamp(1rem,min(2.1cqw,3.3vh),2rem);
+}
+#stage .r2-definition strong { color:#152723; font-size:1.29em; }
+#stage .r2-comparison { width:min(92%,62rem); margin:1.5vh auto; font-variant-numeric:tabular-nums; }
+#stage .r2-label { display:flex; flex-wrap:wrap; justify-content:space-between; color:#65736e; font-size:clamp(.76rem,1.29cqw,1.14rem); }
+#stage .r2-label span:first-child { color:var(--r2-ink); font-weight:600; }
+#stage .r2-row {
+  display:grid; align-items:center; grid-template-columns:4.7em 1fr 7em; text-align:left; gap:.6em;
+  font-size:clamp(.97rem,min(2.3cqw,3.7vh),2.2rem); color:#3c4845; margin-top:.58em;
+}
+#stage .r2-row strong { white-space:nowrap; font-size:1.8em; line-height:1.15; text-align:right; color:var(--r2-ink); }
+#stage .r2-track { height:1.15em; background:#e1e9e7; }
+#stage .r2-track>div { height:100%; background:var(--r2-ink); transform-origin:left; }
+#stage .w12-r2-meaning .arc-sequence { font-size:clamp(.9rem,min(1.88cqw,3vh),1.7rem); color:#354741; margin-top:1vh; }
+@media(prefers-reduced-motion:no-preference) {
+  #stage .r2-track>div.shown { animation:w12-r2-grow .85s ease-out; }
+  @keyframes w12-r2-grow { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+}
+@media(max-width:600px) {
+  #stage .r2-label span:last-child { display:none; }
+  #stage .r2-row { grid-template-columns:4.1em 1fr 5.5em; gap:.25em; }
+  #stage .r2-row strong { font-size:1.42em; }
+}
+
+/* Hold both axes still as the unit of observation changes. */
+#stage .source-scene[data-week="12"] .axis-examples { align-items:stretch; }
+#stage .axis-examples > div { display:grid; grid-template-rows:auto auto 1fr; gap:clamp(.7rem,2.9vh,1.9rem); }
+#stage .axis-examples .axis-question { font-size:clamp(1rem,min(2.2cqw,3.4vh),1.9rem); color:#475b55; text-align:center; }
+#stage .source-scene[data-week="12"] .axis-examples .w12-axis-flow h3 { font-size:clamp(1.05rem,2.55cqw,2.2rem); }
+#stage .source-scene[data-week="12"] .axis-examples .w12-caption { max-width:56rem; text-wrap:pretty; }
+#stage .axis-examples .w12-caption small { margin-top:.35em; }
