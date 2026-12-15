@@ -41,8 +41,8 @@
       "page": 6,
       "textbook": "191〜192（変数の役割の再掲）",
       "title": "何から、何を予測する？",
-      "ja": "予測したい方を先に選び、右の y に置く。月ごとの気温と支出、物件ごとの広さと価格、学生ごとの練習時間と打鍵数、選手ごとの出場時間と得点の順に示す。",
-      "en": "Start on the right. What are we trying to predict? That is Y. For the AL, a row is one month. Use Tokyo’s temperature to predict household spending on ice cream and sherbet. Advance. A row is now one condo. Floor area predicts its price, measured in ten-thousand-yen units. Advance. One student, one practice time, one typing result. Advance again. Now a row is a player. For Rui, x is 30.2 minutes and y is 14.4 points. If we only knew the first number, where would the line put the second?"
+      "ja": "問いごとに10秒待ち、各自で x と y をノートに書いてもらう。次へ進むと両方の変数と単位が現れる。もう一度進むと次の問いに移る。予測したい方を先に選び、右の y に置く。月ごとの気温と支出、物件ごとの広さと価格、学生ごとの練習時間と打鍵数、選手ごとの出場時間と得点の順に示す。",
+      "en": "Pause on each question. Give everyone ten seconds to write X and Y privately. Advance once to show both variables and their units. Advance again for the next question. Start on the right. What are we trying to predict? That is Y. For the AL, a row is one month. Use Tokyo’s temperature to predict household spending on ice cream and sherbet. Advance. A row is now one condo. Floor area predicts its price, measured in ten-thousand-yen units. Advance. One student, one practice time, one typing result. Advance again. Now a row is a player. For Rui, x is 30.2 minutes and y is 14.4 points. If we only knew the first number, where would the line put the second?"
     },
     {
       "page": 7,
