@@ -407,7 +407,6 @@ body.week09-viewport #stage .math { max-width:100%; overflow-x:auto; }
 }
 #stage [data-chart-mode="duo"] .w12-moving-dot:not([data-player="Luka"],[data-player="Jokić"]) { opacity:.5; }
 #stage [data-chart-mode="switch"]:has(.arc-step-2.shown) .arc-old,
-#stage [data-chart-mode="baseline"]:has(.arc-step-2.shown) .arc-baseline,
 #stage .arc-sequence>div:has(~.shown) { visibility:hidden; }
 @media (prefers-reduced-motion:no-preference) {
   #stage [data-chart-mode="switch"] .w12-moving-dot { transition:transform 1.35s cubic-bezier(.55,0,.2,1); }
@@ -456,6 +455,56 @@ body.week09-viewport #stage .math { max-width:100%; overflow-x:auto; }
 #stage .source-scene[data-week="12"] .arc-table table tfoot :is(td,th) { background:#eef6f3; font-weight:620; color:#126657; }
 #stage .arc-table:has(.arc-step-2.shown) tbody td:last-child { color:#99502c; }
 #stage .arc-table:not(:has(.arc-step-3.shown)) tbody tr:nth-child(3) { background:#f9f3ec; }
+/* The six players stay fixed as their predictions pivot around (x̄, ȳ). */
+#stage .mean-demo .mean-line { color:var(--court-green); transform:skewY(0deg); }
+#stage .mean-demo .mean-gap { transform:scaleY(var(--before)); }
+#stage .mean-demo:has(.arc-step-2.shown) .mean-line { color:var(--court-orange); transform:skewY(var(--tilt)); }
+#stage .mean-demo:has(.arc-step-2.shown) .mean-gap { transform:scaleY(var(--after)); }
+#stage .mean-demo .mean-guide { fill:var(--court-green); }
+#stage .mean-demo:has(.arc-step-2.shown) .mean-guide { fill:#617571; }
+@media (prefers-reduced-motion:no-preference) {
+  #stage .mean-demo :is(.mean-line,.mean-gap) { transition:transform 1.7s cubic-bezier(.4,0,.2,1), color 1.2s; }
+}
+#stage .mean-demo .mean-rule { color:var(--court-green); font-size:1.18em; font-weight:600; }
+#stage .mean-demo .mean-rule.fitted { color:var(--court-orange); }
+#stage .mean-demo .mean-rule small { display:block; font-size:.6em; color:#617571; font-weight:430; }
+#stage .mean-demo .mean-value { margin:.14em auto; font-size:clamp(2.5rem,6cqw,5rem); line-height:1.2; font-weight:640; letter-spacing:-.04em; color:var(--court-green); }
+#stage .mean-demo .mean-value.improvement { font-size:clamp(2rem,4.7cqw,4.3rem); }
+#stage .mean-demo .mean-value small { font-size:.48em; }
+#stage .source-scene[data-week="12"].mean-demo .arc-split .source-equation { font-size:clamp(.98rem,2.15cqw,1.8rem); }
+#stage .source-scene[data-week="12"].mean-demo .arc-split .w12-caption { font-size:clamp(.94rem,1.62cqw,1.3rem); }
+#stage .mean-demo .w12-comparison-plot svg { max-height:54vh; }
+#stage .source-scene[data-week="12"].mean-ledger .arc-table table :is(th,td) { padding:.21em .48em; font-variant-numeric:tabular-nums; }
+#stage .mean-ledger .arc-table table thead tr:first-child th[colspan] { text-align:center; }
+#stage .mean-ledger .arc-table table thead tr:first-child th:nth-child(3),
+#stage .mean-ledger .arc-table table thead tr:nth-child(2) th:nth-child(-n+4) { color:var(--court-green); background:#edf5f3; }
+#stage .mean-ledger .arc-table table thead tr:first-child th:nth-child(4),
+#stage .mean-ledger .arc-table table thead tr:nth-child(2) th:nth-child(n+5) { color:var(--court-orange); background:#faf2eb; }
+#stage .mean-ledger .arc-table table tbody td:is(:nth-child(3),:nth-child(5)) { color:#687875; }
+#stage .mean-ledger .arc-table table tbody td:nth-child(4) { color:var(--court-green); }
+#stage .mean-ledger .arc-table table tbody td:nth-child(6) { color:var(--court-orange); }
+#stage .mean-ledger .arc-table table tfoot td:last-child { color:var(--court-orange); background:#faf2eb; }
+#stage .mean-ledger .arc-table:not(:has(.arc-step-3.shown)) tbody tr:nth-child(3) { background:#fff3d6; }
+#stage .mean-ledger .arc-table:not(:has(.arc-step-3.shown)) tbody tr:not(:nth-child(3)) { opacity:.56; }
+#stage .mean-ledger .arc-table:has(.arc-step-4.shown) tbody td:is(:nth-child(4),:nth-child(6)) { font-weight:620; }
+#stage .source-scene[data-week="12"].mean-ledger .w12-caption { font-size:clamp(.85rem,min(1.85cqw,2.9vh),1.32rem); }
+#stage .source-scene[data-week="12"].mean-ledger .source-equation { margin:0; font-size:clamp(1.15rem,min(2.6cqw,4.1vh),2.05rem); }
+#stage .mean-ledger .mean-ratio { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; column-gap:.35em; }
+#stage .mean-ledger .mean-compare { width:min(100%,32rem); margin:auto; font-size:clamp(.8rem,1.55cqw,1.14rem); }
+#stage .mean-compare > div { display:flex; justify-content:space-between; align-items:baseline; color:var(--court-green); }
+#stage .mean-compare > div:nth-child(2) { height:.84em; margin:.34em auto; background:#dde5e3; }
+#stage .mean-compare > div:nth-child(2) span { height:100%; background:var(--court-orange); }
+#stage .mean-compare > div:last-child { color:var(--court-orange); }
+#stage .mean-compare strong { font-variant-numeric:tabular-nums; font-size:1.18em; }
+@media(prefers-reduced-motion:no-preference) {
+  #stage .arc-step-4.shown .mean-compare span { animation:remaining-error 1.15s ease-out; }
+  @keyframes remaining-error { from { width:100%; background:var(--court-green); } }
+}
+#stage .mean-ledger .arc-round { font-size:clamp(.65rem,1.2cqw,.88rem); }
+@media(max-width:880px) {
+  #stage .mean-demo .w12-comparison-plot svg { max-height:37vh; }
+  #stage .source-scene[data-week="12"].mean-ledger .arc-table table :is(th,td) { padding:.35em .12em; font-size:clamp(.63rem,2.75cqw,.98rem); }
+}
 #stage .arc-help { font-size:.8em; color:#4a625f; }
 #stage .arc-help summary { cursor:pointer; }
 #stage .arc-checklist, #stage .arc-task ol { margin:.6em auto; line-height:1.75; text-align:left; }

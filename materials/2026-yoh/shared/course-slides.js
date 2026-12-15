@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-seventh-2':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-mean-3':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-seventh-2':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-mean-3':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -271,6 +271,7 @@
     const {players} = window.StatsBNbaSeason;
     const mode = plot.dataset.chartMode;
     const switching = mode === 'switch';
+    const comparing = mode === 'baseline';
     const assists = mode === 'assists' || mode === 'rui-assists';
     const key = assists ? 'assists' : 'points';
     const fit = stat => window.FutureStats.regression(players.map(p => [p.minutes, p[stat]]));
@@ -285,7 +286,7 @@
       `<path d="M66 ${329-i*56}h564" stroke="#dce5e1"/>`).join('');
     const scale = (stat, cls) => {
       const scoring = stat === 'points';
-      const ticks = [0,1,2,3,4,5].map(i =>
+      const ticks = [0,1,2,3,4,5].filter(i => !comparing || i !== 3).map(i =>
         `<text x="51" y="${335-i*56}" text-anchor="end">${(scoring ? 8 : 2)*i}</text>`).join('');
       return `<g class="${cls}"><text x="66" y="25">${scoring?'平均得点（点／試合）':'平均アシスト（本／試合）'}</text>${ticks}</g>`;
     };
@@ -295,17 +296,18 @@
       const left = ['Wemby','Jokić'].includes(p.label) || (mode === 'duo' && p.label === 'Luka');
       const closePair = ['Luka','Jokić'].includes(p.label);
       const radius = closePair && mode === 'duo' ? 24 : closePair && (switching || assists) ? 13 : 17;
+      const labelY = comparing ? ({Steph:-16, Giannis:41, 'Jokić':18}[p.label] ?? 6) : 6;
       return `<g transform="translate(${x(p.minutes)},0)">
         <g class="w12-moving-dot" data-player="${p.label}" style="--pts:${y(p.points,'points')}px;--ast:${y(p.assists,'assists')}px">
           ${playerMark(p.label, 0, 0, radius, p.name + '　' + p.minutes + '分　' + p.points + '点　' + p.assists + '本')}
-          <text x="${(radius+6)*(left?-1:1)}" y="6" text-anchor="${left?'end':'start'}"
+          <text x="${(radius+6)*(left?-1:1)}" y="${labelY}" text-anchor="${left?'end':'start'}"
             stroke="white" stroke-width="4" paint-order="stroke" fill="#536662">${p.label}</text>
         </g></g>`;
     }).join('');
-    const gaps = (baseline, cls) => {
+    const gaps = cls => {
       const rows = mode.startsWith('rui-') ? players.filter(p => p.label === '八村塁') : players;
       return `<g class="${cls}">${rows.map(p => {
-        const prediction = baseline ? model.ym : model.a + model.b * p.minutes;
+        const prediction = model.a + model.b * p.minutes;
         return `<path d="M${x(p.minutes)} ${y(p[key])}V${y(prediction)}" stroke="#54837c" stroke-width="2.4" stroke-dasharray="4 3"/>`;
       }).join('')}</g>`;
     };
@@ -316,21 +318,38 @@
       lines = `<g class="arc-step-1" stroke="#b15229" fill="none" stroke-width="2">
         <path d="M${x(luka.minutes)+26} ${y(luka.points)}h16V${y(jokic.points)}H${x(jokic.minutes)+26}"/>
       </g>`;
-    } else if (mode === 'baseline') {
-      lines = `<g class="arc-step-1 arc-baseline">
-        <path stroke="#6b7d79" stroke-width="3" d="M66 ${y(model.ym)}H630"/>
-        ${gaps(true,'')}</g>` + graphLine(key,model,'arc-step-2') + gaps(false,'arc-step-2');
+    } else if (comparing) {
+      // A line through (mean x, mean y). Shear keeps every prediction at the
+      // player's x coordinate while the slope grows from zero to b.
+      const meanY = y(model.ym);
+      const tilt = Math.atan((y(model.ym + model.b) - meanY) / (x(1) - x(0)));
+      const misses = players.map(p => {
+        const actual = y(p.points);
+        const predicted = y(model.a + model.b * p.minutes);
+        return `<g transform="translate(${x(p.minutes)} ${actual})">
+          <path class="mean-gap" d="M0 0V1" stroke="#788986" stroke-width="2.5"
+            vector-effect="non-scaling-stroke" style="--before:${meanY-actual};--after:${predicted-actual}"/></g>`;
+      }).join('');
+      lines = `<g class="mean-guide">
+          <path d="M66 ${meanY}H630" stroke="#81938e" stroke-width="1.8" stroke-dasharray="5 5"/>
+          <text x="60" y="${meanY+6}" font-size="18" text-anchor="end">${model.ym.toFixed(2)}</text>
+        </g>
+        <g class="arc-step-1">${misses}</g>
+        <g class="mean-line" style="transform-origin:${x(model.xm)}px ${meanY}px;--tilt:${tilt}rad">
+          <path d="M66 ${meanY}H630" stroke="currentColor" stroke-width="4"/>
+          <g class="arc-step-1">${players.map(p=>`<circle cx="${x(p.minutes)}" cy="${meanY}" r="5" fill="white" stroke="currentColor" stroke-width="3"/>`).join('')}</g>
+        </g>`;
     } else if (switching) {
       lines = graphLine('points',model,'arc-old') + graphLine('assists',fit('assists'),'arc-step-3');
     } else if (mode !== 'dots') {
       lines = graphLine(key,model,mode === 'draw' ? 'arc-step-1' : '');
-      if (mode === 'distances') lines += gaps(false,'arc-step-1');
-      if (mode === 'errors') lines += gaps(false,'');
+      if (mode === 'distances') lines += gaps('arc-step-1');
+      if (mode === 'errors') lines += gaps('');
       if (mode.startsWith('rui-')) {
         const rui = players.find(p => p.label === '八村塁');
         const cls = assists ? 'arc-step-3' : '';
         const predicted = y(model.a + model.b * rui.minutes);
-        lines += gaps(false,cls) + `<circle class="${cls}" cx="${x(rui.minutes)}" cy="${predicted}" r="6" fill="white" stroke="#b15229" stroke-width="3"/>`;
+        lines += gaps(cls) + `<circle class="${cls}" cx="${x(rui.minutes)}" cy="${predicted}" r="6" fill="white" stroke="#b15229" stroke-width="3"/>`;
       }
     }
     plot.innerHTML = `

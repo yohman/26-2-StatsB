@@ -130,17 +130,17 @@
     },
     {
       "page": 19,
-      "title": "出場時間を知らなかったら？",
+      "title": "出場時間を使うと、得点の予測はよくなる？",
       "textbook": "192〜194",
-      "ja": "全員に平均27.13点を予測する場合と、出場時間を使う場合のずれを比べる。",
-      "en": "Cover the minutes column. Our best single constant under squared loss is the mean, 162.8 divided by six. Watch the horizontal line rotate into the fitted line. Some misses shrink. Others grow. Measure the net change across all six."
+      "ja": "平均だけなら全員に27.13点。出場時間を使った回帰直線に切り替えて、6人分のずれの二乗和が8.1％減ることを示す。",
+      "en": "Hide the minutes column. If I have to give all six players one prediction, the mean gives the smallest total squared error. Everyone gets 27.13, so the line is flat. Reveal the gaps. Rui actually scored 14.4, so we overshot by 12.73. Now let the line tilt. Only the predictions move. Rui’s 30.2 minutes bring his prediction down to 25.90. His miss shrinks, but Steph’s grows. Across these six players the squared misses fall by 8.1%. Let’s see how we got that number."
     },
     {
       "page": 20,
-      "title": "得点のずれを、6人分足す",
+      "title": "2本の線、どちらのずれが小さい？",
       "textbook": "192〜194",
-      "ja": "平均だけで予測した二乗和と、直線で予測した残差二乗和を比較する。",
-      "en": "Follow Rui across the row. The squared gap from the mean is 162.14. Using his minutes reduces it to 132.19. Steph goes the other way. Add each column before deciding how much the line helped."
+      "ja": "二乗和の減少分22.599を、もとの278.513で割ると、決定係数は約8.1％。",
+      "en": "Each row is one player. Read across Rui’s row. Both methods try to predict the same 14.4 points. We square each miss so an overestimate cannot cancel an underestimate. The mean misses by 12.73 points, the line by 11.50. Compare 162.14 with 132.19. Now check Steph. The line made his prediction worse. Add the two squared-error columns separately. The 255.914 is the total squared error still left across the six players, in points squared. We started at 278.513, so we saved 22.599. Divide the saving by what we started with. That 8.1% is R squared. It describes these six players. It does not guarantee the same gain for a new player."
     },
     {
       "page": 21,
@@ -174,8 +174,8 @@
       "page": 25,
       "title": "アシストのずれは、どれだけ減った？",
       "textbook": "192〜194",
-      "ja": "アシストの平均からの二乗和38.773、直線からの二乗和12.024。決定係数は0.6899。",
-      "en": "Repeat the scoring calculation. First use 5.13 assists for everybody. Then use the fitted assist predictions. Have students write 1 minus 12.024 over 38.773 before revealing 69.0%. This is the share of variation explained among these six players."
+      "ja": "同じ手順でアシストの二乗和を比べ、得点の8.1％と比較する。",
+      "en": "Keep the same players and the same minutes. Only the outcome changes. Compare Rui first, then Steph, then add the two squared-error columns. The line leaves 12.024 of the original 38.773. It explains 69.0% of the variation in assists, compared with 8.1% for points."
     },
     {
       "page": 26,
