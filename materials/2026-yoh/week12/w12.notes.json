@@ -104,15 +104,15 @@
       "page": 15,
       "textbook": "191〜192（回帰式をx・yで表記）",
       "title": "八村塁 · 30.2分から、何を予測できる？",
-      "ja": "6選手から求めた得点とアシストの回帰式に、同じ出場時間 30.2 分を代入する。傾きに 30.2 をかけ、切片を足す。表示した係数で計算すると 25.89628 点と 3.78898 本。最後に小数第2位まで丸め、緑の予測値と赤の実測値を比べる。",
-      "en": "Start with Rui’s 30.2 minutes per game. From the same six players we fit two lines, one for points and one for assists. Reveal their intercepts and slopes. Put 30.2 into both blue x positions. Multiply first, then add the intercept, keeping the minus sign for assists. With the displayed coefficients we get 25.89628 and 3.78898. Round at the end to 25.90 points and 3.79 assists. Trace the green dots on the two lines. Finally reveal Rui’s actual averages in red, 14.4 points and 1.7 assists. The lines describe these six players’ average patterns. They cannot tell us Rui’s exact numbers. Later, repeat both predictions with the league model."
+      "ja": "6選手から求めた得点とアシストの回帰式に、同じ出場時間 30.2 分を代入する。傾きに 30.2 をかけ、切片を足す。表示した係数で計算すると 25.89628 点と 3.78898 本。最後に小数第2位まで丸め、緑の予測値と赤の実測値を比べる。 八村選手は直線を求めた6人の一人。次は式を変えずに別の選手を予測する。",
+      "en": "Start with Rui’s 30.2 minutes per game. From the same six players we fit two lines, one for points and one for assists. Reveal their intercepts and slopes. Put 30.2 into both blue x positions. Multiply first, then add the intercept, keeping the minus sign for assists. With the displayed coefficients we get 25.89628 and 3.78898. Round at the end to 25.90 points and 3.79 assists. Trace the green dots on the two lines. Finally reveal Rui’s actual averages in red, 14.4 points and 1.7 assists. The lines describe these six players’ average patterns. They cannot tell us Rui’s exact numbers. Later, repeat both predictions with the league model. Rui was one of the six players who helped set both lines. Those differences are residuals. Now freeze the lines and try them on someone whose numbers we never used."
     },
     {
       "page": 16,
       "textbook": "191〜192（授業用の数値例）",
       "title": "出場時間が0分なら、何点？",
       "ja": "得点の式に0分を代入すると、傾きの項が0になり、切片8.3984だけが残る。点線を左に延ばして縦軸との交点、約8.40点を確認する。0分は観測範囲外。次は範囲内の30分と35分で予測する。",
-      "en": "Keep the scoring line from Rui’s example. The shaded band is where we actually have data, from 27.0 to 36.5 minutes. Put zero in place of 30.2. Multiplying by zero removes the whole slope term, leaving the intercept, 8.3984. Follow the dashed line left to the vertical axis. That height rounds to 8.40 points. A player who never enters the game cannot score. The number tells us where the line crosses the axis, and zero is far outside our data. Extending a prediction beyond the observed range is called extrapolation. Now use 30 and 35 minutes, both inside the band."
+      "en": "Keep the scoring line from the six players. The shaded band is where we actually have data, from 27.0 to 36.5 minutes. Put zero in place of 32.8. Multiplying by zero removes the whole slope term, leaving the intercept, 8.3984. Follow the dashed line left to the vertical axis. That height rounds to 8.40 points. A player who never enters the game cannot score. The number tells us where the line crosses the axis, and zero is far outside our data. Extending a prediction beyond the observed range is called extrapolation. Now use 30 and 35 minutes, both inside the band."
     },
     {
       "page": 17,
@@ -330,6 +330,27 @@
       "textbook": "192〜194",
       "ja": "灰色は平均だけで予測したときのずれの二乗和。色の部分が直線を使って減った割合。得点、アシストの順で見せる。",
       "en": "Read R squared as the share of variation the line explains. Imagine giving everyone the same prediction, the six-player mean. Square each miss and add them. That total is the whole gray bar for each outcome. Now use playing time. Reveal scoring first. The line removes only 8.1% of that total. Reveal assists. Here the line removes 69%. That does not mean we guessed 69% of the assists correctly. It tells us how much closer this line gets us than the mean for these six players. Next, let’s see how regression finds that line."
+    },
+    {
+      "page": 48,
+      "title": "7人目の選手を予測しよう",
+      "textbook": "191〜192",
+      "ja": "6人の式はそのまま。7人目の平均出場時間だけを伝え、得点とアシストを予想させる。",
+      "en": "Rui helped determine both lines. This player did not. Cover the name and the two results. All we get is 32.8 minutes per game, within the range we saw for the six. Have everyone write two predictions for this player’s season averages. Leave the six-player equations alone. We are comparing players, not predicting a particular night or the effect of giving someone extra minutes."
+    },
+    {
+      "page": 49,
+      "title": "7人目 · 32.8分を代入する",
+      "textbook": "191〜192",
+      "ja": "6人の得点とアシストの式に、同じ32.8分を代入する。",
+      "en": "Keep the original slopes and intercepts. Put 32.8 into both equations. The scoring line gives 8.3984 plus 19.00432. The assists line gives negative 15.2491 plus 20.67712. Trace the two dots. We expect about 27.40 points and 5.43 assists per game. Commit to those numbers before we look at the real record."
+    },
+    {
+      "page": 50,
+      "title": "7人目 · 予測と実測を比べる",
+      "textbook": "191〜192",
+      "ja": "選手名、得点、アシストの順に見せる。実測値から予測値を引く。別の選手1人だけでは、モデル全体の良し悪しは決められない。",
+      "en": "First reveal the mystery player. His first 20 games in our December 14 snapshot are row 65 of the workbook. Reveal his points, then his assists. Actual minus predicted gives −9.70 points and +1.07 assists. Those are prediction errors on a new player. Even inside the original range of minutes, predictions can miss. One player cannot establish how well the equations work across the league. Now push the scoring line outside our observed range. What happens at zero minutes?"
     }
   ]
 }

@@ -796,3 +796,73 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-lab.challenge {
 #stage .source-scene[data-week="12"] .axis-examples .w12-axis-flow h3 { font-size:clamp(1.05rem,2.55cqw,2.2rem); }
 #stage .source-scene[data-week="12"] .axis-examples .w12-caption { max-width:56rem; text-wrap:pretty; }
 #stage .axis-examples .w12-caption small { margin-top:.35em; }
+
+/* Compare the fixed six-player models with one unseen record. */
+body.course-viewport #stage .source-scene[data-week="12"].w12-mystery {
+  justify-content:center; gap:2.2vh; text-align:center;
+}
+#stage :is(.mystery-prompt,.mystery-comparison) {
+  display:grid; grid-template-columns:38% 1fr; align-items:center; gap:4cqw; width:min(100%,71rem); margin:auto;
+}
+#stage .mystery-prompt { margin-block:0; text-align:left; }
+#stage .w12-mystery .mystery-ball { display:block; width:100%; max-height:57vh; margin:auto; }
+#stage .w12-mystery .mystery-prompt :is(h2,h3,p) { margin:.45em 0; text-align:left; line-height:1.35; }
+#stage .w12-mystery .mystery-prompt h2 { font-size:clamp(1.6rem,min(4.5cqw,7vh),4rem); color:#142c2d; }
+#stage .w12-mystery .mystery-prompt h3 { font-size:clamp(1.24rem,2.9cqw,2.6rem); color:#192b29; }
+#stage .w12-mystery .mystery-prompt p { font-size:clamp(.92rem,1.52cqw,1.4rem); color:#596b69; }
+#stage .mystery-minutes { font-size:clamp(1.3rem,3cqw,2.8rem); color:#32518e; margin:1em auto; }
+#stage .mystery-minutes strong { font-size:clamp(4.5rem,min(11cqw,17vh),10rem); line-height:1; letter-spacing:-.05em; }
+#stage .mystery-minutes small { display:block; color:#576b69; font-size:.58em; margin-bottom:.4em; }
+#stage .w12-mystery .mystery-comparison { margin-block:0; grid-template-columns:34% 1fr; gap:5cqw; }
+#stage .w12-mystery .mystery-who svg { width:85%; max-height:36vh; margin:auto; display:block; }
+#stage .mystery-who a { display:block; color:#192b29; text-decoration:none; }
+#stage .mystery-who h2 { margin:.3em auto; font-size:clamp(1.3rem,3.55cqw,3.2rem); }
+#stage :is(.mystery-verdict,.mystery-who) small { display:block; color:#61706c; font-weight:400; font-size:.74em; }
+#stage .mystery-report { font-variant-numeric:tabular-nums; }
+#stage .mystery-report :is(.mystery-row,.mystery-labels) {
+  display:grid; grid-template-columns:1.15fr 1fr 1fr; align-items:center; gap:.36em; color:#546564;
+  font-size:clamp(1rem,min(2.05cqw,3.3vh),1.9rem);
+}
+#stage .mystery-report .mystery-row { margin:1em auto; }
+#stage .mystery-report :is(.mystery-row,.mystery-labels)>:first-child { text-align:left; }
+#stage .mystery-report .mystery-row strong { font-size:2.05em; line-height:1.2; }
+#stage .mystery-report .mystery-unit small { font-size:.7em; }
+#stage .mystery-report :is(.mystery-row,.mystery-labels)>:nth-child(2) { color:#12675b; }
+#stage .mystery-report :is(.mystery-row,.mystery-labels)>:nth-child(3) { color:#ae4f22; }
+#stage .mystery-report .mystery-track { grid-column:1/-1; display:grid; gap:.15em; }
+#stage .mystery-track i { height:.38em; background:#12675b; }
+#stage .mystery-track i+i { background:#bd5a2c; }
+#stage .mystery-report .mystery-difference { grid-column:1/-1; text-align:right; font-size:.93em; }
+#stage .mystery-difference b { color:#172826; font-size:1.15em; }
+#stage .w12-mystery .mystery-verdict { color:#233734; font-weight:600; font-size:clamp(1.05rem,2.3cqw,2rem); }
+@media(max-width:700px) {
+  #stage .w12-mystery :is(.mystery-prompt,.mystery-comparison) { grid-template-columns:1fr; gap:.65em; }
+  #stage .w12-mystery .mystery-prompt :is(h2,h3,p), #stage .mystery-minutes { text-align:center; margin:.26em auto; }
+  #stage .w12-mystery :is(.mystery-prompt,.mystery-who) svg { max-height:23vh; }
+  #stage .mystery-report .mystery-row strong { font-size:1.6em; }
+  #stage .mystery-report .mystery-unit small { display:block; }
+}
+
+/* Large reference formulas, with the exercise still in view. */
+#stage .source-scene[data-week="12"].challenge > details { max-width:100%; text-align:center; }
+#stage .source-scene[data-week="12"].challenge > details summary {
+  font-size:clamp(1rem,1.52cqw,1.45rem); cursor:pointer; width:fit-content; margin:auto;
+}
+#stage .source-scene[data-week="12"].challenge details[open] .reference {
+  background:#f1f6f5; color:#172927; padding:1em .4em; width:100%; font-size:clamp(1rem,1.7cqw,1.45rem);
+  display:grid; gap:.65em; justify-items:center; line-height:1.45;
+}
+#stage .source-scene[data-week="12"].challenge details[open] .reference .source-equation {
+  display:block; font-size:clamp(2rem,4.4cqw,5rem); margin:0; width:100%; line-height:1.25;
+}
+#stage .source-scene[data-week="12"].challenge details[open] .reference small { font-size:.9em; }
+@media(min-width:960px) {
+  body.course-viewport #stage .source-scene[data-week="12"].challenge:has(>details[open]) {
+    display:grid; grid-template-columns:minmax(0,1.85fr) minmax(0,1fr); align-content:center;
+    align-items:center; justify-items:center; column-gap:2.2cqw; row-gap:.9vh;
+  }
+  #stage .source-scene[data-week="12"].challenge:has(>details[open]) > * { grid-column:1; min-width:0; max-width:100%; }
+  #stage .source-scene[data-week="12"].challenge:has(>details[open]) > :is(h2,.time,.book) { grid-column:1/-1; }
+  #stage .source-scene[data-week="12"].challenge > details[open] { grid-area:3/2/span 3; width:100%; align-self:center; }
+  #stage .source-scene[data-week="12"].challenge:has(>details[open]) :is(ol,.exam-output) { font-size:clamp(1rem,min(1.65cqw,2.7vh),1.45rem); }
+}
