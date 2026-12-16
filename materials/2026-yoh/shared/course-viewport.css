@@ -469,7 +469,6 @@ body.week09-viewport #stage .math { max-width:100%; overflow-x:auto; }
 #stage .mean-demo .mean-rule.fitted { color:var(--court-orange); }
 #stage .mean-demo .mean-rule small { display:block; font-size:.6em; color:#617571; font-weight:430; }
 #stage .mean-demo .mean-value { margin:.14em auto; font-size:clamp(2.5rem,6cqw,5rem); line-height:1.2; font-weight:640; letter-spacing:-.04em; color:var(--court-green); }
-#stage .mean-demo .mean-value.improvement { font-size:clamp(2rem,4.7cqw,4.3rem); }
 #stage .mean-demo .mean-value small { font-size:.48em; }
 #stage .source-scene[data-week="12"].mean-demo .arc-split .source-equation { font-size:clamp(.98rem,2.15cqw,1.8rem); }
 #stage .source-scene[data-week="12"].mean-demo .arc-split .w12-caption { font-size:clamp(.94rem,1.62cqw,1.3rem); }
@@ -484,9 +483,9 @@ body.week09-viewport #stage .math { max-width:100%; overflow-x:auto; }
 #stage .mean-ledger .arc-table table tbody td:nth-child(4) { color:var(--court-green); }
 #stage .mean-ledger .arc-table table tbody td:nth-child(6) { color:var(--court-orange); }
 #stage .mean-ledger .arc-table table tfoot td:last-child { color:var(--court-orange); background:#faf2eb; }
-#stage .mean-ledger .arc-table:not(:has(.arc-step-3.shown)) tbody tr:nth-child(3) { background:#fff3d6; }
-#stage .mean-ledger .arc-table:not(:has(.arc-step-3.shown)) tbody tr:not(:nth-child(3)) { opacity:.56; }
-#stage .mean-ledger .arc-table:has(.arc-step-4.shown) tbody td:is(:nth-child(4),:nth-child(6)) { font-weight:620; }
+#stage .mean-ledger .arc-table:not(:has(.arc-step-4.shown)) tbody tr:nth-child(3) { background:#fff3d6; }
+#stage .mean-ledger .arc-table:not(:has(.arc-step-4.shown)) tbody tr:not(:nth-child(3)) { opacity:.56; }
+#stage .mean-ledger .arc-table:has(.arc-step-5.shown) tbody td:is(:nth-child(4),:nth-child(6)) { font-weight:620; }
 #stage .source-scene[data-week="12"].mean-ledger .w12-caption { font-size:clamp(.85rem,min(1.85cqw,2.9vh),1.32rem); }
 #stage .source-scene[data-week="12"].mean-ledger .source-equation { margin:0; font-size:clamp(1.15rem,min(2.6cqw,4.1vh),2.05rem); }
 #stage .mean-ledger .mean-ratio { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; column-gap:.35em; }
@@ -497,13 +496,53 @@ body.week09-viewport #stage .math { max-width:100%; overflow-x:auto; }
 #stage .mean-compare > div:last-child { color:var(--court-orange); }
 #stage .mean-compare strong { font-variant-numeric:tabular-nums; font-size:1.18em; }
 @media(prefers-reduced-motion:no-preference) {
-  #stage .arc-step-4.shown .mean-compare span { animation:remaining-error 1.15s ease-out; }
+  #stage .arc-step-5.shown .mean-compare span { animation:remaining-error 1.15s ease-out; }
   @keyframes remaining-error { from { width:100%; background:var(--court-green); } }
 }
 #stage .mean-ledger .arc-round { font-size:clamp(.65rem,1.2cqw,.88rem); }
 @media(max-width:880px) {
   #stage .mean-demo .w12-comparison-plot svg { max-height:37vh; }
   #stage .source-scene[data-week="12"].mean-ledger .arc-table table :is(th,td) { padding:.35em .12em; font-size:clamp(.63rem,2.75cqw,.98rem); }
+}
+/* Show the formula by itself, then keep it above the two matching columns. */
+#stage .mean-ledger .mean-intro h2 { font-size:clamp(1.65rem,4cqw,3.4rem); margin:0; color:#202524; }
+#stage .mean-ledger .mean-intro p { margin:.85em 0; line-height:1.45; }
+#stage .mean-ledger :is(.mean-intro,.mean-why) small { display:block; font-size:.74em; font-weight:440; color:#5c706b; }
+#stage .mean-ledger .mean-why { margin-top:1.25em; line-height:1.65; text-wrap:balance; }
+#stage .mean-ledger .mean-work { width:100%; }
+#stage .mean-ledger .mean-work:not(.shown),
+#stage .mean-ledger:has(.mean-work.shown) :is(.mean-intro,.mean-why,.mean-legend) { display:none; }
+#stage .source-scene[data-week="12"].mean-ledger .mean-key .source-equation { font-size:clamp(1.55rem,min(4.5cqw,7vh),4rem); }
+#stage .mean-ledger .mean-key { width:100%; display:flex; flex-wrap:wrap; gap:1.2em 2em; align-items:center; justify-content:center; }
+#stage .mean-ledger .mean-legend { display:grid; gap:.95em; font-size:clamp(.9rem,1.9cqw,1.55rem); text-align:left; }
+#stage .source-scene[data-week="12"].mean-ledger:has(.mean-work.shown) .mean-key .source-equation { font-size:clamp(1.1rem,min(2.15cqw,3.45vh),2.2rem); }
+#stage .mean-ledger:has(.mean-work.shown) .mean-key mjx-container[display] { padding:.05em!important; }
+#stage .mean-ledger .mean-work .arc-round { display:block; margin-top:.3em; }
+#stage .mean-ledger .mean-work .arc-step-2 .source-equation { color:var(--court-green); }
+#stage .mean-ledger .mean-work .arc-step-3 .source-equation { color:var(--court-orange); }
+#stage .source-scene[data-week="12"].mean-ledger .mean-work table :is(th,td) { padding-block:.16em; }
+#stage .mean-ledger .mean-work table thead tr:first-child th[colspan] { text-wrap:balance; }
+@media (max-width:650px) {
+  #stage .mean-ledger .mean-intro p { font-size:.94rem; }
+  #stage .mean-ledger .mean-why { font-size:.95rem; }
+  #stage .mean-ledger .mean-legend { gap:.5em; }
+  #stage .mean-ledger .mean-work table thead small { font-size:.86em; }
+}
+/* The changing sums use the same colors as the preceding calculation. */
+#stage .w12-fit-lab .fit-breakdown {
+  width:fit-content; max-width:100%; margin:.35em 0 .65em; color:#354741;
+  font-size:clamp(.8rem,1.52cqw,1.32rem); line-height:1.2;
+}
+#stage .w12-fit-lab .fit-breakdown mjx-container[display] { margin:0!important; padding:.1em 0!important; }
+#stage .w12-fit-lab .fit-breakdown math { margin:.48em auto 0; font-size:1.06em; }
+#stage .w12-fit-lab .w12-fit-readout .w12-fit-dir { font-size:clamp(.7rem,1.36cqw,1.05rem); }
+@media (max-width:750px) {
+  #stage .source-scene.w12-fit-lab .w12-fit-main { grid-template-columns:1fr; }
+  #stage .source-scene.w12-fit-lab .w12-fit-readout {
+    display:grid; grid-template-columns:auto auto; align-items:center; justify-content:center; column-gap:1.4em;
+  }
+  #stage .w12-fit-lab .fit-breakdown { grid-column:2; grid-row:1/4; margin:0; font-size:clamp(.75rem,3.3cqw,1rem); }
+  #stage .w12-fit-lab [data-fit-dir] { grid-column:1; }
 }
 #stage .arc-help { font-size:.8em; color:#4a625f; }
 #stage .arc-help summary { cursor:pointer; }

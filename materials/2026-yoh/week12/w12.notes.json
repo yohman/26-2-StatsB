@@ -132,15 +132,15 @@
       "page": 19,
       "title": "出場時間を使うと、得点の予測はよくなる？",
       "textbook": "192〜194",
-      "ja": "平均だけなら全員に27.13点。出場時間を使った回帰直線に切り替えて、6人分のずれの二乗和が8.1％減ることを示す。",
-      "en": "Hide the minutes column. If I have to give all six players one prediction, the mean gives the smallest total squared error. Everyone gets 27.13, so the line is flat. Reveal the gaps. Rui actually scored 14.4, so we overshot by 12.73. Now let the line tilt. Only the predictions move. Rui’s 30.2 minutes bring his prediction down to 25.90. His miss shrinks, but Steph’s grows. Across these six players the squared misses fall by 8.1%. Let’s see how we got that number."
+      "ja": "水平線から回帰直線に変わると、八村塁のずれは小さく、カリーのずれは大きくなる。全体での改善をどう測るか。",
+      "en": "Hide the minutes column. If I have to give all six players one prediction, the mean gives the smallest total squared error. Everyone gets 27.13, so the line is flat. Reveal the gaps. Rui actually scored 14.4, so we overshot by 12.73. Now let the line tilt. Only the predictions move. Rui’s 30.2 minutes bring his prediction down to 25.90. His miss shrinks, but Steph’s grows. How do we measure the improvement across all six?"
     },
     {
       "page": 20,
-      "title": "2本の線、どちらのずれが小さい？",
+      "title": "決定係数 R² で、直線の当てはまりを測る",
       "textbook": "192〜194",
-      "ja": "二乗和の減少分22.599を、もとの278.513で割ると、決定係数は約8.1％。",
-      "en": "Each row is one player. Read across Rui’s row. Both methods try to predict the same 14.4 points. We square each miss so an overestimate cannot cancel an underestimate. The mean misses by 12.73 points, the line by 11.50. Compare 162.14 with 132.19. Now check Steph. The line made his prediction worse. Add the two squared-error columns separately. The 255.914 is the total squared error still left across the six players, in points squared. We started at 278.513, so we saved 22.599. Divide the saving by what we started with. That 8.1% is R squared. It describes these six players. It does not guarantee the same gain for a new player."
+      "ja": "決定係数の公式を示し、緑の分母とオレンジの分子を表で計算する。二乗和の減少分22.599を、もとの278.513で割ると、決定係数は約8.1％。",
+      "en": "R squared measures how well the line fits these six players. Start at the bottom of the fraction. Green is the total squared error if everyone gets the mean. Orange is what is left after using minutes. Divide to get the fraction left, then subtract it from one to get the fraction saved. We need two totals. That is why we need the table. Each row is one player. Read across Rui’s row. Both methods try to predict the same 14.4 points. We square each miss so an overestimate cannot cancel an underestimate. The mean misses by 12.73 points, the line by 11.50. Compare 162.14 with 132.19. Now check Steph. The line made his prediction worse. Add the two squared-error columns separately. The 255.914 is the total squared error still left across the six players, in points squared. We started at 278.513, so we saved 22.599. Divide the saving by what we started with. That 8.1% is R squared. It describes these six players. It does not guarantee the same gain for a new player."
     },
     {
       "page": 21,
@@ -151,7 +151,7 @@
     },
     {
       "page": 22,
-      "title": "出場時間を使って、どれだけ改善した？",
+      "title": "Excel の R² と一致する？",
       "textbook": "192〜194",
       "ja": "平均だけで予測したときに比べ、二乗和は8.1％しか減っていない。得点の当てはまりは弱い。",
       "en": "R squared asks how much squared error we saved compared with predicting the mean for everybody. The line leaves about 92% of the original variation. It slopes up but explains only 8.1%. Check the R Square row in Excel. Adjusted R Square is a separate measure that penalizes extra predictors. Perhaps time on court is more informative about another part of the game."
@@ -174,15 +174,15 @@
       "page": 25,
       "title": "アシストのずれは、どれだけ減った？",
       "textbook": "192〜194",
-      "ja": "同じ手順でアシストの二乗和を比べ、得点の8.1％と比較する。",
-      "en": "Keep the same players and the same minutes. Only the outcome changes. Compare Rui first, then Steph, then add the two squared-error columns. The line leaves 12.024 of the original 38.773. It explains 69.0% of the variation in assists, compared with 8.1% for points."
+      "ja": "決定係数の公式を示し、緑の分母とオレンジの分子を表で計算する。同じ手順でアシストの二乗和を比べ、得点の8.1％と比較する。",
+      "en": "Use the same R squared formula again. The green total is our starting point, and orange is the squared error remaining with the line. Keep the same players and the same minutes. Only the outcome changes. Compare Rui first, then Steph, then add the two squared-error columns. The line leaves 12.024 of the original 38.773. It explains 69.0% of the variation in assists, compared with 8.1% for points."
     },
     {
       "page": 26,
       "title": "同じ6人、組み合わせを変えると？",
       "textbook": "191〜195",
-      "ja": "試投と得点から始め、決定係数を隠して当てはまりを予想してもらう。リバウンドと3P成功率に替え、高い R² でも下向きがあり得ることを確認。出場時間と得点で弱い例、最後に自由に組み合わせる。同じ6人、同じシーズン途中の記述的な比較で、因果や新しい選手への予測精度は示していない。",
-      "en": "Start with shot attempts and points (86.8%). Hide R² and ask for a prediction. Switch to rebounds and three-point percentage (82.2%, downward): R² measures fit, not direction. Compare minutes vs points (8.1%) or let students choose either axis. Made free throws are a component of points, so their high fit isn't an independent prediction. These are exploratory in-sample fits for six players, not causal evidence or validation on new players."
+      "ja": "Yを得点に固定して、Xを出場時間から試投数に変更する。緑の分母は一定で、オレンジの分子と決定係数が変わる。R²を隠すと計算も隠れる。",
+      "en": "Read the fraction under the percentage. Orange is the squared error left with the line. Green is the original squared error around the mean. Keep points on Y and change only X. The green denominator stays the same. The orange numerator changes. Hide R² before switching from minutes to shot attempts, then reveal both the percentage and the calculation. A downward line can fit well too. Try rebounds and three-point percentage. This comparison describes these six players and does not establish causation."
     },
     {
       "page": 27,

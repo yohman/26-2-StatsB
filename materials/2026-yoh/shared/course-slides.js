@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-mean-3':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-r2-2':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-mean-3':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-r2-2':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -369,7 +369,17 @@
     const opt=fields.map(([label],i)=>'<option value="'+i+'">'+label+'</option>').join('');
     host.innerHTML='<div class="w12-fit-presets" role="group" aria-label="比較例">'+picks.map(([x,y,label],i)=>'<button type="button" data-pick="'+i+'" aria-pressed="false">'+label+'</button>').join('')+'</div>'
       +'<div class="w12-fit-tools"><label>X <select aria-label="横軸">'+opt+'</select></label><label>Y <select aria-label="縦軸">'+opt+'</select></label><button type="button" data-fit-reveal aria-expanded="true">R² を隠す</button></div>'
-      +'<div class="w12-fit-main"><div data-fit-plot></div><div class="w12-fit-readout" aria-live="polite"><small>決定係数 R²</small><strong data-fit-value></strong><small class="w12-fit-dir" data-fit-dir></small></div></div>';
+      +String.raw`<div class="w12-fit-main"><div data-fit-plot></div>
+        <div class="w12-fit-readout" aria-live="polite">
+          <small>決定係数 R²</small><strong data-fit-value></strong>
+          <div class="fit-breakdown">
+            <span>\[R^2=1-\frac{\class{w12-b}{\sum(y_i-\widehat y_i)^2}}{\class{w12-a}{\sum(y_i-\bar y)^2}}\]</span>
+            <math display="block"><mrow><mo>≈</mo><mn>1</mn><mo>−</mo>
+              <mfrac><mn class="w12-b" data-fit-sse></mn><mn class="w12-a" data-fit-sst></mn></mfrac>
+            </mrow></math>
+          </div>
+          <small class="w12-fit-dir" data-fit-dir></small>
+        </div></div>`;
     const [sx,sy]=host.querySelectorAll('select');
     const toggle=host.querySelector('[data-fit-reveal]');
     let shown=true, last=[picks[0][0],picks[0][1]];
@@ -377,12 +387,8 @@
     function render() {
       const ix=+sx.value,iy=+sy.value;
       const pairs=data.map(r=>[r[ix],r[iy]]);
-      const avg=k=>pairs.reduce((s,p)=>s+p[k],0)/pairs.length;
-      const xm=avg(0),ym=avg(1);
-      const xx=pairs.reduce((s,p)=>s+(p[0]-xm)**2,0);
-      const yy=pairs.reduce((s,p)=>s+(p[1]-ym)**2,0);
-      const xy=pairs.reduce((s,p)=>s+(p[0]-xm)*(p[1]-ym),0);
-      const slope=xy/xx, R=xy**2/(xx*yy), pred=x=>ym+slope*(x-xm);
+      const {a,b:slope,sse,sst,r2} = window.FutureStats.regression(pairs);
+      const pred=x=>a+slope*x;
       const bounds=(k,extra=[])=>{
         const v=pairs.map(p=>p[k]).concat(extra), lo=Math.min(...v), hi=Math.max(...v);
         const raw=(hi-lo)/4 || 1, base=10**Math.floor(Math.log10(raw));
@@ -403,7 +409,11 @@
         return `<g tabindex="0" aria-label="${players[i]}: ${x}, ${y}">${playerMark(players[i],X(x),Y(y),size,players[i]+'　'+x+' ／ '+y)}</g>`;
       }).join('');
       host.querySelector('[data-fit-plot]').innerHTML='<svg viewBox="0 0 755 352" role="img" aria-label="'+fields[ix][0]+'と'+fields[iy][0]+'の散布図"><g fill="#53645e" font-size="16">'+grid+'<path d="M73 50V295H719" fill="none" stroke="#93a9a2"/><text x="73" y="23">'+fields[iy][0]+'（'+fields[iy][1]+'）</text><text x="719" y="346" text-anchor="end">'+fields[ix][0]+'（'+fields[ix][1]+'）</text></g><path d="M'+X(min)+' '+Y(pred(min))+'L'+X(max)+' '+Y(pred(max))+'" fill="none" stroke="'+tint+'" stroke-width="3"/>'+points+'</svg>';
-      host.querySelector('[data-fit-value]').textContent=shown?(R*100).toFixed(1)+'%':'—';
+      host.querySelector('[data-fit-value]').textContent=shown?(r2*100).toFixed(1)+'%':'—';
+      const breakdown=host.querySelector('.fit-breakdown');
+      breakdown.hidden=!shown;
+      breakdown.querySelector('[data-fit-sse]').textContent=sse.toFixed(3);
+      breakdown.querySelector('[data-fit-sst]').textContent=sst.toFixed(3);
       const dir=host.querySelector('[data-fit-dir]');dir.textContent=(slope<0?'↘ 下向き':slope>0?'↗ 上向き':'→ 水平')+' · n = 6';dir.dataset.down=slope<0;
       toggle.textContent=shown?'R² を隠す':'R² を表示';toggle.setAttribute('aria-expanded',shown);
       host.querySelectorAll('[data-pick]').forEach((b,i)=>b.setAttribute('aria-pressed',String(ix===picks[i][0]&&iy===picks[i][1])));
