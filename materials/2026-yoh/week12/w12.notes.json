@@ -386,6 +386,13 @@
       "textbook": "148〜150・190〜192",
       "ja": "観測数を確認し、切片と気温の行からそれぞれ係数とP値を転記する。傾きの符号と有意性を区別する。",
       "en": "Check that they have 12 observations. The cell addresses on screen are destinations. Copy the intercept coefficient and its own P-value to J11 and K11. Copy the temperature coefficient and its P-value to J12 and K12. For the substantive question read the sign of the temperature slope, then compare K12 to the chosen significance level. A significant slope would not establish that temperature alone caused the change. Leave all calculated values to the class."
+    },
+    {
+      "page": 56,
+      "title": "期末試験形式クイズ",
+      "textbook": "p.148〜150・190〜194",
+      "ja": "10分間の個人ワーク。問1は出場時間からアシスト数を予測し、傾きを検定する。問2は同じ12人の得点を使って当てはまりを比べる。",
+      "en": "Give everyone ten minutes, seven for the Excel output and three for the comparison. These are twelve players from our workbook. Keep assists on the vertical axis and change only the predictor. After they finish, open 答え合わせ and reveal one step at a time. Have students point to the slope row, then the intercept row. In the AL they will need both coefficients and both P-values."
     }
   ]
 }

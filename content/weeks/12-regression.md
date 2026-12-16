@@ -37,4 +37,5 @@ Excel でデータ分析ツールを使えるか確認してください。
 - [Tsumura 2026 lecture slides: Part 1 (PowerPoint)](materials/2026-tsumura/26_12_回帰分析とその他の代表的な分析手法_前半v3.pptx) {supplementary}
 - [Tsumura 2026 lecture slides: Part 1 (PDF)](materials/2026-tsumura/26_12_回帰分析とその他の代表的な分析手法_前半v3.pdf) {supplementary}
 - [NBA 495人の回帰分析](weeks/12-regression-analysis/NBA-regression.xlsx) {data}
+- [期末試験形式クイズ / Exam-style quiz](materials/2026-yoh/week12/quiz.html) {quiz}
 - [AL用ワークシート](weeks/12-regression-analysis/12_AL用ワークシート.xlsx) {worksheet}
