@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-fit-3':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-trace-4':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-fit-3':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-trace-4':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());

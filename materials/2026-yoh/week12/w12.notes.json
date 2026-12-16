@@ -209,8 +209,8 @@
       "page": 30,
       "title": "495人でも、アシストのほうが予測しやすい？",
       "textbook": "",
-      "ja": "495人に広げる前に、どちらの決定係数が大きくなるか予想する。",
-      "en": "The shortest playing time among our six is Steph’s 27 minutes per game. Almost everyone sitting on an NBA bench is missing. Download the worksheet and write down your prediction. Will assists still fit better? Every row is a player, and every player gets equal weight, even if he has played only one game."
+      "ja": "495人に広げる前に、どちらの決定係数が大きくなるか予想する。 デスクトップ版で NBA シートを開き、データ分析の有無を確認する。",
+      "en": "The shortest playing time among our six is Steph’s 27 minutes per game. Almost everyone sitting on an NBA bench is missing. Download the worksheet and write down your prediction. Will assists still fit better? Every row is a player, and every player gets equal weight, even if he has played only one game. Have everyone open the downloaded file in desktop Excel and find the NBA tab. Row 7 contains headers. Rows 8 through 502 contain the 495 players. Ask students to locate Data Analysis on the Data tab before continuing. Expand the Mac and Windows instructions only if needed. In English Excel, the sheet and data headings remain in Japanese. On a Mac, look under Tools, Excel Add-ins, Analysis ToolPak."
     },
     {
       "page": 31,
@@ -223,15 +223,15 @@
       "page": 32,
       "title": "まず、495人の点を打つ",
       "textbook": "191〜194",
-      "ja": "散布図を描いてから線形近似曲線を追加する。",
-      "en": "In the NBA sheet type C7:D502 in the Name Box and press Enter. Insert a scatterplot with markers only. Each dark dot is one of the six. Click a marker and add a linear trendline. Show the equation and R squared. Excel may write the slope before the intercept. Check that the horizontal axis runs from around zero to forty minutes."
+      "ja": "名前ボックスで C7:D502 を選択。散布図、線形の近似曲線、式と R² の表示の順に操作する。",
+      "en": "In the NBA sheet type C7:D502 in the Name Box and press Enter. Insert a scatterplot with markers only. This slide adds the familiar six portraits. In Excel all players are markers. Click a marker and add a linear trendline. Show the equation and R squared. Excel may write the slope before the intercept. Check that the horizontal axis runs from around zero to forty minutes. In English, choose Insert, Scatter with only Markers. Right-click a marker and choose Add Trendline, Linear. Select Display Equation on chart and Display R-squared value on chart."
     },
     {
       "page": 33,
       "title": "回帰分析では、先に Y を選ぶ",
       "textbook": "191〜192",
-      "ja": "見出しを含むY範囲とX範囲を指定し、ラベルをチェックする。Y列だけを変更し、拾う数値の場所を復習する。",
-      "en": "Select Regression. Read the dialog from the top. Y is what we want to predict, so point to scoring first. X is minutes. Both columns include row 7, so check Labels. Leave Constant is Zero off. Send the output to a new worksheet and call it 得点. A count of 494 usually means you checked Labels after selecting only numeric rows. Repeat with assists in E. Find R Square and Adjusted R Square in regression statistics, then read across the minutes row for the slope, t and P-value. The workbook asks for the ordinary R Square."
+      "ja": "1回目は得点、2回目はアシスト。毎回 NBA に戻り、入力の X 範囲は変えない。出力から J 列と K 列へ、色の付いた行を順に埋める。",
+      "en": "First fit points. On NBA, open Data, Data Analysis, Regression. Enter D7:D502 for Y, C7:C502 for X. Check Labels because we included row 7. Leave Constant is Zero off. Send the output to a new worksheet called 得点. Check that Observations is 495. Go back to NBA and repeat, changing Y to E7:E502 and the new worksheet name to アシスト. Now follow the highlighted cells. Transfer Observations and R Square first, then the two coefficients. The t statistic and P-value both come from the minutes row. Keep full precision. Enter the 30-minute prediction in J14 and copy it one cell right. Compare the two R squares in I18. In English Excel use Data, Data Analysis, Regression. The row name 出場時間（分） comes from the original header. It stays in Japanese even in the English version."
     },
     {
       "page": 34,
@@ -363,15 +363,15 @@
       "page": 52,
       "title": "傾きが 0 なら、この結果は珍しい？",
       "textbook": "190〜191・148〜150",
-      "ja": "説明変数を出場時間に戻す。30分と35分の予測得点の差が0点なら水平。6人の直線では2.90点。母集団の直線が水平でも、標本の直線には傾きが出る。β、帰無仮説、対立仮説、5％の基準、P値の意味を確認してから、Excelの出場時間の行を読む。",
-      "en": "R squared told us how well our line fit these six players. Return to minutes and points. Read β as beta, the slope in the population. If it is zero, the line is flat. At 30 and 35 minutes the predicted scores are the same. Individual players can still score very different amounts. Our sample slope b is 0.5794, so the predictions differ by 2.90 points. Could sampling variation plausibly give us a slope this far from zero relative to its standard error? We use these six selected players for practice. They are not a random sample of the NBA. The null says the population slope is zero. Choose a two-sided 5% test before looking at the output. Under that null and the regression assumptions, the p-value is the chance of a t statistic at least as far from zero in either direction. It is not the probability that the null is true. Reveal the minutes rows. Ignore the intercept. Compare 0.5843 to 0.05 for points, then 0.0406 to 0.05 for assists. Excel supplies those values. We can check both decisions on the t curve."
+      "ja": "2本の予測式で x に掛けた数が、Excel の出場時間の行にある係数。右隣の標準誤差は、同じ方法で標本を取り直したときの傾きのばらつきの目安。最後に出場時間の行の P値を5％と比較する。",
+      "en": "Bring back the six players. We used minutes twice, once to predict points and once to predict assists. Under the null hypothesis the population slope is zero. That would give the same prediction at 30 and 35 minutes. Set the two-sided threshold at 5%. Read the orange numbers multiplying x in the two equations. Excel puts those same slopes in the minutes rows. Now reveal the next column. Imagine drawing another six players and fitting another line. Its slope could change. Excel estimates how much slopes would typically vary, using the spread of minutes and the scatter around each line. That estimate is the standard error. Students read it from the same row. Finally read the two P-values. We chose these players, so use the test as practice only."
     },
     {
       "page": 53,
-      "title": "同じ判定を、t 分布で確かめる",
+      "title": "「出場時間」の行から t 値を求める",
       "textbook": "190〜191・148〜150",
-      "ja": "傾きを標準誤差で割る。自由度4の両側5％の境界は ±2.776。得点の t は内側、アシストは外側。P値と判定が一致する。",
-      "en": "Divide the estimated slope by its standard error to measure its distance from zero. We fitted an intercept and a slope, leaving four degrees of freedom. The two-sided 5% cutoff uses the 0.025 column of the t table. For points, 0.594 sits inside the cutoffs. For assists, 2.983 lands in the right tail. These are the same decisions Excel gave us with the two P-values. We picked six high-profile players. Let’s see what happens when we include the whole worksheet."
+      "ja": "前の表から出場時間の2行を抜粋。分子の0は帰無仮説の値。同じ行の係数を分子に、標準誤差を分母に入れる。得点、アシストの順に t 値を求め、自由度4の両側5％の境界 ±2.776 と P値の判定を照合する。",
+      "en": "These are the same two minutes rows from Excel. We left out the intercept rows. The zero in the numerator comes from the null hypothesis. For points, the coefficient is 0.5794, the same slope we used for the five-minute prediction. Move one cell right to the standard error, 0.9749. Both numbers are supplied. Divide and we get 0.594 standard errors from zero. For assists, read across the second row. Divide 0.6304 by 0.2113 to get 2.983. We estimated two coefficients from six players, leaving four degrees of freedom. For a two-sided 5% test use the 0.025 column of the t table. The cutoffs are ±2.776. Only assists crosses a cutoff, just as the P-values told us. These selected players illustrate the method. Now expand to the full worksheet."
     },
     {
       "page": 54,

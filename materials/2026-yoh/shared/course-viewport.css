@@ -981,12 +981,7 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-mystery {
 #stage .source-scene[data-week="12"].fit-question details[open] .reference small { font-size:.77em; }
 #stage .slope-read>.arc-step-2 { width:min(100%,50rem); }
 #stage .slope-read .exam-output tbody tr:nth-child(odd) { opacity:.52; }
-#stage .slope-read .exam-output tbody tr:nth-child(even) td:nth-child(2),
 #stage .coefficient-guide .w12-fit-output .exam-output tbody td:nth-child(2) { color:#175f53; background:#e3f2ed; font-weight:650; }
-#stage .slope-read:has(.arc-step-3.shown) .exam-output tbody tr:nth-child(2) td:last-child,
-#stage .slope-read:has(.arc-step-4.shown) .exam-output tbody tr:nth-child(4) td:last-child {
-  color:#903e20; background:#ffe7d6; font-weight:680;
-}
 #stage .source-scene[data-week="12"].slope-read .w12-caption { font-size:clamp(.9rem,min(1.7cqw,2.7vh),1.35rem); }
 #stage .source-scene[data-week="12"].coefficient-guide .exam-output { width:min(100%,36rem); }
 @media(max-width:680px) {
@@ -1187,4 +1182,128 @@ body.course-viewport #stage .source-scene[data-week="12"].show-topic { justify-c
 @media(max-width:760px) {
   #stage .source-scene.show-topic .w12-turn.slope-turn { grid-template-columns:1fr; gap:2vh; }
   #stage .slope-turn svg { max-height:36vh; }
+}
+
+/* Follow each minutes row into its test statistic. */
+#stage .source-scene[data-week="12"] :is(.fit-slope,.slope-recap .fit-slope) { color:#a44920; }
+#stage .source-scene[data-week="12"] .fit-se { color:#14695d; }
+#stage .slope-read .slope-recap { display:flex; gap:.7em; align-items:center; justify-content:center; flex-wrap:wrap; font-size:.83em; }
+#stage .source-scene[data-week="12"].slope-read .slope-recap .source-equation { font-size:1.16em; margin:.15em; }
+#stage .slope-read .slope-source tbody tr:nth-child(even) td:nth-child(3),
+#stage .t-trace:has(.arc-step-1.shown):not(:has(.arc-step-4.shown)) tbody tr:first-child td:nth-child(3),
+#stage .t-trace:has(.arc-step-4.shown) tbody tr:last-child td:nth-child(3) {
+  color:#a44920; background:#fff0e6; font-weight:630;
+}
+#stage .slope-read .slope-source tbody tr:nth-child(even) td:nth-child(4),
+#stage .t-trace:has(.arc-step-2.shown):not(:has(.arc-step-4.shown)) tbody tr:first-child td:nth-child(4),
+#stage .t-trace:has(.arc-step-5.shown) tbody tr:last-child td:nth-child(4) {
+  color:#14695d; background:#def2ed; font-weight:630;
+}
+#stage .slope-read .exam-output tbody tr:nth-child(even) td:nth-child(2) { background:transparent; color:#303e3b; }
+#stage .slope-read:has(.arc-step-4.shown) .slope-source tbody tr:nth-child(2) td:last-child,
+#stage .slope-read:has(.arc-step-5.shown) .slope-source tbody tr:nth-child(4) td:last-child { background:#283f49; color:white; font-weight:600; }
+#stage .slope-source thead th:nth-child(3) { color:#a44920; }
+#stage .slope-source thead th:nth-child(4) { color:#14695d; }
+#stage .t-trace .t-from-output { width:min(100%,50rem); margin:0 auto; }
+#stage .t-trace .t-origin,#stage .t-trace .t-cutoff { color:#62736f; font-size:.81em; }
+#stage .t-trace .t-work { width:min(100%,70rem); margin:0 auto; display:grid; grid-template-columns:42fr 58fr; gap:1.3em; align-items:center; }
+#stage .t-trace .t-work svg { width:100%; max-height:29vh; display:block; }
+#stage .t-trace .t-math { min-width:0; }
+#stage .source-scene[data-week="12"].t-trace .t-math .source-equation { margin:.2em auto; font-size:clamp(1.26rem,min(3.1cqw,4.65vh),2.8rem); }
+#stage .t-trace .t-math mjx-container[display] { padding:.07em!important; margin:0!important; }
+#stage .t-trace .t-null { color:#4c615f; }
+#stage .t-trace .t-takeaway { text-align:center; }
+#stage .source-scene[data-week="12"].t-trace .t-takeaway .w12-caption { font-size:clamp(.97rem,min(1.9cqw,3vh),1.48rem); margin:0; }
+#stage .t-trace .test-close { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.6em; }
+#stage .t-trace .test-close a { padding:.3em .74em; font-size:.85em; margin:0; }
+#stage .t-trace:not(:has(.arc-step-4.shown)):has(.arc-step-1.shown) .slope-source tbody tr:last-child,
+#stage .t-trace:has(.arc-step-4.shown):not(:has(.arc-step-6.shown)) .slope-source tbody tr:first-child { opacity:.46; }
+@media(max-width:760px) {
+  #stage .t-trace .t-work { grid-template-columns:1fr; gap:.3em; }
+  #stage .t-trace .t-work svg { max-height:24vh; }
+  #stage .source-scene[data-week="12"].w12-exam table.slope-source :is(td,th) { padding:.44em .1em; font-size:clamp(.68rem,2.9cqw,1rem); white-space:normal; }
+  #stage .slope-read .slope-recap { display:grid; grid-template-columns:auto auto; gap:.25em; }
+}
+
+/* Desktop Excel walkthrough. Orange follows Y, green follows X. */
+body.course-viewport #stage .source-scene[data-week="12"]:is(.nba-draw,.nba-dialog,.nba-start,.nba-task) { gap:1.4vh; padding-block:1.2vh; }
+#stage .w12-lab .nba-do { margin-inline:auto; width:100%; }
+#stage .nba-do strong { display:block; font-size:clamp(1.06rem,2.1cqw,1.75rem); font-weight:570; }
+#stage .nba-start:has(.arc-step-1.shown) .xl-count { font-size:clamp(3.5rem,9vh,6rem); }
+#stage .nba-start:not(:has(.arc-step-1.shown)) .nba-do { display:none; }
+#stage .nba-start .nba-setup { margin:.3em auto; }
+#stage .nba-chart .nba-select { text-align:center; }
+#stage .nba-select b { display:block; font-size:clamp(1.7rem,4.1cqw,3rem); color:#176a60; line-height:1.25; margin-bottom:.3em; }
+#stage .nba-select span { font-size:.8em; color:#596c68; }
+#stage .nba-input { width:100%; }
+#stage .nba-input .xl-two { margin-bottom:3vh; }
+#stage .nba-form { display:grid; gap:.45em; align-content:center; }
+#stage .nba-form > div { display:flex; justify-content:space-between; align-items:center; gap:.5em; font-size:.93em; }
+#stage .nba-form > div .arc-sequence,#stage .nba-form b { width:48%; font-weight:630; text-align:center; }
+#stage .nba-form > div:nth-child(-n+2) :last-child { font-variant-numeric:tabular-nums; }
+#stage .nba-form > div:first-child .arc-sequence { font-size:1.34em; background:#fcf0e7; color:#a44920; }
+#stage .nba-form > div:first-child .arc-sequence>div { width:auto; }
+#stage .nba-form > div:nth-child(2) b { font-size:1.34em; background:#e3f3ee; color:#14695d; }
+#stage .nba-form > div:nth-child(3) { font-size:.87em; }
+#stage .nba-draw .xl-sheet tr>*:nth-child(2),
+#stage .nba-dialog:has(.arc-step-2.shown) .xl-sheet tr>*:nth-child(2) { background:#e3f3ee; color:#14695d; }
+#stage .nba-draw .xl-sheet tr>*:nth-child(3),
+#stage .nba-dialog:has(.arc-step-1.shown):not(:has(.arc-step-6.shown)) .xl-sheet tr>*:nth-child(3),
+#stage .nba-dialog:has(.arc-step-6.shown) .xl-sheet tr>*:nth-child(4) { background:#fcf0e7; color:#a44920; }
+#stage .nba-dialog:has(.arc-step-3.shown) .xl-sheet tbody tr:first-child { outline:2px solid #55726d; }
+#stage .nba-dialog:has(.nba-transfer.shown)>.nba-input, #stage .nba-transfer:not(.shown) { display:none; }
+#stage .nba-transfer { width:100%; }
+#stage .nba-transfer table { max-width:45rem; margin:0 auto 2vh; }
+#stage .nba-transfer table :is(td,th) { text-align:center; padding:.28em .42em; }
+#stage .nba-transfer table tr>:nth-child(2) { text-align:left; }
+#stage .nba-transfer table td { color:#647470; }
+#stage .nba-transfer:not(:has(.arc-step-9.shown)) tr:is(:nth-child(1),:nth-child(4)) td,
+#stage .nba-transfer:has(.arc-step-9.shown):not(:has(.arc-step-10.shown)) tr:is(:nth-child(2),:nth-child(3)) td,
+#stage .nba-transfer:has(.arc-step-10.shown):not(:has(.arc-step-11.shown)) tr:is(:nth-child(5),:nth-child(6)) td,
+#stage .nba-transfer:has(.arc-step-11.shown) tr:nth-child(7) td { background:#e1f2ed; color:#155e54; font-weight:650; }
+#stage .nba-task .nba-reminder { text-align:left; width:min(100%,48rem); }
+#stage .nba-reminder summary { cursor:pointer; color:#176a60; text-align:center; }
+#stage .nba-task .nba-reminder[open] ol { font-size:1em; }
+@media(max-width:750px) {
+  #stage .nba-draw:has(.arc-step-1.shown) .nba-select .xl-sheet { display:none; }
+  #stage .nba-draw [data-league]:not(.shown) { display:none; }
+  #stage .nba-dialog .nba-form { width:100%; }
+  #stage .nba-transfer table :is(th,td) { font-size:clamp(.71rem,3cqw,1rem); padding:.38em .19em; }
+}
+
+#stage .source-scene[data-week="12"] .xl-en {
+  display:block; color:#526964; font-weight:450; font-size:.78em; line-height:1.35;
+  letter-spacing:normal; margin:.12em auto; text-transform:none;
+}
+#stage .source-scene[data-week="12"] .nba-do .xl-en { font-size:clamp(.92rem,1.6cqw,1.32rem); color:#16695e; margin:.2em auto; }
+#stage .nba-do small { text-wrap:balance; }
+#stage .nba-dialog:has(.nba-transfer.shown) .nba-first,
+#stage .nba-dialog:not(:has(.nba-transfer.shown)) .nba-second { display:none; }
+#stage .nba-form .arc-sequence { min-width:0; }
+#stage .nba-start .nba-setup[open] .xl-route { margin-block:.5em; }
+#stage .nba-start:has(details[open]) :is(.xl-count,.nba-do) { display:none; }
+#stage .source-scene[data-week="12"] .nba-reminder .xl-en { font-size:.9em; }
+#stage .slope-read table.slope-source tbody tr>td:nth-child(2) .xl-en { font-size:.69em; }
+@media(max-height:800px) and (min-width:760px) {
+  #stage .source-scene[data-week="12"] table.slope-source :is(td,th) { padding-block:.16em; }
+  #stage .source-scene[data-week="12"].nba-dialog .nba-transfer table :is(td,th) { padding-block:.16em; }
+  #stage .source-scene[data-week="12"].nba-dialog .nba-form { gap:.3em; }
+}
+@media(max-width:760px) {
+  #stage .source-scene[data-week="12"] .slope-source .xl-en { font-size:.78em; overflow-wrap:anywhere; }
+}
+
+#stage .source-scene[data-week="12"].w12-lab .xl-sheet :is(th,td) { padding:.18em .3em; font-size:clamp(.8rem,min(1.7cqw,2.7vh),1.32rem); text-align:center; }
+#stage .source-scene[data-week="12"].w12-lab .nba-transfer table { width:min(100%,48rem); }
+#stage .source-scene[data-week="12"].w12-lab .nba-transfer table :is(th,td) { text-align:center; }
+#stage .source-scene[data-week="12"].w12-lab .nba-transfer table tr>:nth-child(2) { text-align:left; }
+#stage .source-scene[data-week="12"].w12-lab.nba-draw .nba-select b { font-size:clamp(1.55rem,min(4cqw,5vh),3rem); }
+#stage .source-scene[data-week="12"].w12-lab .nba-chart [data-league] svg { max-height:40vh; }
+@media(min-width:761px) and (max-height:820px) {
+  body.course-viewport #stage .source-scene[data-week="12"]:is(.nba-task,.nba-dialog,.nba-draw,.t-trace,.exam-key,.w12-exam.challenge,.al-guide) { padding-block:.45vh; gap:.65vh; }
+  #stage .source-scene[data-week="12"]:is(.w12-exam.challenge,.exam-key) table.exam-output :is(td,th) { padding-block:.18em; }
+  #stage .source-scene[data-week="12"].nba-task li { margin:.33em auto; }
+  #stage .source-scene[data-week="12"].nba-dialog .nba-input .xl-two { margin-bottom:1.5vh; }
+  #stage .source-scene[data-week="12"].t-trace .t-work svg { max-height:26vh; }
+  #stage .source-scene[data-week="12"].w12-lab.nba-draw .xl-sheet :is(th,td) { padding-block:.12em; }
 }
