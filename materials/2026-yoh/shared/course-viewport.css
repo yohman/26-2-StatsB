@@ -1154,3 +1154,37 @@ body.course-viewport #stage .source-scene[data-week="12"].show-topic { justify-c
 @media(min-width:761px) and (max-height:780px) {
   body.course-viewport #stage .source-scene[data-week="12"].w12-parts { padding-block:.5vh; gap:.4vh; }
 }
+
+/* Both bars show the share of squared error removed, on the same 0–100% scale. */
+#stage .mean-ledger .w12-fit-finish:not(.shown),
+#stage .mean-ledger:has(.w12-fit-finish.shown) > :not(.w12-fit-finish,.book) { display:none; }
+#stage .w12-fit-finish { order:-1; margin:auto; width:min(100%,70rem); text-align:center; }
+#stage .w12-fit-finish h2 { font-size:clamp(1.36rem,3.1cqw,2.6rem); line-height:1.45; margin:0 auto 5vh; text-wrap:balance; }
+#stage .w12-fit-score {
+  display:grid; grid-template-columns:5em 12em 1fr 6.4em; gap:2.3cqw; align-items:center;
+  font-size:clamp(1rem,2cqw,1.65rem); margin:2.5vh auto; font-variant-numeric:tabular-nums;
+}
+#stage .w12-fit-score strong { text-align:left; font-weight:520; }
+#stage .w12-fit-score b { white-space:nowrap; font-size:1.91em; color:#16695e; text-align:right; font-weight:620; }
+#stage .w12-fit-score small { font-size:.53em; }
+#stage .w12-fit-track { height:1em; background:#edf1f0; }
+#stage .w12-fit-track div { height:100%; background:#16695e; transform-origin:left; }
+#stage .w12-fit-finish p { color:#536663; margin-top:5vh; text-wrap:balance; }
+#stage .w12-fit-finish p strong { color:#16695e; }
+@media(prefers-reduced-motion:no-preference) {
+  #stage .w12-fit-finish.shown .w12-fit-track div { animation:w12-fit-grow .85s ease-out; }
+  @keyframes w12-fit-grow { from { transform:scaleX(0); } }
+}
+@media(max-width:880px) {
+  #stage .w12-fit-score { grid-template-columns:1fr auto; gap:.6em; }
+  #stage .w12-fit-score b { grid-area:1/2; }
+  #stage .w12-fit-score .source-equation,#stage .w12-fit-track { grid-column:1/-1; }
+}
+#stage .source-scene.show-topic .w12-turn.slope-turn { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4vh 4cqw; max-width:70rem; }
+#stage .slope-turn svg { width:100%; max-height:48vh; }
+#stage .slope-question { grid-column:1/-1; text-align:center; font-size:clamp(1rem,2cqw,1.5rem); line-height:1.65; color:#435754; text-wrap:balance; }
+#stage .slope-question strong { color:#a44920; white-space:nowrap; }
+@media(max-width:760px) {
+  #stage .source-scene.show-topic .w12-turn.slope-turn { grid-template-columns:1fr; gap:2vh; }
+  #stage .slope-turn svg { max-height:36vh; }
+}

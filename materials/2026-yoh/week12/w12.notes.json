@@ -160,8 +160,8 @@
       "page": 23,
       "title": "仲間の得点に、どう貢献した？",
       "textbook": "",
-      "ja": "横軸は固定。アシストの二乗和を使って69.0％を求め、8.1％と比較する。",
-      "en": "Keep each player’s minutes fixed while the vertical axis changes from scoring to assists. The same calculation now uses the assist totals. Excel gives 38.773 around the mean and 12.024 around the fitted line. That is 69.0% explained, compared with 8.1% for points. Open the live comparison next and switch Y to check both totals."
+      "ja": "同じ6人、同じ出場時間で、縦軸だけをアシストに替える。八村塁の30.2分を式に入れて3.79本。実測は1.7本。6人全体では平均だけの予測よりも、どれだけずれが減るか。",
+      "en": "Keep the same six players and minutes. Change only Y from points to assists. Use the new intercept and slope for Rui. At 30.2 minutes we predict 3.79 assists, but he averaged 1.7. We need all six players to judge whether the line helps. Compare the same two predictions as before, the mean alone and the fitted line."
     },
     {
       "page": 24,
@@ -174,8 +174,8 @@
       "page": 25,
       "title": "アシストのずれは、どれだけ減った？",
       "textbook": "192〜194",
-      "ja": "決定係数の公式を示し、緑の分母とオレンジの分子を表で計算する。同じ手順でアシストの二乗和を比べ、得点の8.1％と比較する。",
-      "en": "Use the same R squared formula again. The green total is our starting point, and orange is the squared error remaining with the line. Keep the same players and the same minutes. Only the outcome changes. Compare Rui first, then Steph, then add the two squared-error columns. The line leaves 12.024 of the original 38.773. It explains 69.0% of the variation in assists, compared with 8.1% for points."
+      "ja": "得点と同じ順で、八村塁の行、6人の二乗和、減少分、減少割合の順に確認する。得点とアシストは単位が違うので、二乗和の大きさではなく、減った割合で比較する。",
+      "en": "Repeat the points calculation. First add the assists and divide by six. For Rui, square the gap from the mean and then the gap from the line. Repeat for all six. Green is our starting total, 38.773. Orange is the 12.024 left over. The drop is 26.749, about 69% of the starting total. Compare percentages, since points and assists have different scales. Minutes account for 8.1% of the variation in points and 69.0% in assists among these six players. Now open the live comparison."
     },
     {
       "page": 26,
@@ -363,8 +363,8 @@
       "page": 52,
       "title": "傾きが 0 なら、この結果は珍しい？",
       "textbook": "190〜191・148〜150",
-      "ja": "7人目の予測から、傾きの検定へ。母集団の直線が水平でも、標本の直線には傾きが出る。β、帰無仮説、対立仮説、5％の基準、P値の意味を確認してから、Excelの出場時間の行を読む。",
-      "en": "We used two lines to predict LeBron’s stats. Now return to our six players. Even if the population line were flat, a sample could give us a slope. How unusual would a slope like this be? The null says the population slope is zero. Choose a two-sided 5% test before looking at the output. Under that null and the regression assumptions, the p-value is the chance of a t statistic at least as far from zero in either direction. It is not the probability that the null is true. Reveal the minutes rows. Ignore the intercept. Compare 0.5843 to 0.05 for points, then 0.0406 to 0.05 for assists. Excel supplies those values. We can check both decisions on the t curve."
+      "ja": "説明変数を出場時間に戻す。30分と35分の予測得点の差が0点なら水平。6人の直線では2.90点。母集団の直線が水平でも、標本の直線には傾きが出る。β、帰無仮説、対立仮説、5％の基準、P値の意味を確認してから、Excelの出場時間の行を読む。",
+      "en": "R squared told us how well our line fit these six players. Return to minutes and points. Read β as beta, the slope in the population. If it is zero, the line is flat. At 30 and 35 minutes the predicted scores are the same. Individual players can still score very different amounts. Our sample slope b is 0.5794, so the predictions differ by 2.90 points. Could sampling variation plausibly give us a slope this far from zero relative to its standard error? We use these six selected players for practice. They are not a random sample of the NBA. The null says the population slope is zero. Choose a two-sided 5% test before looking at the output. Under that null and the regression assumptions, the p-value is the chance of a t statistic at least as far from zero in either direction. It is not the probability that the null is true. Reveal the minutes rows. Ignore the intercept. Compare 0.5843 to 0.05 for points, then 0.0406 to 0.05 for assists. Excel supplies those values. We can check both decisions on the t curve."
     },
     {
       "page": 53,

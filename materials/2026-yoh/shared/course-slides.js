@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-yi-6':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-fit-3':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-yi-6':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-fit-3':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -702,7 +702,7 @@
       if (week === 10) window.addWeek10Readings?.(scene);
       scene.dataset.page = page;
       bindScene(scene);
-      if (slide.pages.length === 1 || scene.matches('.vstep')) prepareSteps(scene,slide.worked && !(week === 8 && page === 24),page);
+      if (slide.pages.length === 1 || week === 12 || scene.matches('.vstep')) prepareSteps(scene,slide.worked && !(week === 8 && page === 24),page);
       keepHintInView(scene,body);
       syncMath(scene);
       body.scrollTop = 0;
@@ -739,7 +739,7 @@
       const element = draft.content.firstElementChild;
       // Sequential chart builds already isolate each addition. Preserve those
       // stages, and add column/formula reveals to the calculation frames.
-      const staged = slide.pages.length > 1 && !element.matches('.vstep');
+      const staged = slide.pages.length > 1 && week !== 12 && !element.matches('.vstep');
       const steps = staged ? 0 : prepareSteps(element,slide.worked && !(week === 8 && page === 24),page);
       const frames = Array.from({length:steps + 1},(_,local)=>({page, local}));
       // A question before the worked example keeps the chart's own reveal sequence intact.
