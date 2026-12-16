@@ -57,7 +57,23 @@ window.fullLecturePlans = {
     challenges:[24,33], demos:[[2,1],[14,3],[19,6],[22,7],[31,11]]
   },
   12: {
-    total:50, sections:[[1,'出場時間と得点',[1,2,3,47,5,6]],[7,'回帰式・最小二乗法'],[14,'得点の予測',[14,15,48,49,50,16,17,18]],[19,'平均と直線・決定係数'],[23,'得点からアシストへ'],[27,'Excelと傾きの検定'],[30,'Excel 演習・NBA 495人'],[35,'回帰出力と答え合わせ'],[39,'自分のデータ'],[43,'期末対策とAL',[45,46,43,44]]],
+    total:55,
+    shortcuts:{
+      12:'残差と最小二乗法',17:'チャレンジ 1　予測式',18:'解説　5分の差',
+      20:'R² の計算',26:'実験　変数を替える',28:'チャレンジ 2　当てはまり',29:'解説　2本の比較',
+      50:'予測と実測',53:'t 分布で確かめる',
+      33:'Excel の入力範囲',34:'チャレンジ 3　回帰分析',35:'解説　出力の読み方',38:'6人と495人の比較',
+      55:'係数と P値の転記先'
+    },
+    core:[
+      [1,'6選手と回帰直線',[1,2,54,8,12,14,15,17,18]],
+      [19,'当てはまりと R²',[19,20,23,26,27,28,29]],
+      [48,'7人目の予測',[48,50]],
+      [52,'傾きの検定と P値',[52,53]],
+      [30,'Excel 実習 · 495人',[30,32,33,34,35,36,37,38]],
+      [43,'AL · 気温とアイスの支出',[43,55]]
+    ],
+    sections:[[1,'出場時間と得点',[1,2,3,47,5,6,54]],[7,'回帰式・最小二乗法'],[14,'得点の予測',[14,15,48,49,50,16,17,18]],[19,'平均と直線・決定係数'],[23,'得点からアシストへ'],[27,'R² を計算して比べる',[27,28,29]],[51,'Excelと傾きの検定',[51,52,53]],[30,'Excel 演習・NBA 495人'],[35,'回帰出力と答え合わせ'],[39,'自分のデータ'],[43,'期末対策とAL',[45,46,43,55,44]]],
     challenges:[17,28,34,45], demos:[[6,2],[12,6],[21,10],[26,11]]
   },
   13: {
@@ -78,8 +94,9 @@ window.completeLecture = (week, review) => {
     insertions.set(page, items);
   }
   const sequences = new Map((plan.reveals || []).map(sequence => [parseInt(sequence, 10), sequence]));
-  const sections = plan.sections.map(([first, title, order], i) => {
-    const end = (plan.sections[i+1]?.[0] || plan.total + 1) - 1;
+  const route = plan.core && !new URLSearchParams(location.search).has("extended") ? plan.core : plan.sections;
+  const sections = route.map(([first, title, order], i) => {
+    const end = (route[i+1]?.[0] || plan.total + 1) - 1;
     const items = [];
     const grouped = new Set();
     for (const page of order || Array.from({length:end-first+1},(_,j)=>first+j)) {

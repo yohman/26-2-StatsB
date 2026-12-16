@@ -954,3 +954,114 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-mystery {
   #stage .source-scene[data-week="12"].challenge > details[open] { grid-area:3/2/span 3; width:100%; align-self:center; }
   #stage .source-scene[data-week="12"].challenge:has(>details[open]) :is(ol,.exam-output) { font-size:clamp(1rem,min(1.65cqw,2.7vh),1.45rem); }
 }
+
+/* Week 12: read the same two sums in the simulation, exercise and key. */
+#stage .fit-pair { display:grid; gap:.55vh; width:min(100%,54rem); margin:auto; }
+#stage .fit-calc, #stage .fit-meter {
+  display:grid; grid-template-columns:22% minmax(0,1fr); align-items:center; text-align:left; column-gap:1em;
+}
+#stage .fit-calc>span:first-child { color:#415853; font-weight:520; }
+#stage .fit-bars { display:grid; gap:.58em; font-variant-numeric:tabular-nums; }
+#stage .fit-meter { grid-template-columns:22% 1fr 4em; font-size:.9em; }
+#stage .fit-meter div { height:.72em; background:#edf1f0; }
+#stage .fit-meter i { display:block; height:100%; background:#16695e; transform-origin:left; }
+#stage .fit-meter strong { color:#155e55; text-align:right; font-weight:600; }
+@media(prefers-reduced-motion:no-preference) {
+  #stage .fit-meter.shown i { animation:fit-growth .8s ease-out; }
+  @keyframes fit-growth { from { transform:scaleX(0); } }
+}
+#stage .source-scene[data-week="12"].fit-worked .source-equation { margin:0; font-size:clamp(1.2rem,min(2.7cqw,4.15vh),2.15rem); }
+#stage .source-scene[data-week="12"].fit-worked .fit-calc .source-equation { font-size:clamp(1rem,min(2.45cqw,3.85vh),1.95rem); }
+#stage .source-scene[data-week="12"].fit-worked .w12-caption { font-size:clamp(.94rem,min(1.75cqw,2.75vh),1.3rem); }
+#stage .source-scene[data-week="12"].fit-question .exam-output tbody td { font-size:1.33em; font-weight:570; }
+#stage .fit-question .exam-output tbody td:nth-child(2) { color:#216d65; }
+#stage .fit-question .exam-output tbody td:last-child { color:#a04b2a; }
+#stage .source-scene[data-week="12"].fit-question details[open] .reference .source-equation { font-size:clamp(1.02rem,2.22cqw,2.9rem); }
+#stage .source-scene[data-week="12"].fit-question details[open] .reference { padding:.8em .18em; }
+#stage .source-scene[data-week="12"].fit-question details[open] .reference small { font-size:.77em; }
+#stage .slope-read>.arc-step-2 { width:min(100%,50rem); }
+#stage .slope-read .exam-output tbody tr:nth-child(odd) { opacity:.52; }
+#stage .slope-read .exam-output tbody tr:nth-child(even) td:nth-child(2),
+#stage .coefficient-guide .exam-output tbody td:nth-child(2) { color:#175f53; background:#e3f2ed; font-weight:650; }
+#stage .slope-read:has(.arc-step-3.shown) .exam-output tbody tr:nth-child(2) td:last-child,
+#stage .slope-read:has(.arc-step-4.shown) .exam-output tbody tr:nth-child(4) td:last-child {
+  color:#903e20; background:#ffe7d6; font-weight:680;
+}
+#stage .source-scene[data-week="12"].slope-read .w12-caption { font-size:clamp(.9rem,min(1.7cqw,2.7vh),1.35rem); }
+#stage .source-scene[data-week="12"].coefficient-guide .exam-output { width:min(100%,36rem); }
+@media(max-width:680px) {
+  #stage .fit-calc { grid-template-columns:1fr; text-align:center; row-gap:.25em; }
+  #stage .fit-meter { grid-template-columns:6.5em 1fr 3.8em; font-size:.82em; column-gap:.4em; }
+  #stage .source-scene[data-week="12"].fit-question .exam-output tbody td { font-size:1.06em; }
+  #stage .slope-read .exam-output :is(th,td) { white-space:normal; }
+}
+
+/* Week 12 · keep the current chapter in reach during the lecture. */
+.topbar #week-label .chapter-menu {
+  display:block; width:auto; background:transparent; color:#355550; font:inherit; border:0; padding:.3em 0;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:43vw; cursor:pointer;
+}
+#toc.lecture-route footer { display:flex; flex-wrap:wrap; gap:.7em 1.6em; align-items:center; }
+#toc.lecture-route footer a { font-size:.86rem; background:none; padding:0; margin:0; color:#546662; text-decoration:none; }
+#toc.lecture-route footer a:first-child { color:#116756; font-weight:600; }
+#toc.lecture-route #toc-links h3 { font-weight:620; margin:.9em 0 .3em; color:#143733; }
+#toc.lecture-route #toc-links button { font-weight:450; padding-block:.42em; }
+#toc.lecture-route #toc-links button:hover { background:#ecf5f2; }
+
+#stage .axis-duet, #stage .al-map>div {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center;
+  gap:2vw; width:min(100%,58rem); margin-inline:auto;
+}
+#stage .axis-duet { margin-block:3vh; font-size:clamp(1.2rem,3cqw,2.7rem); font-weight:570; }
+#stage .axis-duet b { display:block; font:italic 1.9em Georgia,serif; margin-bottom:.15em; }
+#stage .axis-duet div:first-child, #stage .al-map strong:first-of-type, #stage .al-ranges span:nth-child(2) b { color:#176a60; }
+#stage .axis-duet div:last-child, #stage .al-map strong:last-child, #stage .al-ranges span:first-child b { color:#aa4b25; }
+#stage .axis-duet small { display:block; margin-top:.95em; font-size:.52em; font-weight:450; color:#526862; }
+#stage :is(.axis-duet,.al-map) i { color:#92a3a1; font-style:normal; }
+#stage .al-map { width:100%; margin:1.4vh auto; }
+#stage .al-map>div { grid-template-columns:3em 1fr auto 1.3fr; font-size:clamp(1rem,2.36cqw,2.1rem); padding-block:.58em; }
+#stage .al-map small { color:#556965; text-align:left; font-size:.65em; }
+#stage .al-map strong { font-weight:575; }
+#stage .al-map:has(.shown)>div:first-child { opacity:.5; }
+#stage .al-ranges { display:flex; flex-wrap:wrap; gap:.4em 2em; justify-content:center; align-items:center; }
+#stage .al-ranges b { font-size:1.48em; }
+#stage .al-transfer { width:min(100%,44rem); margin:1vh auto; }
+#stage .al-transfer .exam-output { width:100%; table-layout:fixed; }
+#stage .al-guide:has(.arc-step-3.shown) .al-transfer tbody tr:first-child { opacity:.46; }
+#stage .nba-setup { width:min(100%,55rem); margin:auto; font-size:.88em; }
+#stage .nba-setup summary { cursor:pointer; color:#355550; }
+body.course-viewport #stage .source-scene[data-week="12"]:is(.fit-worked,.al-guide,.slope-read,:has(.xl-picker)) { gap:.65vh; padding-block:1vh; }
+#stage .arc-test .arc-split svg { max-height:35vh; }
+#stage .arc-test .arc-step-3 .course-explore-link { margin-block:.12em; }
+#stage .source-scene[data-week="12"]:has(.xl-picker) .w12-caption { font-size:clamp(.95rem,min(1.75cqw,2.65vh),1.3rem); }
+#stage .al-guide .al-transfer table.exam-output tbody td { font-size:1.46em; font-weight:570; color:#155649; background:#e5f3ee; }
+#stage .al-guide .al-transfer table.exam-output tbody td:last-child { color:#97451f; background:#fff1e7; }
+#stage .al-guide:has(.arc-step-3.shown) .al-transfer table.exam-output tbody tr:last-child td:last-child { color:white; background:#a2471f; }
+#stage .arc-test .test-close { display:flex; gap:1em; align-items:center; justify-content:center; flex-wrap:wrap; }
+#stage .source-scene[data-week="12"].arc-test .arc-calc .source-equation { font-size:clamp(1rem,min(2.75cqw,3.55vh),2rem); }
+#stage .source-scene[data-week="12"].arc-test .w12-caption { font-size:clamp(.9rem,min(1.54cqw,2.36vh),1.2rem); margin-block:.16em; }
+#stage .source-scene[data-week="12"].arc-test .arc-calc { gap:.55vh; }
+#stage .source-scene[data-week="12"].arc-test .test-close a { padding:.38em .85em; margin:.15em; font-size:.84em; }
+#stage .mystery-estimate>div { display:flex; align-items:center; gap:.6em; }
+#stage .mystery-estimate small { font-size:.7em; width:4.2em; flex-shrink:0; }
+#stage .mystery-estimate>div:last-child { color:#176a60; }
+#stage .source-scene[data-week="12"] .mystery-estimate .source-equation { font-size:clamp(.85rem,1.9cqw,1.9rem); margin:0; }
+#stage .mystery-estimate .source-equation mjx-container[display] { padding:0!important; margin:0!important; }
+@media(min-width:760px) {
+  body.course-viewport #stage .source-scene[data-week="12"]:is(.w12-mystery,.arc-pivot,:has(.xl-work)) { padding-block:.55vh; gap:.4vh; }
+  #stage .w12-mystery .mystery-prompt :is(h2,h3,p) { margin-block:.22em; }
+  #stage .w12-mystery .mystery-minutes { margin:.48em auto; }
+  #stage .w12-mystery .mystery-minutes strong { font-size:min(9.8cqw,14vh); }
+  #stage .arc-pivot .w12-comparison-plot svg { max-height:48vh; }
+  #stage .source-scene[data-week="12"].arc-pivot .arc-bottom .source-equation { margin:0; font-size:min(2.6cqw,3.6vh); }
+}
+#toc.core-contents { width:min(54rem,94vw); max-height:94dvh; padding:1rem 1.6rem; background:white; }
+#toc.core-contents header { top:-1rem; padding:.15rem 0; background:white; z-index:1; }
+#toc.core-contents h2 { margin:0; font-size:1.3rem; }
+#toc.core-contents #toc-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1.5vh 1.5rem; }
+#toc.core-contents #toc-links button { margin:0; padding:.27em .45em; font-size:1rem; line-height:1.3; color:#526763; }
+#toc.core-contents #toc-links button span { width:2rem; font-size:.78rem; font-variant-numeric:tabular-nums; }
+#toc.core-contents #toc-links button:first-child { font-size:1.12rem; font-weight:640; color:#173732; }
+#toc.core-contents #toc-links button[aria-current=true] { color:#0e5147; }
+#toc.core-contents footer { margin-top:1em; padding-block:.5em; }
+#stage .slope-read>.arc-step-2 { margin-inline:auto; }

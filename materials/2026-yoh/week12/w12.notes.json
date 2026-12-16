@@ -7,7 +7,7 @@
       "title": "NBA · 6選手",
       "textbook": "",
       "ja": "冒頭は6人の写真だけ。話す内容は画面に出さない。1回目のプラスで名前と今季の平均、2回目で散布図へ。写真はNBA公式スタッツにリンク。次ページで得点についての問いを出す。",
-      "en": "The photos start scattered. The opening sizes and positions have no statistical meaning. Say the setup aloud. First reveal: names and season averages. Second reveal: move the photos into the scatterplot. The player links open NBA Stats in another tab. Advance to ask the scoring question on slide 2."
+      "en": "The photos start scattered. The opening sizes and positions have no statistical meaning. Say the setup aloud. First reveal: names and season averages. Second reveal: move the photos into the scatterplot. The player links open NBA Stats in another tab. Compare Luka and Jokić first."
     },
     {
       "page": 2,
@@ -97,15 +97,15 @@
       "page": 14,
       "title": "出場時間から得点を予測する式",
       "textbook": "191〜194",
-      "ja": "6人の最小二乗法による切片と傾きを代入。1分あたり約0.58点。",
-      "en": "The least-squares fit returned two numbers. Put the intercept in a and the slope in b. The slope is in points per minute. A positive slope alone tells us very little about how close the predictions are."
+      "ja": "6人の最小二乗法による切片と傾きを代入。1分あたり約0.58点。Excelの係数列から切片と傾きを読む。",
+      "en": "Find the coefficient column in the Excel output. Ignore the other columns for now. Put the intercept in a and the minutes coefficient in b. Read the slope as about 0.58 more predicted points per extra minute. How close will that line get to Rui?"
     },
     {
       "page": 15,
       "textbook": "191〜192（回帰式をx・yで表記）",
       "title": "八村塁 · 30.2分から、何を予測できる？",
-      "ja": "6選手から求めた得点とアシストの回帰式に、同じ出場時間 30.2 分を代入する。傾きに 30.2 をかけ、切片を足す。表示した係数で計算すると 25.89628 点と 3.78898 本。最後に小数第2位まで丸め、緑の予測値と赤の実測値を比べる。 八村選手は直線を求めた6人の一人。次は式を変えずに別の選手を予測する。",
-      "en": "Start with Rui’s 30.2 minutes per game. From the same six players we fit two lines, one for points and one for assists. Reveal their intercepts and slopes. Put 30.2 into both blue x positions. Multiply first, then add the intercept, keeping the minus sign for assists. With the displayed coefficients we get 25.89628 and 3.78898. Round at the end to 25.90 points and 3.79 assists. Trace the green dots on the two lines. Finally reveal Rui’s actual averages in red, 14.4 points and 1.7 assists. The lines describe these six players’ average patterns. They cannot tell us Rui’s exact numbers. Later, repeat both predictions with the league model. Rui was one of the six players who helped set both lines. Those differences are residuals. Now freeze the lines and try them on someone whose numbers we never used."
+      "ja": "6選手から求めた得点とアシストの回帰式に、同じ出場時間 30.2 分を代入する。傾きに 30.2 をかけ、切片を足す。表示した係数で計算すると 25.89628 点と 3.78898 本。最後に小数第2位まで丸め、緑の予測値と赤の実測値を比べる。 八村選手は直線を求めた6人の一人。",
+      "en": "Start with Rui’s 30.2 minutes per game. From the same six players we fit two lines, one for points and one for assists. Reveal their intercepts and slopes. Put 30.2 into both blue x positions. Multiply first, then add the intercept, keeping the minus sign for assists. With the displayed coefficients we get 25.89628 and 3.78898. Round at the end to 25.90 points and 3.79 assists. Trace the green dots on the two lines. Finally reveal Rui’s actual averages in red, 14.4 points and 1.7 assists. The lines describe these six players’ average patterns. They cannot tell us Rui’s exact numbers. Later, repeat both predictions with the league model. Rui was one of the six players who helped set both lines. Those differences are residuals."
     },
     {
       "page": 16,
@@ -160,8 +160,8 @@
       "page": 23,
       "title": "仲間の得点に、どう貢献した？",
       "textbook": "",
-      "ja": "選手と横軸を固定して縦軸を得点からアシストに変更する。直線も改めて求める。",
-      "en": "Keep their eyes on the dots. We have been counting a player’s own points. A player can also create a basket for a teammate. An assist credits the pass that leads directly to that basket. Pause. Advance once to move the dots. Keep the six x positions fixed and read the new vertical scale. Pause again before drawing a new line. We need R² to compare the fits across different units."
+      "ja": "横軸は固定。アシストの二乗和を使って69.0％を求め、8.1％と比較する。",
+      "en": "Keep each player’s minutes fixed while the vertical axis changes from scoring to assists. The same calculation now uses the assist totals. Excel gives 38.773 around the mean and 12.024 around the fitted line. That is 69.0% explained, compared with 8.1% for points. Open the live comparison next and switch Y to check both totals."
     },
     {
       "page": 24,
@@ -186,24 +186,24 @@
     },
     {
       "page": 27,
-      "title": "Excelで、予測したい列だけを替える",
-      "textbook": "190〜194",
-      "ja": "ExcelでYの入力範囲だけを替え、傾きと標準誤差を比較する。",
-      "en": "Change only Y. Keep minutes as X. Trace the minutes row across to the coefficient, standard error and P-value. The intercept is a different test."
+      "title": "得点を予測するなら、出場時間？　試投数？",
+      "textbook": "192〜194",
+      "ja": "得点を固定し、出場時間と試投数を比較する。分母が同じ理由を確認し、R²を順に計算する。",
+      "en": "Keep scoring on Y, just as we did in the simulation. Same six scores, same flat line, same green denominator. The minutes line leaves 255.914. The shot-attempts line leaves only 36.673. For each line, divide what remains by 278.513, then subtract from one. The longer bar shows the larger fraction explained. Now everyone will do this with two other predictors."
     },
     {
       "page": 28,
-      "title": "チャレンジ2　傾きは5％で有意か？",
-      "textbook": "190〜191・148〜150",
-      "ja": "傾きのP-値を選び、両側5％と1％で判定する。t値と臨界値の比較で検算する。",
-      "en": "Circle the relevant two cells. Compare each slope P-value to 0.05. Then change the significance level to 0.01 for assists. Check the five percent decisions with the t values. Both intercept P-values are distractors."
+      "title": "チャレンジ2　得点によく当てはまるのは？",
+      "textbook": "192〜194",
+      "ja": "リバウンド数とアシスト数で得点を予測し、それぞれの決定係数と比較の一文を求める。",
+      "en": "Give everyone six minutes. Keep the simulation closed. The six players and Y are unchanged. Each row is one fitted line. Write two substitutions, two percentages to one decimal place and one sentence comparing the fits. If needed, open the formula. Hold the result until everyone has both numbers."
     },
     {
       "page": 29,
-      "title": "「出場時間」の行で判定する",
-      "textbook": "190〜191・148〜150",
-      "ja": "出場時間の行を読み、5％での判定をt分布の図と比較する。アシストでも1％では棄却できない。",
-      "en": "Read the P-value on the minutes row. Scoring stays inside the five percent cutoffs. Assists crosses the right cutoff. Its p-value is below 0.05 but above 0.01. The graph stays at five percent. Treat the tests as practice because we selected the six players and compared outcomes."
+      "title": "得点のばらつきを、何％説明できた？",
+      "textbook": "192〜194",
+      "ja": "分母を固定し、分子だけを入れ替える。2.3％と18.1％を比較し、どちらも説明できない部分が大きいことを確認する。",
+      "en": "Read the first fraction from the bottom up. Rebounds explain 2.3% of the variation in scoring. Now change the numerator. Assists explain 18.1%. Both bars start at zero on the same scale. Assists fit better here, though most variation remains. Direction matters. Earlier we predicted assists from minutes. Here we predicted scoring from assists."
     },
     {
       "page": 30,
@@ -230,8 +230,8 @@
       "page": 33,
       "title": "回帰分析では、先に Y を選ぶ",
       "textbook": "191〜192",
-      "ja": "見出しを含むY範囲とX範囲を指定し、ラベルをチェックする。",
-      "en": "Select Regression. Read the dialog from the top. Y is what we want to predict, so point to scoring first. X is minutes. Both columns include row 7, so check Labels. Leave Constant is Zero off. Send the output to a new worksheet and call it 得点. A count of 494 usually means you checked Labels after selecting only numeric rows."
+      "ja": "見出しを含むY範囲とX範囲を指定し、ラベルをチェックする。Y列だけを変更し、拾う数値の場所を復習する。",
+      "en": "Select Regression. Read the dialog from the top. Y is what we want to predict, so point to scoring first. X is minutes. Both columns include row 7, so check Labels. Leave Constant is Zero off. Send the output to a new worksheet and call it 得点. A count of 494 usually means you checked Labels after selecting only numeric rows. Repeat with assists in E. Find R Square and Adjusted R Square in regression statistics, then read across the minutes row for the slope, t and P-value. The workbook asks for the ordinary R Square."
     },
     {
       "page": 34,
@@ -266,7 +266,7 @@
       "title": "6人から495人へ。結論は変わった？",
       "textbook": "192〜195",
       "ja": "対象が変われば当てはまりも変わる。人数の増加だけで結果は説明できない。",
-      "en": "Show the original six on axes starting at zero. They are bunched on the right. Let the other 489 players appear, then refit the lines. Points now fit better. The range of minutes widened from 27–36.5 to 1–37, and the mix of roles changed. More observations alone cannot explain the reversal. This is the same dated snapshot with the six included, not an independent validation set."
+      "en": "Show the original six on axes starting at zero. They are bunched on the right. Let the other 489 players appear, then refit the lines. Points now fit better. The range of minutes widened from 27–36.5 to 1–37, and the mix of roles changed. More observations alone cannot explain the reversal. This is the same dated snapshot with the six included, not an independent validation set. For the AL, replace one player per row with one month per row. Keep the same workflow."
     },
     {
       "page": 39,
@@ -293,15 +293,15 @@
       "page": 42,
       "title": "1人の記録が変わったら？",
       "textbook": "190〜195",
-      "ja": "Jokićの得点を仮に変更し、6人の結果が1人にどれほど左右されるか確かめる。",
-      "en": "Optional sensitivity check. Move only Jokić to Luka’s scoring level and record the new slope, R² and p-value. Reset to the original data. If time permits, add a single hypothetical outlier in the output lab. Small datasets can be sensitive to one player."
+      "ja": "Jokićの得点を仮に変更し、6人の結果が1人にどれほど左右されるか確かめる。最後に495人の回帰出力に戻る。",
+      "en": "Optional sensitivity check. Move only Jokić to Luka’s scoring level and record the new slope, R² and p-value. Reset to the original data. If time permits, add a single hypothetical outlier in the output lab. Small datasets can be sensitive to one player. Return to the 495-player data for the exam-style task. This time assists are X. Change the slope row you read accordingly."
     },
     {
       "page": 43,
-      "title": "ALでも、同じ順番で読む",
-      "textbook": "189〜196",
-      "ja": "課題のデータで散布図、回帰式、決定係数とp値、解釈の範囲を確認する。",
-      "en": "Move from NBA data to the monthly temperature and household spending data in the assigned AL workbook. Name the predictor and outcome, run the regression, then use the coefficient and P-value on the predictor row."
+      "title": "AL　暑い月ほど、アイスにお金を使う？",
+      "textbook": "191〜192",
+      "ja": "NBAの選手を月に置き換える。J6とJ7に変数名を記入し、見出しを含めた入力範囲とラベルを確認。",
+      "en": "Open the blank AL workbook. One row now represents a month. Have students read J5 and identify Y and X before revealing the labels. Write their names in J6 and J7. Run Data Analysis, Regression. Select Y first, D6:D18, then X, E6:E18. Include row 6, tick Labels and leave the intercept free. Check for 12 observations."
     },
     {
       "page": 44,
@@ -335,8 +335,8 @@
       "page": 48,
       "title": "7人目の選手を予測しよう",
       "textbook": "191〜192",
-      "ja": "6人の式はそのまま。7人目の平均出場時間だけを伝え、得点とアシストを予想させる。",
-      "en": "Rui helped determine both lines. This player did not. Cover the name and the two results. All we get is 32.8 minutes per game, within the range we saw for the six. Have everyone write two predictions for this player’s season averages. Leave the six-player equations alone. We are comparing players, not predicting a particular night or the effect of giving someone extra minutes."
+      "ja": "Xを出場時間に戻し、6人の式で7人目の得点とアシストを予測する。",
+      "en": "Now reset X to minutes. A good fit for six players doesn’t guarantee a good prediction for a seventh. Write down the two predictions at 32.8 minutes before revealing the player. The scoring line gives 27.40 points, the assists line 5.43."
     },
     {
       "page": 49,
@@ -350,7 +350,42 @@
       "title": "7人目 · 予測と実測を比べる",
       "textbook": "191〜192",
       "ja": "選手名、得点、アシストの順に見せる。実測値から予測値を引く。別の選手1人だけでは、モデル全体の良し悪しは決められない。",
-      "en": "First reveal the mystery player. His first 20 games in our December 14 snapshot are row 65 of the workbook. Reveal his points, then his assists. Actual minus predicted gives −9.70 points and +1.07 assists. Those are prediction errors on a new player. Even inside the original range of minutes, predictions can miss. One player cannot establish how well the equations work across the league. Now push the scoring line outside our observed range. What happens at zero minutes?"
+      "en": "First reveal the mystery player. His first 20 games in our December 14 snapshot are row 65 of the workbook. Reveal his points, then his assists. Actual minus predicted gives −9.70 points and +1.07 assists. Those are prediction errors on a new player. Even inside the original range of minutes, predictions can miss. One player cannot establish how well the equations work across the league. Even the better-fitting model missed. Our next question concerns the slope itself."
+    },
+    {
+      "page": 51,
+      "title": "当てはまりと、傾きの検定は別の問い",
+      "textbook": "190〜194",
+      "ja": "Xを出場時間に戻し、標本の当てはまりと母回帰係数の検定を区別する。",
+      "en": "Reset X to minutes. Run the two original regressions again. R squared described how well those lines fit these six players. Last week we asked what could happen by chance. Even if the population slope were zero, a fitted sample line could still tilt. Is the observed slope surprising relative to its uncertainty? Treat the selected players as a worked example of the procedure, not a random league sample."
+    },
+    {
+      "page": 52,
+      "title": "傾きが 0 なら、この結果は珍しい？",
+      "textbook": "190〜191・148〜150",
+      "ja": "β、帰無仮説、対立仮説、5％の基準、P値の意味を確認してから、Excelの出場時間の行を読む。",
+      "en": "The null says the population slope is zero. Choose a two-sided 5% test before looking at the output. Under that null and the regression assumptions, the p-value is the chance of a t statistic at least as far from zero in either direction. It is not the probability that the null is true. Reveal the minutes rows. Ignore the intercept. Compare 0.5843 to 0.05 for points, then 0.0406 to 0.05 for assists. Excel supplies those values. We can check both decisions on the t curve."
+    },
+    {
+      "page": 53,
+      "title": "同じ判定を、t 分布で確かめる",
+      "textbook": "190〜191・148〜150",
+      "ja": "傾きを標準誤差で割る。自由度4の両側5％の境界は ±2.776。得点の t は内側、アシストは外側。P値と判定が一致する。",
+      "en": "Divide the estimated slope by its standard error to measure its distance from zero. We fitted an intercept and a slope, leaving four degrees of freedom. The two-sided 5% cutoff uses the 0.025 column of the t table. For points, 0.594 sits inside the cutoffs. For assists, 2.983 lands in the right tail. These are the same decisions Excel gave us with the two P-values. We picked six high-profile players. Let’s see what happens when we include the whole worksheet."
+    },
+    {
+      "page": 54,
+      "title": "出場時間から、得点を予測する",
+      "textbook": "191〜192・195",
+      "ja": "選手1人につき1組のデータ。起用の理由を考え、相関と因果を分ける。",
+      "en": "One row is one player. Minutes go on X. Points are the Y we want to predict. Regression gives our question a direction. Even if minutes and points move together, a coach may give a stronger scorer more playing time. A difference between players is not the effect of giving a player another minute. Let’s build the line."
+    },
+    {
+      "page": 55,
+      "title": "AL　Excel のどの数字を写す？",
+      "textbook": "148〜150・190〜192",
+      "ja": "観測数を確認し、切片と気温の行からそれぞれ係数とP値を転記する。傾きの符号と有意性を区別する。",
+      "en": "Check that they have 12 observations. The cell addresses on screen are destinations. Copy the intercept coefficient and its own P-value to J11 and K11. Copy the temperature coefficient and its P-value to J12 and K12. For the substantive question read the sign of the temperature slope, then compare K12 to the chosen significance level. A significant slope would not establish that temperature alone caused the change. Leave all calculated values to the class."
     }
   ]
 }

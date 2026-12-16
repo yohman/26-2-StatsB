@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-r2-2':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-core-4':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-r2-2':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-core-4':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -80,7 +80,9 @@
     const count = (counts.get(key) || 0) + 1;
     counts.set(key,count); IDs.set(slide,{key:key+':'+count,page:i+1});
   });
-  const layoutKey = 'statsb:slide-organizer:v1:'+week;
+  const lectureRoute = plan?.core && !reviewMode && !activityView;
+  const coreRoute = lectureRoute && !params.has('extended');
+  const layoutKey = 'statsb:slide-organizer:v1:'+week+(coreRoute ? ':core' : '');
   function reindex() {
     originalPages.clear();
     slides.forEach((slide,i) => (slide.pages || (slide.sourcePage ? [slide.sourcePage] : [])).forEach(page=>originalPages.set(page,i)));
@@ -900,6 +902,10 @@
     updateReveal();
     if (fullViewport) stageWrap.scrollTop = 0;
     $('#page').value = index + 1;
+    if (lectureRoute) {
+      $('#week-label button').textContent = 'W' + weekNumber + '   ·   ' + slide.section + '   ▾';
+      updateRouteLink();
+    }
     $('#first').disabled = $('#prev').disabled = index === 0;
     $('#last').disabled = index === slides.length - 1;
     $('#next').disabled = index === slides.length - 1 && !stepCount;
@@ -923,7 +929,7 @@
   function go(to) {
     if (guard.open) return;
     const target = Math.min(slides.length - 1, Math.max(0, Math.trunc(to) || 0));
-    if (slides[index].challenge && target > index) {
+    if (slides[index].challenge && target > index && (!lectureRoute || target === index+1)) {
       guard.returnValue = 'stay';
       guard.addEventListener('close', () => {
         if (guard.returnValue === 'show') {
@@ -968,8 +974,38 @@
     return;
   }
 
+  if (lectureRoute) {
+    const chapters = document.createElement('button');
+    chapters.className = 'chapter-menu';
+    chapters.setAttribute('aria-haspopup','dialog');
+    chapters.onclick = () => toc.showModal();
+    $('#week-label').replaceChildren(chapters);
+    toc.classList.add('lecture-route');
+    toc.classList.toggle('core-contents', coreRoute);
+  }
+
+  let updateRouteLink;
   function rebuildContents() {
   $('#toc-links').replaceChildren();
+  if (lectureRoute) {
+    const changeRoute = document.createElement('a');
+    changeRoute.className = 'lecture-view-link';
+    changeRoute.textContent = coreRoute ? '補足も見る　追加例・自由演習・期末対策 ↗' : '本編に戻る ↗';
+    updateRouteLink = () => {
+      const dest = new URL(location.href);
+      const source = slides[index].original;
+      const corePages = plan.core.flatMap(section => section[2]);
+      const extendedPages = lesson.sections.flatMap(section => section.items.flatMap(item => item.pages));
+      const nearest = extendedPages.slice(0,extendedPages.indexOf(source)+1).reverse().find(n=>corePages.includes(n));
+      dest.searchParams.delete('page');
+      dest.searchParams.set('source',coreRoute ? source : nearest || 1);
+      if (coreRoute) dest.searchParams.set('extended','1');
+      else dest.searchParams.delete('extended');
+      changeRoute.href = dest.href;
+    };
+    $('#toc footer .lecture-view-link')?.remove();
+    $('#toc footer').prepend(changeRoute);
+  }
   if (plan) {
     const switchView = document.createElement('a');
     const destination = new URL(location.href);
@@ -980,11 +1016,37 @@
     switchView.href = destination.href;
     switchView.className = 'lecture-view-link';
     switchView.textContent = reviewMode ? '本編を見る / Full lecture' : '操作・復習だけを見る / Interactive review';
-    $('#toc-links').append(switchView);
+    if (lectureRoute) {
+      $('#toc footer .review-link')?.remove();
+      switchView.classList.add('review-link');
+      destination.searchParams.delete('source');
+      switchView.href = destination.href;
+      $('#toc footer').append(switchView);
+    } else $('#toc-links').append(switchView);
   }
 
-  let lastSection;
+  const chapters = $('#toc-links');
+  let lastSection, group = chapters;
   slides.forEach((slide,i) => {
+    if (coreRoute) {
+      const first = lastSection !== slide.section;
+      if (first) {
+        group = document.createElement('div');
+        chapters.append(group);
+        lastSection = slide.section;
+      }
+      const label = first ? slide.section : plan.shortcuts[slide.original];
+      if (!label) return;
+      const button = document.createElement('button');
+      button.dataset.page = i;
+      button.title = slide.title;
+      const num = document.createElement('span');
+      num.textContent = String(i + 1).padStart(2,'0');
+      button.append(num,label);
+      button.onclick = () => { toc.close(); go(i); };
+      group.append(button);
+      return;
+    }
     if (slide.section === lastSection && !slide.challenge && !slide.exercises?.length && !slide.anchor) return;
     if (slide.section !== lastSection) {
       const heading = document.createElement('h3');
@@ -1014,6 +1076,7 @@
       url.searchParams.set('week',week);
       url.searchParams.set('p','');
       url.searchParams.set('thumb','1');
+      if (params.has('extended')) url.searchParams.set('extended','1');
       url.searchParams.set('page',IDs.get(slide).page);
       return url.href;
     };
