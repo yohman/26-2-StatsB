@@ -553,7 +553,7 @@ function assignmentTabs(week) {
   const panels = items.map((item, index) => {
     if (week.week === 12 && item.type === 'data') {
       const lesson = 'materials/2026-yoh/shared/course-slides.html?week=12&amp;source=30' + (new URLSearchParams(location.search).has('p') ? '&amp;p=' : '');
-      return `<div class="activity-panel" role="tabpanel" id="week-12-panel-${index}" aria-labelledby="week-12-tab-${index}"${index ? ' hidden' : ''}><h4>${bilingual('Can minutes predict scoring or assists better?','出場時間から予測しやすいのは、得点？ アシスト？')}</h4><p class="activity-description">${bilingual('Compare the six players from class with all 495 using two regressions in desktop Excel.','デスクトップ版 Excel で495人の回帰分析を2回行い、講義の6人の結果と比べよう。')}</p><div class="activity-actions"><a class="slide-preview-button" download href="${encodeHref(item.href)}">${bilingual('Download NBA workbook ↓','NBA 演習ファイル ↓')}</a><a class="file-button" href="${lesson}">${bilingual('Excel walkthrough ↗','Excel の手順を見る ↗')}</a></div></div>`;
+      return `<div class="activity-panel" role="tabpanel" id="week-12-panel-${index}" aria-labelledby="week-12-tab-${index}"${index ? ' hidden' : ''}><h4>${bilingual('Can minutes predict scoring or assists better?','出場時間から予測しやすいのは、得点？ アシスト？')}</h4><p class="activity-description">${bilingual('Compare the six players from class with all 495 using two regressions in desktop Excel.','デスクトップ版 Excel で495人の回帰分析を2回行い、講義の6人の結果と比べよう。')}</p><div class="activity-actions"><a class="slide-preview-button" download href="${encodeHref(item.href)}">${bilingual('Download NBA workbook ↓','NBA 演習ファイル ↓')}</a><a class="file-button" href="materials/2026-yoh/week12/excel.html" target="_blank" rel="noopener">${bilingual('Excel tutorial ↗','Excel の手順を見る ↗')}</a><a class="file-button" href="${lesson}">${bilingual('Lecture slides','講義スライド')}</a></div></div>`;
     }
     if (item.type === 'live-runner') return `<div class="activity-panel" role="tabpanel" id="week-${week.week}-panel-${index}" aria-labelledby="week-${week.week}-tab-${index}"${index === 0 ? '' : ' hidden'}>${runnerLaunch(item)}<p class="activity-description">${bilingual('Open the game and enter your teacher’s class word for one scored run. We’ll draw five scores to practice confidence intervals.','ゲームを開いて、先生の合言葉で本番に1回挑戦。5人分の得点を無作為に選び、信頼区間を求めます。')}</p><div class="activity-actions"><a class="slide-preview-button" href="${escapeHtml(item.href)}?view=teacher" target="_blank" rel="noopener">${bilingual('Teacher dashboard','先生用ダッシュボード')}</a></div></div>`;
     if (item.type === 'quiz' && examWeeks.includes(week.week)) {
@@ -713,6 +713,7 @@ function renderAgenda(weeks) {
     'w11-quiz': 'week-11-tab-0',
     'w11-practice': 'week-11-tab-1',
     'w11-al': 'week-11-tab-2',
+    'w12-nba': 'week-12-tab-0',
     'w12-quiz': 'week-12-tab-1',
     'w12-al': 'week-12-tab-2'
   };

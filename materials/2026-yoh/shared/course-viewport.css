@@ -1340,3 +1340,6 @@ body.course-viewport #stage .source-scene[data-week="12"].pv-compare {
   #stage .pv-outcome span { display:block; }
   #stage .pv-result strong { font-size:clamp(1.8rem,7.6cqw,2.55rem); }
 }
+#stage .w12-lab .xl-links { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.45em 1.25em; }
+#stage .w12-lab .xl-links a.xl-guide { color:var(--min); font-size:.9em; font-weight:520; text-decoration:none; }
+#stage .w12-lab .xl-links a.xl-guide:hover { text-decoration:underline; }
