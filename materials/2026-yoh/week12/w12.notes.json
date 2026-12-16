@@ -393,6 +393,13 @@
       "textbook": "p.148〜150・190〜194",
       "ja": "10分間の個人ワーク。問1は出場時間からアシスト数を予測し、傾きを検定する。問2は同じ12人の得点を使って当てはまりを比べる。",
       "en": "Give everyone ten minutes, seven for the Excel output and three for the comparison. These are twelve players from our workbook. Keep assists on the vertical axis and change only the predictor. After they finish, open 答え合わせ and reveal one step at a time. Have students point to the slope row, then the intercept row. In the AL they will need both coefficients and both P-values."
+    },
+    {
+      "page": 57,
+      "title": "どちらも右上がり。なぜ判定が違う？",
+      "textbook": "148〜150・190〜191",
+      "ja": "得点とアシストの両方で、母集団の傾きが0だと仮定する。今回と同じかそれ以上に絶対値の大きい t 値が出る確率は、得点が58.43％、アシストが4.06％。5％水準でアシストだけが棄却域に入る。単位の違う傾きそのものではなく、それぞれの標準誤差に対する大きさを比べる。",
+      "en": "Both lines go up. Now imagine that each population line is actually flat. Under that assumption and the regression model, how often would a sample give us a t statistic at least this far from zero in either direction? For points, 58.43% of the time. That is quite common, so we cannot rule out a flat line at 5%. We have not proved it is flat. For assists, only 4.06% of the time. That falls below our 5% threshold, so we reject a zero slope for assists. Neither percentage is the probability that the hypothesis is true. Look back at the plots. Minutes explained 8.1% of the variation in points and 69.0% in assists for these six players. The slopes look similar numerically, but points and assists have different units. Compare each slope with its own standard error. The points slope is smaller than one standard error. The assists slope is nearly three. That is the comparison the t statistic makes. We chose these six players, so this is a classroom illustration, not a conclusion about the whole NBA or the effect of giving someone more minutes."
     }
   ]
 }
