@@ -982,7 +982,7 @@ body.course-viewport #stage .source-scene[data-week="12"].w12-mystery {
 #stage .slope-read>.arc-step-2 { width:min(100%,50rem); }
 #stage .slope-read .exam-output tbody tr:nth-child(odd) { opacity:.52; }
 #stage .slope-read .exam-output tbody tr:nth-child(even) td:nth-child(2),
-#stage .coefficient-guide .exam-output tbody td:nth-child(2) { color:#175f53; background:#e3f2ed; font-weight:650; }
+#stage .coefficient-guide .w12-fit-output .exam-output tbody td:nth-child(2) { color:#175f53; background:#e3f2ed; font-weight:650; }
 #stage .slope-read:has(.arc-step-3.shown) .exam-output tbody tr:nth-child(2) td:last-child,
 #stage .slope-read:has(.arc-step-4.shown) .exam-output tbody tr:nth-child(4) td:last-child {
   color:#903e20; background:#ffe7d6; font-weight:680;
@@ -1065,3 +1065,92 @@ body.course-viewport #stage .source-scene[data-week="12"]:is(.fit-worked,.al-gui
 #toc.core-contents #toc-links button[aria-current=true] { color:#0e5147; }
 #toc.core-contents footer { margin-top:1em; padding-block:.5em; }
 #stage .slope-read>.arc-step-2 { margin-inline:auto; }
+
+/* Week 12 · one player's actual value and the value on the line. */
+#stage .w12-index, #stage .w12-index>span { display:flex; align-items:center; justify-content:center; gap:.38em; }
+#stage .w12-index { gap:2em; font-size:clamp(.9rem,1.7cqw,1.45rem); }
+#stage .w12-index svg { width:2.4em; height:2.4em; }
+#stage .w12-index>span+span { color:#626e73; }
+#stage .w12-read-equation {
+  width:min(100%,68rem); margin:.8vh auto 0; display:grid; grid-template-columns:1fr auto 1fr;
+  align-items:center; text-align:center;
+}
+#stage .w12-read-equation :is(.w12-actual,.w12-fitted) { font-size:clamp(.95rem,1.9cqw,1.6rem); }
+#stage .w12-read-equation small { display:block; color:#647471; font-size:.66em; margin-bottom:.65em; }
+#stage .w12-read-equation strong { display:block; font-size:1.38em; margin-top:.1em; }
+#stage .w12-read-equation .w12-actual { margin-right:5cqw; align-self:start; }
+#stage .w12-read-equation .w12-fitted { margin-left:5cqw; align-self:end; }
+#stage .w12-read-equation:has(.w12-actual.shown) .yi-observed, #stage .w12-actual { color:#a04b2a; }
+#stage .w12-read-equation:has(.w12-fitted.shown) .yi-fitted, #stage .w12-fitted { color:#176a60; }
+#stage .source-scene[data-week="12"].w12-parts .w12-equation .source-equation { overflow:visible; }
+#stage .w12-read-equation :is(.yi-observed,.yi-fitted) { position:relative; }
+#stage .w12-read-equation:has(.w12-actual.shown) .yi-observed::before,
+#stage .w12-read-equation:has(.w12-fitted.shown) .yi-fitted::after {
+  content:""; position:absolute; top:55%; width:min(6cqw,5rem); border-top:2px solid currentColor; opacity:.72;
+}
+#stage .w12-read-equation .yi-observed::before { right:calc(100% + .23em); }
+#stage .w12-read-equation .yi-fitted::after { left:calc(100% + .3em); width:calc(50% + min(16cqw,13rem))!important; }
+#stage .source-scene[data-week="12"].w12-parts .w12-index-note { margin:.3em auto; color:#526662; font-size:clamp(.88rem,1.63cqw,1.32rem); }
+#stage .source-scene[data-week="12"].w12-parts .w12-term { text-align:center; }
+@media(max-width:760px) {
+  #stage .w12-index { gap:.8em; flex-wrap:wrap; }
+  #stage .w12-read-equation { grid-template-columns:1fr 1fr; gap:1rem .2rem; }
+  #stage .w12-read-equation .w12-equation { grid-area:1/1/2/3; }
+  #stage .w12-read-equation :is(.w12-actual,.w12-fitted) { margin:0; align-self:start; font-size:clamp(.78rem,3.2vw,1.12rem); }
+  #stage .w12-read-equation .yi-observed::before, #stage .w12-read-equation .yi-fitted::after { display:none; }
+  #stage .w12-index-note span { display:block; }
+}
+
+/* Follow the same six observations from the worksheet into the equation. */
+#stage .w12-fit-route {
+  display:grid; grid-template-columns:minmax(0,34fr) auto minmax(0,60fr);
+  align-items:center; gap:1.6cqw; width:min(100%,65rem); margin-inline:auto;
+}
+#stage .w12-fit-route>span { color:#718884; font-size:1.75em; }
+#stage .source-scene[data-week="12"].coefficient-guide .raw-six :is(th,td) {
+  font-size:clamp(.83rem,min(1.42cqw,2.45vh),1.15rem); padding:.18em .32em;
+}
+#stage .w12-fit-output { text-align:center; }
+#stage .source-scene[data-week="12"].w12-exam table.exam-output:has(th:nth-child(2)):not(:has(th:nth-child(3))) { width:min(100%,25rem); }
+
+#stage .coefficient-guide:has(.w12-fit-sub .arc-step-2.shown) .w12-fit-output tbody tr:first-child td:nth-child(2) { color:#176a60; background:#d9eee8; }
+#stage .coefficient-guide:has(.w12-fit-sub .arc-step-3.shown) .w12-fit-output tbody tr:last-child td:nth-child(2) { color:#a04b2a; background:#ffeadb; }
+#stage .source-scene[data-week="12"].coefficient-guide .w12-fit-sub .source-equation { font-size:clamp(1.35rem,min(3.7cqw,6vh),3.6rem); margin:0; }
+#stage .w12-fit-sub { width:100%; }
+#stage .source-scene[data-week="12"] table :is(td,th) rt { font-size:.48em; font-weight:400; }
+@media(max-width:800px) {
+  #stage .w12-fit-route { grid-template-columns:1fr; gap:.25rem; }
+  #stage .w12-fit-route>span { transform:rotate(90deg); line-height:1; justify-self:center; }
+  #stage .w12-fit-output .arc-sequence { overflow-x:auto; }
+}
+
+/* Week 12: separate a worked answer from the question that follows. */
+#stage .source-scene[data-week="12"] .w12-answer-label {
+  display:block; font-size:clamp(.88rem,1.32cqw,1.12rem); color:#53716d; font-weight:500; margin-bottom:.43em;
+}
+#stage .w12-turn, #stage .source-scene.show-topic > :not(.w12-turn) { display:none; }
+body.course-viewport #stage .source-scene[data-week="12"].show-topic { justify-content:safe center; }
+#stage .source-scene.show-topic .w12-turn {
+  display:flex; align-items:center; justify-content:center; gap:6cqw; margin:auto; width:100%; text-align:left;
+}
+#stage .w12-turn .w12-turn-symbol {
+  color:#14695d; font:italic 500 clamp(6rem,min(21cqw,37vh),18rem)/1 Georgia,serif; letter-spacing:-.075em;
+}
+#stage .slope-read .w12-turn .w12-turn-symbol { font-family:"Times New Roman",serif; font-size:clamp(5rem,min(14cqw,26vh),12rem); color:#a44920; white-space:nowrap; }
+#stage .source-scene[data-week="12"] .w12-turn h2 {
+  color:#172724; font-size:clamp(1.6rem,min(5cqw,8vh),4.8rem); line-height:1.28;
+  text-align:left; margin:.28em 0 .46em; font-weight:670; letter-spacing:-.04em;
+}
+#stage .source-scene[data-week="12"] .w12-turn :is(p,small) {
+  display:block; color:#576a67; font-size:clamp(.94rem,1.75cqw,1.54rem); line-height:1.65;
+  margin:0; font-weight:420; text-align:left;
+}
+#stage .w12-turn em { font-style:normal; font-weight:600; color:#16695e; }
+#stage .w12-turn em + br + em { color:#a44920; }
+@media(max-width:740px) {
+  #stage .source-scene.show-topic .w12-turn { flex-direction:column; align-items:flex-start; gap:2rem; width:fit-content; max-width:100%; }
+}
+
+@media(min-width:761px) and (max-height:780px) {
+  body.course-viewport #stage .source-scene[data-week="12"].w12-parts { padding-block:.5vh; gap:.4vh; }
+}

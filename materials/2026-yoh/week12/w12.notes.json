@@ -54,9 +54,9 @@
     {
       "page": 8,
       "textbook": "191〜192（係数解釈の再掲）",
-      "title": "a、b、u は何を表す？",
-      "ja": "切片、傾き、誤差を順に開く。推定後の残差は八村選手で確認。",
-      "en": "Start with the height of the line at zero minutes. Next read the slope in points per extra minute. Finally add the error term. Once we have fitted a line, the vertical difference we can measure is the residual."
+      "title": "ルカの得点、実測と予測",
+      "ja": "下付きの i は選手の番号。1人目のルカは平均36.5分出場し、実際には35.9点。6人の回帰直線による予測は約29.55点。最後に切片、傾き、誤差を説明する。",
+      "en": "Read y sub i, ワイ・アイ. The little i tells us which player we mean. Luka is player one and Wemby is player two. Follow the ones for Luka. His x is 36.5 minutes per game. First reveal his actual average, 35.9 points. Now read y hat sub i. The hat tells us this number comes from the fitted line. At 36.5 minutes the line for our six players predicts about 29.55 points. Same player, two different numbers. Read a as the intercept and b as the change in predicted points per minute. The model error is u. The gap we can measure after fitting the line is the residual. Luka scored about 6.35 points more than predicted."
     },
     {
       "page": 9,
@@ -95,10 +95,10 @@
     },
     {
       "page": 14,
-      "title": "出場時間から得点を予測する式",
+      "title": "6人に最もよく合う直線の式は？",
       "textbook": "191〜194",
-      "ja": "6人の最小二乗法による切片と傾きを代入。1分あたり約0.58点。Excelの係数列から切片と傾きを読む。",
-      "en": "Find the coefficient column in the Excel output. Ignore the other columns for now. Put the intercept in a and the minutes coefficient in b. Read the slope as about 0.58 more predicted points per extra minute. How close will that line get to Rui?"
+      "ja": "6人分のずれの二乗和が最小になる直線を求めた結果が右の表。係数の列から切片と傾きを順に読む。",
+      "en": "We just chose a line by making the total squared error as small as possible. I have already fitted that line using these six pairs of minutes and points. Here is an excerpt from the result. Read 抜粋 as bassui. Focus on the coefficient column, 係数, keisū. The intercept row, 切片, seppen, gives 8.3984 for a. The minutes row gives 0.5794 for b. We will run the analysis ourselves in Excel later."
     },
     {
       "page": 15,
@@ -116,24 +116,24 @@
     },
     {
       "page": 17,
-      "title": "チャレンジ1　Excelの表から式を作る",
+      "title": "チャレンジ1　表から予測式を作る",
       "textbook": "191〜192",
-      "ja": "まず表だけで変数、係数、傾きの意味を答える。最後に5分差を計算する。",
-      "en": "Give students six minutes. Cover the earlier formula. Have everyone write down the outcome and predictor, read the two coefficients, then interpret a one-minute increase. Finish with the five-minute difference. Open やってみよう only after they have written their answers and check the line at 30 and 35 minutes."
+      "ja": "Excelの操作は不要。紙と電卓で解く。まず表だけで変数、係数、傾きの意味を答える。30分と35分の予測得点をそれぞれ求め、差を計算する。",
+      "en": "Imagine you are given this regression table on the exam. All you need is the table and a calculator. How many more points does the line predict for a player averaging 35 minutes compared with one averaging 30? Give everyone six minutes to identify the variables, build the equation and explain the slope before predicting both scores and subtracting. Then open the exploration to check the predictions."
     },
     {
       "page": 18,
       "textbook": "191〜192（回帰式をx・yで表記）",
       "title": "「係数」の列から、1分あたりの差を読む",
-      "ja": "YとXを確認し、係数を式に移す。傾きの単位を説明してから、5分差を図と計算で確認する。",
-      "en": "Point to Y, then X. Read the coefficients, skipping the standard errors. One more minute corresponds to 0.5794 more predicted points. Move along the graph from 30 to 35. The rise is 0.5794 times five, or 2.90 points rounded. This is a comparison of predictions, not a guaranteed effect of extra playing time."
+      "ja": "係数を式に移し、30分と35分の予測得点を順に求める。丸める前の値で差を計算し、最後に切片が消えるので傾き×5分でも求められることを示す。",
+      "en": "Read the two coefficients. One more minute corresponds to 0.5794 more predicted points. Substitute 30, then 35. The line predicts 25.78 and 28.68 points. Subtract the unrounded values to get 2.897, about 2.90 points. Now show the shortcut. The same intercept cancels, so we only need the slope times five. This is a difference in predictions, not a guarantee of extra points."
     },
     {
       "page": 19,
       "title": "出場時間を使うと、得点の予測はよくなる？",
       "textbook": "192〜194",
-      "ja": "水平線から回帰直線に変わると、八村塁のずれは小さく、カリーのずれは大きくなる。全体での改善をどう測るか。",
-      "en": "Hide the minutes column. If I have to give all six players one prediction, the mean gives the smallest total squared error. Everyone gets 27.13, so the line is flat. Reveal the gaps. Rui actually scored 14.4, so we overshot by 12.73. Now let the line tilt. Only the predictions move. Rui’s 30.2 minutes bring his prediction down to 25.90. His miss shrinks, but Steph’s grows. How do we measure the improvement across all six?"
+      "ja": "予測式ができた。では、出場時間を使うと、平均だけで予測したときよりもどれだけずれが減るだろう。水平線から回帰直線に変わると、八村塁のずれは小さく、カリーのずれは大きくなる。全体での改善をどう測るか。",
+      "en": "We can now predict points for 30 or 35 minutes. But did using minutes help us fit these six players any better? To measure that, we need something to compare our line against. Hide the minutes column. If I have to give all six players one prediction, the mean gives the smallest total squared error. Everyone gets 27.13, so the line is flat. Reveal the gaps. Rui actually scored 14.4, so we overshot by 12.73. Now let the line tilt. Only the predictions move. Rui’s 30.2 minutes bring his prediction down to 25.90. His miss shrinks, but Steph’s grows. How do we measure the improvement across all six?"
     },
     {
       "page": 20,
@@ -363,8 +363,8 @@
       "page": 52,
       "title": "傾きが 0 なら、この結果は珍しい？",
       "textbook": "190〜191・148〜150",
-      "ja": "β、帰無仮説、対立仮説、5％の基準、P値の意味を確認してから、Excelの出場時間の行を読む。",
-      "en": "The null says the population slope is zero. Choose a two-sided 5% test before looking at the output. Under that null and the regression assumptions, the p-value is the chance of a t statistic at least as far from zero in either direction. It is not the probability that the null is true. Reveal the minutes rows. Ignore the intercept. Compare 0.5843 to 0.05 for points, then 0.0406 to 0.05 for assists. Excel supplies those values. We can check both decisions on the t curve."
+      "ja": "7人目の予測から、傾きの検定へ。母集団の直線が水平でも、標本の直線には傾きが出る。β、帰無仮説、対立仮説、5％の基準、P値の意味を確認してから、Excelの出場時間の行を読む。",
+      "en": "We used two lines to predict LeBron’s stats. Now return to our six players. Even if the population line were flat, a sample could give us a slope. How unusual would a slope like this be? The null says the population slope is zero. Choose a two-sided 5% test before looking at the output. Under that null and the regression assumptions, the p-value is the chance of a t statistic at least as far from zero in either direction. It is not the probability that the null is true. Reveal the minutes rows. Ignore the intercept. Compare 0.5843 to 0.05 for points, then 0.0406 to 0.05 for assists. Excel supplies those values. We can check both decisions on the t curve."
     },
     {
       "page": 53,

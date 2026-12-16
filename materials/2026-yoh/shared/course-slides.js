@@ -40,7 +40,7 @@
   let scenes = [];
   if (plan && !reviewMode && lesson.sections.some(section=>section.items.some(entry=>entry.pages))) {
     try {
-      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-quiz-1':week===10?'20261202-bound-colors':'native-1'}`);
+      const response = await fetch(`../week${weekNumber}/lecture-scenes.json?v=${week===12?'nba-yi-6':week===10?'20261202-bound-colors':'native-1'}`);
       if (!response.ok) throw new Error('Lecture content unavailable');
       const data = await response.json();
       if (data.pages.length !== plan.total) throw new Error('Unexpected lecture page count');
@@ -54,7 +54,7 @@
       return;
     }
   }
-  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-quiz-1':week===10?'?v=20261202-bound-colors':'');
+  const notesUrl = '../week' + weekNumber + '/w' + week + '.notes.json' + (week===12?'?v=nba-yi-6':week===10?'?v=20261202-bound-colors':'');
   const notes = (plan && week >= 5 && !reviewMode && !activityView ? fetch(notesUrl) : Promise.resolve(null)).then(response => response?.ok ? response.json() : null)
     .then(data => new Map((data?.slides || []).map(note => [note.page, note])))
     .catch(() => new Map());
@@ -590,7 +590,6 @@
     '6:43': [':scope > p:has(.source-equation)'],
     '8:21': ['.estimator-arrow,.estimator-number','.estimator-takeaway'],
     '8:46': [':scope > .estimate-row:nth-of-type(2)'],
-    '12:8': ['.w12-intercept', '.w12-slope', '.w12-error'],
     '12:15': ['.w12-predict-step', '.w12-predict-result,.w12-predict-figure'],
     '13:10': [':scope > p:nth-of-type(2)', ':scope > p:nth-of-type(3)']
   };
@@ -709,6 +708,7 @@
       body.scrollTop = 0;
       if (fullViewport) stageWrap.scrollTop = 0;
     }
+    scene.classList.toggle('show-topic',state.local < 0);
     scene.querySelectorAll('.source-reveal').forEach(el => {
       const visible = Number(el.dataset.step) <= state.local;
       el.classList.toggle('shown',visible);
@@ -741,7 +741,10 @@
       // stages, and add column/formula reveals to the calculation frames.
       const staged = slide.pages.length > 1 && !element.matches('.vstep');
       const steps = staged ? 0 : prepareSteps(element,slide.worked && !(week === 8 && page === 24),page);
-      return Array.from({length:steps + 1},(_,local)=>({page, local}));
+      const frames = Array.from({length:steps + 1},(_,local)=>({page, local}));
+      // A question before the worked example keeps the chart's own reveal sequence intact.
+      if (week === 12 && modern && element.querySelector(':scope > .w12-turn')) frames.unshift({page,local:-1});
+      return frames;
     });
     stepCount = slide.progress.length - 1;
     if (requestedSource) {
