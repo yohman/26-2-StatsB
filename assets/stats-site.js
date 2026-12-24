@@ -542,6 +542,7 @@ function assignmentTabs(week) {
   if (!items.length) return `<div class="activity-empty"><p>${week.week === 14 ? bilingual('Final examination', '期末試験') : bilingual('No separate activity file is listed for this week.', '今週は別の授業内課題ファイルはありません。')}</p></div>`;
   const examWeeks = [8,9,10,11,12,13];
   const tabLabel = (item,index) => {
+    if (week.week === 13 && item.type === 'quiz') return bilingual('Review and quiz','総合復習・クイズ');
     if (week.week === 12 && item.type !== 'quiz') return item.type === 'data' ? bilingual('NBA Excel challenge','NBA・Excel演習') : bilingual('AL','AL（課題）');
     if (item.type === 'live-runner') return 'REITAKU RUN';
     if (item.type === 'quiz') return examWeeks.includes(week.week) ? bilingual('Exam-style quiz', '期末試験形式クイズ') : bilingual('Practice quiz', '追加練習クイズ');
@@ -551,6 +552,10 @@ function assignmentTabs(week) {
   };
   const tabs = items.map((item, index) => `<button type="button" role="tab" id="week-${week.week}-tab-${index}" aria-controls="week-${week.week}-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}">${tabLabel(item,index)}</button>`).join('');
   const panels = items.map((item, index) => {
+    if (week.week === 13 && item.type === 'quiz') {
+      const dir = 'materials/2026-yoh/week13/';
+      return `<div class="activity-panel" role="tabpanel" id="week-13-panel-${index}" aria-labelledby="week-13-tab-${index}"${index ? ' hidden' : ''}><h4>${bilingual('Statistics review','統計学B　総合復習')}</h4><p class="activity-description">${bilingual('Print the exercises. Work on paper, then check the steps in the lecture.','演習用紙に自分で解いてから、講義で途中式を確認しよう。')}</p><div class="activity-actions"><a class="slide-preview-button" href="${dir}review.html" target="_blank" rel="noopener">${bilingual('Review lecture ↗','総復習の講義 ↗')}</a><a class="file-button" href="${dir}practice.pdf" target="_blank" rel="noopener">${bilingual('Practice pages','演習用紙 PDF')}</a><a class="file-button" href="${dir}review.pdf" target="_blank" rel="noopener">${bilingual('Study sheet','公式シート PDF')}</a><a class="file-button" href="${escapeHtml(item.href)}" target="_blank" rel="noopener">${bilingual('Exam-style quiz ↗','期末試験形式クイズ ↗')}</a></div></div>`;
+    }
     if (week.week === 12 && item.type === 'data') {
       const lesson = 'materials/2026-yoh/shared/course-slides.html?week=12&amp;source=30' + (new URLSearchParams(location.search).has('p') ? '&amp;p=' : '');
       return `<div class="activity-panel" role="tabpanel" id="week-12-panel-${index}" aria-labelledby="week-12-tab-${index}"${index ? ' hidden' : ''}><h4>${bilingual('Can minutes predict scoring or assists better?','出場時間から予測しやすいのは、得点？ アシスト？')}</h4><p class="activity-description">${bilingual('Compare the six players from class with all 495 using two regressions in desktop Excel.','デスクトップ版 Excel で495人の回帰分析を2回行い、講義の6人の結果と比べよう。')}</p><div class="activity-actions"><a class="slide-preview-button" download href="${encodeHref(item.href)}">${bilingual('Download NBA workbook ↓','NBA 演習ファイル ↓')}</a><a class="file-button" href="materials/2026-yoh/week12/excel.html" target="_blank" rel="noopener">${bilingual('Excel tutorial ↗','Excel の手順を見る ↗')}</a><a class="file-button" href="${lesson}">${bilingual('Lecture slides','講義スライド')}</a></div></div>`;
