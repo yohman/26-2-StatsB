@@ -222,6 +222,73 @@ reg('p')+
 reveal(1,f('R^2=0.4764\\ \\longrightarrow\\ 47.64\\%')+note('14試合の得点のばらつきの約48%を、ロス回数を使った回帰式で説明できる。'))+
 reveal(2,f('p=0.0063<0.05')+takeaway('母回帰係数が 0 という帰無仮説を棄却する。傾きは5%水準で有意。')+note('ロスが得点低下の原因だとは、この表だけでは断定できない。')),
 'Use ordinary R Square when asked for the coefficient of determination. It is not a success probability. Read the p-value from the predictor row, not the intercept. A small p-value need not mean a large effect. Now remove the topic labels for a timed check.');
+section('公式選び','W01–13　個人演習　・　学園祭の架空データ');
+const cases=[
+ {
+  prompt:'来場者300人。*バス利用者80人のうち*32人がライブを見た。バス利用者の観覧率は？',
+  name:'条件付き確率',en:'Conditional probability',
+  formula:'P(B\\mid A)=\\frac{P(A\\cap B)}{P(A)}',
+  setup:'\\frac{32/300}{80/300}=\\frac{32}{80}',
+  why:'A はバス利用、B はライブ観覧。「のうち」で対象が80人に絞られる。',
+  script:'Cover everyone who did not come by bus. Among the remaining 80, how many saw the show? The word “among” chooses the denominator.'
+ },{
+  prompt:'くじは毎回独立。当選率20%。*5回のうちちょうど2回*当たる確率は？',
+  name:'二項分布',en:'Binomial distribution',
+  formula:F.bin,setup:'\\binom{5}{2}(0.2)^2(0.8)^3',
+  why:'回数も当選率も一定。どの2回で当たるか、すべての組み合わせを数える。',
+  script:'A win on the first two draws is only one arrangement. The combination counts all possible positions of the two wins. Exactly two needs one probability.'
+ },{
+  prompt:'スープの量は平均200 mL、母標準偏差8 mLの正規分布。独立に選んだ*16杯の平均*が197 mLのときの z 値は？',
+  name:'標本平均の標準化',en:'Z-score of a sample mean',
+  formula:F.avg,setup:'z=\\frac{197-200}{8/\\sqrt{16}}',
+  why:'1杯なら分母は8。16杯の平均なので、分母は標準誤差になる。',
+  script:'Point to sixteen cups. The spread of a single serving is eight, but an average moves less. The population standard deviation is known, so use z.'
+ },{
+  prompt:'入場券を独立に3,000回読み取る。*エラー率は毎回0.001*。エラーが0回の確率を近似せよ。',
+  name:'ポアソン近似',en:'Poisson approximation',
+  formula:'\\mu=np,\\quad P(X=0)=e^{-\\mu}',setup:'e^{-3000\\times0.001}',
+  why:'回数が多く、エラーはまれ。平均回数を求め、表の0回の行を読む。',
+  script:'This is also a binomial count. Many attempts, a tiny probability and the request for an approximation point to Poisson. Look up row zero in the column for np. The exact binomial expression is a useful comparison.'
+ },{
+  prompt:'待ち時間 x 分と満足度の回帰式で、切片は90、傾きは−1.5。待ち時間が4分増えると、予測値は*何点変わる*？',
+  name:'回帰式と予測値の変化',en:'Change in a prediction',
+  formula:'\\Delta\\hat y=b\\,\\Delta x',setup:'\\Delta\\hat y=(-1.5)\\times4',
+  why:'2つの予測値を引くと切片は消える。傾きのマイナスは残す。',
+  script:'Ask them to cross out 90 on their paper. Both predictions contain the same intercept. We need the change, so keep the negative sign and multiply the slope by four.'
+ },{
+  prompt:'たこ焼きの重さは正規分布に従い、母分散は未知。独立な9個の平均は24 g、不偏分散は4 g²。*母平均の95%信頼区間*は？',
+  name:'母平均の信頼区間',en:'Student’s t interval for a mean',
+  formula:F.mean,setup:'24\\pm t_{0.025,8}\\sqrt{\\frac{4}{9}}',
+  why:'母分散が未知なので t を使う。自由度は8。両側の5%を半分ずつに分ける。',
+  script:'The variance in the question was estimated from the sample. The target is the mean, so use t rather than chi-square. Find eight degrees of freedom and a right tail of .025. Now put the formulas away and solve the mixed challenge.'
+ }
+];
+const prompts=cases.map(({prompt},i)=>'<li><span>'+ja(prompt).replace(/\*([^*]+)\*/,'<mark>$1</mark>')+'</span></li>').join('');
+const choiceIntro='<div class="choice-start"><strong>最初の式だけ、紙に書こう。</strong>'+note('1問30秒。計算は不要。')+
+ '<div class="task"><button class="timer" data-min="3" title="開始・一時停止">▷ 3:00</button><button class="reset" aria-label="タイマーをリセット">↺</button></div></div>';
+const choices=cases.map(({name,en,formula,setup,why},i)=>reveal(i+1,
+ '<h2>'+ja(name)+'</h2><small lang="en">'+en+'</small>'+f(formula)+f(setup,'cool')+note(why))).join('');
+add('学園祭の6問、どの公式を使う？','Choose the formula',
+ '<div class="choice-grid"><ol>'+prompts+'</ol><div class="choice-focus" aria-live="polite">'+choiceIntro+choices+'</div></div>',
+ 'Three minutes. Close the sheet. For each problem, write just the first equation and circle the words that made you choose it. No arithmetic. Then advance one at a time.','choice');
+function focusChoice(){
+ const card=stage.querySelector('.choice-focus');
+ if(!card)return;
+ const items=stage.querySelectorAll('li');
+ card.querySelector('.choice-start').hidden=step!==0;
+ if(step)pauseTimer?.();
+ items.forEach((el,i)=>el.classList.toggle('current',i===step-1));
+ card.querySelectorAll('[data-k]').forEach(el=>{
+   el.hidden=+el.dataset.k!==step;
+   el.setAttribute('aria-hidden',el.hidden);
+ });
+ if(step&&innerWidth<=800){
+   items[step-1].append(card);
+   items[step-1].scrollIntoView({block:"start"});
+ }
+ else if(card.parentNode!==stage.querySelector('.choice-grid'))stage.querySelector('.choice-grid').append(card);
+}
+
 section('総合演習','W01–13　独自の練習問題');
 add('10分間、公式を見ずに解く','Mixed practice · Calculator and paper',
 exam('07',10,'途中式も残す。各問は独立。解きやすいものから始めよう。',[
@@ -251,7 +318,7 @@ note('練習は、まず公式シートを閉じて。迷ったところだけ�
 '<a class="sheet" href="review.pdf" target="_blank" rel="noopener">復習用の公式シートを開く ↗</a>',
 'Give everyone one minute to identify one error and rewrite the answer. For study, fold the sheet over the examples and rebuild the formulas from memory. Confirm final instructions in UNIPA. The study sheet stays outside the examination room.');
 const stage=$('#stage'),box=$('#drawer');
-let page=0,step=0,limit=0,clock;
+let page=0,step=0,limit=0,clock,pauseTimer;
 function draw(){
  const s=slides[page];
  document.title='総合復習 '+(page+1)+' · '+s.name;
@@ -266,11 +333,13 @@ function draw(){
  history.replaceState(null,'','#'+(page+1));
  stage.scrollTop=0;
  clearInterval(clock);
+ pauseTimer=null;
  const button=stage.querySelector('.timer');
  if(button){
   let left,until=0;
   const paint=()=>{button.textContent=(until?'Ⅱ ':'▷ ')+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');button.style.setProperty('--done',(left/(button.dataset.min*60)*360)+'deg')};
   const reset=()=>{left=+button.dataset.min*60;until=0;clearInterval(clock);paint()};
+  pauseTimer=()=>{if(until){until=0;clearInterval(clock);paint()}};
   reset();stage.querySelector('.reset').onclick=reset;
   button.onclick=()=>{if(until||!left){if(!left)reset();clearInterval(clock);until=0;paint();return}
    until=Date.now()+left*1000;paint();clock=setInterval(()=>{left=Math.max(0,Math.ceil((until-Date.now())/1000));if(!left){until=0;clearInterval(clock)}paint()},250)};
@@ -279,6 +348,7 @@ function draw(){
 function update(){
  step=Math.min(step,limit);
  stage.querySelectorAll('[data-k]').forEach(el=>{el.classList.toggle('waiting',+el.dataset.k>step);el.setAttribute('aria-hidden',+el.dataset.k>step)});
+ focusChoice();
  $('#dots').innerHTML=Array.from({length:limit},(_,i)=>'<i class="'+(i<step?'done':'')+'"></i>').join('');
  $('#back').disabled=!page&&!step;
  $('#next').disabled=page===slides.length-1&&step===limit;
@@ -302,7 +372,7 @@ function fit(){
  }
 }
 stage.addEventListener("toggle",()=>{if(innerWidth<=800)fit()},true);
-window.addEventListener("resize",fit);
+window.addEventListener('resize',()=>{focusChoice();fit()});
 document.fonts.ready.then(fit);
 function goto(i,k=0){page=Math.max(0,Math.min(slides.length-1,i));step=k;draw();fit();update()}
 function move(delta){if(step+delta>=0&&step+delta<=limit){step+=delta;update()}else if(slides[page+delta])goto(page+delta,delta>0?0:Infinity)}
@@ -316,7 +386,7 @@ $('#toc').onclick=()=>{
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.close();goto(+b.dataset.go)});
  box.showModal();d.querySelector('.here').scrollIntoView({block:'nearest'});
 };
-$('#n').onclick=()=>{box.querySelector('div').innerHTML='<h2>'+slides[page].name+'</h2><p lang="en">'+slides[page].notes+'</p>';box.showModal()};
+$('#n').onclick=()=>{box.querySelector('div').innerHTML='<h2>'+slides[page].name+'</h2><p lang="en">'+(stage.classList.contains('choice')&&step?cases[step-1].script:slides[page].notes)+'</p>';box.showModal()};
 document.addEventListener('keydown',e=>{
  if(box.open||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='ArrowRight'||(e.key===' '&&!e.target.closest('button,summary,a'))){e.preventDefault();move(1)}

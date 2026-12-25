@@ -113,3 +113,35 @@ dialog button{display:block;text-align:left}
  .dense .split .eq{font-size:1.34em}
  .dense svg{max-height:25vh}
 }
+
+
+.choice section{width:min(100%,64em)}
+.choice .body{margin-top:1em}
+.choice-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:3vw;align-items:center}
+.choice-grid ol{margin:0;padding:0;list-style:none;counter-reset:q;text-align:left}
+.choice-grid li{counter-increment:q;display:grid;grid-template-columns:1.95em 1fr;letter-spacing:.01em;line-height:1.58;text-wrap:pretty;margin:0;padding:.47em .54em;color:var(--ink)}
+.choice-grid li:before{content:counter(q);font-size:.88em;text-align:center;width:1.65em;line-height:1.65em;height:1.65em;background:var(--ink);color:white;border-radius:50%;margin-top:.12em}
+.choice-grid mark{color:inherit;background:transparent}
+.choice-grid ol:has(.current) li:not(.current){color:var(--muted)}
+.choice-grid ol:has(.current) li:not(.current):before{color:var(--muted);background:#edf1f1}
+.choice-grid .current{background:#f1f7f6;border-radius:.45em}
+.choice-grid .current:before{background:var(--green)}
+.choice-grid .current mark{color:var(--green);font-weight:680}
+.choice-focus{min-width:0;text-align:center}
+.choice-start strong,.choice-focus h2{font-size:1.32em;letter-spacing:-.04em;margin:0}
+.choice-start .task{justify-content:center;font-size:1em;margin-top:1.1em}
+.choice-start .timer{padding:.28em .6em;font-size:1.2em;gap:.42em}
+.choice .choice-focus .eq{margin:.66em auto;font-size:1.65em}
+.choice .choice-focus p{line-height:1.7;text-wrap:balance;max-width:23em;margin-inline:auto}
+.choice.compact li{padding-block:.31em}
+.choice.dense li{padding-block:.19em}
+@media(max-width:800px){
+ .choice-grid{display:flex;flex-direction:column-reverse;gap:1em}
+ .choice-focus{width:100%;grid-column:1/-1;margin:.5em auto}
+ .choice-grid ol{width:100%}
+ .choice-grid li{padding-inline:.25em}
+ .choice-grid .current{padding-block:.8em;grid-template-columns:1.95em minmax(0,1fr)}
+ .choice-start .task{margin-top:.4em}
+ .choice .choice-focus .eq{font-size:1.26em}
+ .choice .choice-focus p{font-size:.94em}
+}
